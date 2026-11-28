@@ -156,7 +156,7 @@ El plan se escribió el 2026-11-07. Antes de implementar la Fase B se revisó el
 | Ramas | Backend `feat/daniel-notificaciones-campanita`, creada **sobre** `feat/daniel-notificaciones-funciones-publicas` (PR \#53, U4), porque las dos tocan `service.py`. Frontend `feat/daniel-notificaciones-campanita` desde `develop` |
 | Prueba de la consulta periódica | El frontend no tiene `@testing-library/react`. La lógica de la consulta cada 60 s va en una función pura (`services/sondeo.ts`) que se prueba con los *timers* falsos de Vitest; el hook sólo la conecta con React. Sin dependencias nuevas |
 | `Navbar.tsx` | Cambió con SPEC-10 (avatar con foto). El reemplazo se limita al bloque de la campanita (`NOTIFICATIONS_DATA`, `notifOpen`, `notifs`, `notifColors` y su JSX) |
-| Portada (ADR-028) | Se adopta tal cual: se quitan las marcas `MOMENTÁNEO (SPEC-10 M-02)` del backend y del frontend de `notifications`, más las dos líneas de `app/main.py` y `alembic/env.py`. Sin cambios de comportamiento. Las marcas de otros `MOMENTÁNEO` de SPEC-10 (manual de uso, lockers, términos) no se tocan |
+| Portada (ADR-029) | Se adopta tal cual: se quitan las marcas `MOMENTÁNEO (SPEC-10 M-02)` del backend y del frontend de `notifications`, más las dos líneas de `app/main.py` y `alembic/env.py`. Sin cambios de comportamiento. Las marcas de otros `MOMENTÁNEO` de SPEC-10 (manual de uso, lockers, términos) no se tocan |
 | Llamadas desde `loans` y `spaces` | Hoy no hay ninguna. Las suman los Perfiles 3 y 4 cuando la Fase B esté en `develop` (C-N01, C-N02); los tests de este plan crean notificaciones con `crear_notificacion` desde fixtures (3.5) |
 
 ## 8. Fase C (fuera de este plan)

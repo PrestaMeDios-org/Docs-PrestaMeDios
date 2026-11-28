@@ -84,7 +84,7 @@
   *Verificación:* tests: dos marcados conservan el primer `leida_en`; una ajena → `404`; `leer-todas` deja las críticas sin leer y devuelve `marcadas`. *Cubre:* NTF-17, NTF-19, NTF-20.
 - [x] **B-B05 · Sesión.** `401` sin token en todas las rutas de notificaciones; verificar en `/docs` que no exista `POST /notificaciones`.
   *Verificación:* tests. *Cubre:* NTF-01 (notificaciones).
-- [x] **B-B07 · Portada oficial (ADR-028).** Quitar las marcas `MOMENTÁNEO (SPEC-10 M-02)` de `portada.py`, la migración `0020`, sus tests, `app/main.py` y `alembic/env.py`, sin cambiar el comportamiento.
+- [x] **B-B07 · Portada oficial (ADR-029).** Quitar las marcas `MOMENTÁNEO (SPEC-10 M-02)` de `portada.py`, la migración `0020`, sus tests, `app/main.py` y `alembic/env.py`, sin cambiar el comportamiento.
   *Verificación:* `grep -rn "MOMENTÁNEO (SPEC-10 M-02" app alembic tests` sin resultados; `pytest tests/notifications` en verde. *Cubre:* SPEC-06 §15.
 - [ ] **B-B06 · Cierre del backend B.** `pytest -q` completo, cobertura de `notifications` ≥ 90 %, README con el contrato de `crear_notificacion` y un ejemplo de uso (spec §6.3).
   *Verificación:* suite en verde; NTF-13…22 con test anotado.
@@ -101,7 +101,7 @@
 - [ ] **F-B04 · Integración en `Navbar.tsx`.** Reemplazar la maqueta (`NOTIFICATIONS_DATA` y su estado) por `<NotificationBell />` (C-N06).
   *Verificación:* `grep NOTIFICATIONS_DATA` sin resultados; el resto del `Navbar` se ve y funciona igual.
   *Estado 2026-11-27:* código listo; `typecheck`, `build` y `npm test` en verde, y la API probada punta a punta con notificaciones de ejemplo. **Falta el recorrido manual en el navegador.**
-- [x] **F-B06 · Portada oficial (ADR-028).** Quitar las marcas `MOMENTÁNEO (SPEC-10 M-02)` de `features/notifications`.
+- [x] **F-B06 · Portada oficial (ADR-029).** Quitar las marcas `MOMENTÁNEO (SPEC-10 M-02)` de `features/notifications`.
   *Verificación:* `grep -rn "MOMENTÁNEO (SPEC-10 M-02" src/features/notifications` sin resultados; `npm test` en verde.
 - [x] **F-B05 · Cierre del frontend B.** `npm run typecheck`, `npm run build`, `npm test`; README.
   *Verificación:* los tres comandos en verde.
@@ -148,7 +148,7 @@ El frontend de cada fase puede arrancar contra el OpenAPI en cuanto estén los e
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
-| 1.1.0 | 2026-11-27 | Fase B: B-B07 y F-B06 (portada oficial, ADR-028); F-B02 con la lógica del sondeo en una función pura (plan §7.1) |
+| 1.1.0 | 2026-11-27 | Fase B: B-B07 y F-B06 (portada oficial, ADR-029); F-B02 con la lógica del sondeo en una función pura (plan §7.1) |
 | 1.0.1 | 2026-11-27 | Fase A cerrada: F-A03…F-A06 con el recorrido manual; D-01 y D-02 actualizadas para la Fase A |
 | 1.0.0 | 2026-11-07 | Aprobado por el Perfil 5 |
 | 0.1.0 | 2026-11-07 | Borrador inicial (Perfil 5) |
