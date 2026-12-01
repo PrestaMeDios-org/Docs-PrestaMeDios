@@ -5,7 +5,7 @@
 | **ID** | SPEC-10 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue (transversal al frontend) |
 | **Estado** | `EN REVISIÓN` — 2026-11-28. Entrega 1 mergeada (frontend PR #28). **Entrega 2 aprobada por el Perfil 1 el 2026-11-28** (frontend PR #36; el Control de Stock va en el PR #34): rediseño estético de V-22…V-28 (§2.3) con el aval de los perfiles dueños (U8). Lo que queda sin hacer está en §1.5 |
-| **Versión** | 0.25.1 |
+| **Versión** | 0.25.2 |
 | **Requisitos cubiertos** | GLO-06 (tema claro/oscuro, menú lateral colapsable y accesibilidad de la interfaz) y la parte de usabilidad del diagnóstico del ERS (§ problemática) |
 | **Responde a** | Recorrido funcional con la cliente del 2026-11-10 (DT-31 y DT-32, ya resueltas, mostraron que faltaba una base visual común) |
 | **Depende de** | Frontend `develop` (`6ae5db4`) y backend `develop` (`1c89c53`, cabeza `0019`). El backend sólo se toca por la portada MOMENTÁNEA M-02 (§4.7) |
@@ -268,7 +268,7 @@ Fuera de alcance o inexistente → `404` (P4.5); un estudiante o docente que int
 
 **Dependencia de funciones privadas del Perfil 5.** Para aplicar exactamente las mismas reglas que los comunicados, `portada.py` reusa `_filtro_lectura` (lectura, RN-N3) y `_bloquear_para_editar` (edición, RN-N5) de `notifications/service.py`. Están reunidas en un único bloque al principio del archivo: si el Perfil 5 las renombra o cambia su firma, se ajusta ahí. Se le pide que las exponga como públicas (U4/U5). Observación de la revisión del backend PR #39.
 
-**Tests:** `tests/notifications/test_portada.py` (permisos, alcance, foto, `ids`) y `tests/notifications/test_migracion_0020.py` (cadena con `0019`, el `downgrade` borra sólo `comunicados_portada` y el `upgrade` la recrea con sus restricciones).
+**Tests:** `tests/notifications/test_portada.py` (permisos, alcance, foto, `ids`) y `tests/test_migraciones.py` (escalera `upgrade`/`downgrade`/`upgrade` de todas las revisiones contra PostgreSQL, incluida la `0020`; autogenerate de los modelos sin diferencias y una sola cabeza). Hasta el backend PR #52 lo cubría `tests/notifications/test_migracion_0020.py`, que mockeaba `op` sin ejecutar la migración.
 
 **Front** (`features/notifications/portada/`): en el formulario, "Portada" con cinco opciones — Automática, los cuatro colores y "Subir foto" (vista previa antes de publicar). Se aplica después de crear o editar el comunicado. La tarjeta muestra la foto, si no el tema elegido, si no el automático.
 
@@ -336,7 +336,7 @@ Se verifican con `npm run typecheck`, `npm run build`, Vitest y capturas antes/d
 | AC-U17 | La casilla de Términos y Condiciones muestra el reglamento y sigue siendo obligatoria | V-19 | Manual |
 | AC-U18 | El directorio filtra por rol con su cantidad y ordena con `ordenar_por`/`direccion` | V-20 | Manual |
 | AC-U19 | El admin ve quién y para qué en cada turno, las pendientes por día en el calendario, el filtro por día, período ("Próximos N días" desde hoy; "Todas" incluye las pasadas sin resolver) y espacio, y la paginación de a 10. **El estudiante no ve identidad ni materia de otros** (RN-30) | V-21 | `reservasDelDia.test.ts`, `pendientesVista.test.ts` y manual con los dos roles |
-| AC-U20 | La portada elegida (tema o foto) se guarda y se ve; sin elección, el color automático; un estudiante o docente que intenta editarla recibe `403`; un admin fuera de alcance (otra sede o un comunicado global para un `ADMIN_LOCAL`), `404` (P4.5) | M-02 | `tests/notifications/test_portada.py` y `test_migracion_0020.py` |
+| AC-U20 | La portada elegida (tema o foto) se guarda y se ve; sin elección, el color automático; un estudiante o docente que intenta editarla recibe `403`; un admin fuera de alcance (otra sede o un comunicado global para un `ADMIN_LOCAL`), `404` (P4.5) | M-02 | `tests/notifications/test_portada.py` y `tests/test_migraciones.py` |
 | AC-U21 | `npm run typecheck`, `npm run build` y `npm test` en verde; `pytest -q` en verde y una sola cabeza de Alembic | Todos | Plan §6 |
 
 ---
@@ -416,6 +416,7 @@ Se verifican con `npm run typecheck`, `npm run build`, Vitest y capturas antes/d
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 0.25.2 | 2026-11-28 | Perfil 1 (con asistencia de IA) | §4.7 y AC-U20: la migración `0020` la cubre `tests/test_migraciones.py` (test genérico contra PostgreSQL del backend PR #52) en vez de `test_migracion_0020.py`. Sin cambios de alcance |
 | 0.25.1 | 2026-11-28 | Perfil 1 (con asistencia de IA) | **Entrega 2 aprobada** por el Perfil 1 (V-22…V-28, §4.8 y U8), sobre el código ya enviado en el frontend PR #36 y #34; D-08 registra el desvío. El spec sigue `EN REVISIÓN` por lo que queda de §1.5 |
 | 0.25.0 | 2026-11-26 | Perfil 2 (con asistencia de IA) | Entrega 2, rediseño estético: hallazgos V-22…V-28 (Mis Solicitudes, Bandeja, aval, panel del pedido, Reservas de Espacios, ficha del equipo y Control de Stock), §4.8 iconografía, aval U8 de los perfiles para cambios estéticos y estado con los PRs (frontend #36 y #34). Incluye el cambio 0.24.0 del Manual de uso, que estaba sin commitear |
 | 0.24.0 | 2026-11-23 | Perfil 1 (con asistencia de IA) | Entrega 2, ajustes de presentación: el Manual de uso (§4.5) usa la paleta de la página para todos los roles, sin azul ni verde por rol (AC-U03), y viñetas en vez de números; se quita el test de colores por rol. Tareas del estudiante corregidas: la solicitud la aprueba el administrador (PRE-07; PRE-20 da al docente sólo lectura) y "Reservar espacios" en vez de "Reservar Isla de Edición". Tarea del docente: "Revisar y observar préstamos de tu materia" en vez de "Aprobar o rechazar" (PRE-20). Sin la nota al pie "Lo que ves depende de tu rol…" (D-04 pasa a la opción (a), AC-U05). Ficha del equipo: recuadro en el calendario, sin la nota "Orientativo", video con texto aclaratorio (sólo si hay video) y reglas del laboratorio generales (M-04) en la columna derecha |
