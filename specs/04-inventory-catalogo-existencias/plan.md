@@ -1,6 +1,6 @@
 # PLAN-04 — Catálogo y existencias (`inventory`)
 
-> **Spec:** `specs/04-inventory-catalogo-existencias/spec.md` v1.3.0 (Fase B `IMPLEMENTADO`, Fase C `APROBADO` el 2026-11-25) · **Estado del plan:** v2.1.0 (Fase B ejecutada; §6 de la Fase C `APROBADO` con el spec) · **Fecha:** 2026-11-25 · **Perfil:** 2
+> **Spec:** `specs/04-inventory-catalogo-existencias/spec.md` v1.3.2 (spec completo `IMPLEMENTADO` el 2026-12-01) · **Estado del plan:** v2.1.0, ejecutado completo (Fase B y Fase C; la C, backend PR \#50 y frontend PR \#34, mergeados el 2026-11-28) · **Fecha:** 2026-11-25 · **Perfil:** 2
 > **Base verificada:** `origin/develop` del backend (`3ffed99`, incluye `loans.ocupacion_de_unidades`, PR \#21) y del frontend (`0a5ff37`).
 > Tareas: `specs/04-inventory-catalogo-existencias/tasks.md`. **El spec v1.3.0 está `APROBADO` (2026-11-25): la Fase C se puede programar.** El cierre de la Fase B (B-22) está en `develop` (backend PR \#46, frontend PR \#33).
 
