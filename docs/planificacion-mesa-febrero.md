@@ -1,6 +1,6 @@
 # Planificación hasta la mesa de febrero de 2027
 
-> **Versión:** 0.1.0 (`BORRADOR`, para discutir con el equipo) · **Fecha:** 2026-11-28 (semana 17) · **Mantiene:** Perfil 1
+> **Versión:** 0.1.1 (`BORRADOR`, para discutir con el equipo) · **Fecha:** 2026-11-28 (semana 17), actualizado el 2026-12-01 · **Mantiene:** Perfil 1
 > **Objetivo:** llegar a la mesa de examen con el sistema instalado en el Laboratorio, al menos el 90 % del ERS de punta a punta, la documentación que pide la cátedra completa y una presentación ensayada, para apuntar a la nota 10.
 > **Seguimiento:** ClickUp, lista "Cronograma y Entregables" (sprints y tareas creados el 28/11/2026). Este documento es la línea base; los cambios de fecha se registran en ClickUp y en la §10.
 
@@ -31,15 +31,17 @@ La planificación vigente es el *Cronograma por requerimientos* del ERS (estado 
 | :-- | :-- | :-- |
 | SPEC-04 Fase C y addendum v1.3.1 (historial por unidad, `reservas_afectadas`, unidades fuera de servicio plegadas) | backend PR #50, frontend PR #34, Docs PR #51 y #53 | PRE-12 completo y la parte de `inventory` de PRE-17. En ClickUp la tarea [PRE-17 · SPEC-04 Fase C](https://app.clickup.com/t/1dfc7p9xce7) sigue en "to do" (desactualizada) |
 | SPEC-12 Fase A (API sin caché, sesión del dueño del token) | backend PR #51, frontend PR #35, Docs PR #54 | Corrige la fuga de datos entre pestañas. Falta la Fase B (cierre de sesión en el servidor) |
-| SPEC-10 entrega 2 (rediseño de varias pantallas, íconos) | frontend PR #36, Docs PR #55 | El spec sigue `EN REVISIÓN`: faltan avales U1…U4 |
+| SPEC-10 entrega 2 (rediseño de varias pantallas, íconos) | frontend PR #36, Docs PR #55 y #61 | El spec sigue `EN REVISIÓN`: faltan los avales U1…U3. U4 y U5 quedaron resueltos en la v0.25.3 (Docs PR #61), y por U8 lo sólo estético no necesita el aval del perfil dueño |
 | SPEC-06 cierre de la Fase A y backend de la Fase B (`crear_notificacion`, endpoints personales) | backend PR #53 y #54, Docs PR #56 y #57 | NOV-04 tiene backend; la campanita del frontend está en el PR #38 (abierto) |
 | SPEC-11 bloques A a D (contenedores, CI, código de producción, `deploy/`, guías) | backend y frontend `feat/docker`, `feat/ci`, `feat/produccion`; `docs/instalacion.md` y `docs/operacion.md` | Falta el bloque E (instalación en la máquina del Laboratorio) y CD-02…CD-06 |
-| Plan y tareas de la Fase 3 de SPEC-05 (mostrador), enmienda v1.0.3 | Docs PR #52 | Código en el backend PR #49 (abierto) |
+| Plan y tareas de la Fase 3 de SPEC-05 (mostrador), enmienda v1.0.3 aprobada | Docs PR #52 y #59 | — |
+| Backend de la Fase 3 de SPEC-05 (entrega, devolución y cancelación forzada, migración `0022`) | backend PR #49, mergeado el 30/11 | Falta la pantalla "Gestión de Entregas" del frontend |
+| Horario de la sede en las reglas de `loans` (T1.13): el superadministrador ya puede aprobar solicitudes | frontend PR #39, mergeado el 30/11 | Cierra el pedido del Perfil 2 del 25/11 |
 | Cronograma por requerimientos, metodología y error de estimaciones en el ERS | Docs PR #43 (mergeado el 21/11) | Base de este documento |
 
 **Se atrasó:**
 
-* **Fase 3 de `loans` (PRE-13 entrega y devolución, cancelación forzada de PRE-17).** El backend PR #49 está abierto desde el 25/11, con conflictos (`DIRTY`) y sin revisión. El ERS prometía cerrar "el circuito del carrito de préstamos" al cierre del cuatrimestre: es lo más crítico del plan, porque sin entrega y devolución no hay préstamo completo que mostrar.
+* **Fase 3 de `loans` (PRE-13 entrega y devolución, cancelación forzada de PRE-17).** El backend (PR #49) estuvo abierto del 25/11 al 30/11 esperando la aprobación de la v1.0.3 de SPEC-05; ya está en `develop`, pero falta la pantalla "Gestión de Entregas". El ERS prometía cerrar "el circuito del carrito de préstamos" al cierre del cuatrimestre: es lo más crítico del plan, porque sin entrega y devolución no hay préstamo completo que mostrar.
 * **Fases 4 y 5 de `loans`** (PRE-08 cancelación automática, PRE-11 renovación, PRE-16 calendario maestro, PRE-20 panel docente): sin plan ni tareas. PRE-20 sigue bloqueado por la falta de un modelo de asignaturas (N1 del análisis de estado).
 * **Perfil 1:** USR-06…09, GLO-05 y la delegación temporal siguen sin spec (sólo ADR-022). SPEC-12 Fase B sin código. SPEC-09 deja abierta DT-33 hasta que `spaces` (H1) y el portal (H3) lean el horario por sede.
 * **Despliegue (SPEC-11 bloque E):** el plan de cierre del ERS promete pruebas en la máquina del Laboratorio "desde diciembre"; dependen de P-01 y P-02 (máquina y red, a responder por la referente) y de P-03 y P-04 (dominio y equipo de operación, a decidir por el equipo), todas sin respuesta registrada.
@@ -49,8 +51,8 @@ La planificación vigente es el *Cronograma por requerimientos* del ERS (estado 
 
 **Es nuevo:**
 
-* Limpieza de la suite de tests (backend PR #52, frontend PR #37, abiertos).
-* Docs PR #58 (AC-U20 de SPEC-06 y SPEC-10) y #59 (SPEC-05 v1.0.3 aprobada), mergeados el 30/11.
+* Limpieza de la suite de tests: backend PR #52, mergeado el 30/11; frontend PR #37, abierto.
+* Docs PR #58 (AC-U20 de SPEC-06 y SPEC-10) y #59 (SPEC-05 v1.0.3 aprobada), mergeados el 30/11, y #61 (SPEC-10 v0.25.3: U4 y U5 resueltos y criterio de U8), mergeado el 01/12.
 * La cuarta entrevista agregó el **manual de uso** (comprometido con la referente) y la **instalación en una computadora del Laboratorio** operada por el equipo (no hay servidor de la universidad).
 * Las tareas de sprint y de perfil de octubre en ClickUp ("Primer sprint", "Segundo sprint" y las de cada perfil) siguen abiertas con fechas vencidas. No se tocan; los sprints nuevos las reemplazan.
 
@@ -59,7 +61,7 @@ La planificación vigente es el *Cronograma por requerimientos* del ERS (estado 
 | Estimación | Planificado | Real al 28/11 | Desvío |
 | :-- | :-- | :-- | :-- |
 | Fin del desarrollo | semana 15 (12/11) | abierto en la semana 17; con este plan, semana 27 (07/02) | +12 semanas |
-| Circuito de préstamo completo | "cierre del cuatrimestre" (ERS, 4.ª entrevista) | Fase 3 en PR sin revisar; Fases 4 y 5 sin plan | sin cerrar |
+| Circuito de préstamo completo | "cierre del cuatrimestre" (ERS, 4.ª entrevista) | backend de la Fase 3 mergeado el 30/11, sin su pantalla; Fases 4 y 5 sin plan | sin cerrar |
 | Cobertura del ERS | 80 % para el final | 34 de 47 de punta a punta (72 %) al 12/11; sin recontar desde entonces | −8 puntos |
 | Despliegue | pruebas en el Laboratorio desde diciembre | spec y código listos; máquina, red y dominio sin definir | en riesgo |
 | Seguimiento en ClickUp | fuente del cronograma desde el 19/11 | tres tareas con estado desactualizado a 9 días | sin hábito todavía |
@@ -90,7 +92,7 @@ La lección es la misma que registra el ERS: se planificó por actividades y no 
 
 | # | Qué | Requisitos | Perfil | MoSCoW | Riesgo | Depende de |
 | :-- | :-- | :-- | :-- | :-- | :-- | :-- |
-| F1 | Fase 3 de `loans`: mostrador (entrega, devolución, cancelación forzada) y pantalla "Gestión de Entregas" | PRE-13, PRE-17 | P3 | **Must** | Alto: PR #49 con conflictos y sin revisión; es el corazón de la demo | Revisión de P1; `inventory.marcar_unidad_prestada`/`liberar_unidad` (ya en `develop`) |
+| F1 | Fase 3 de `loans`: mostrador (entrega, devolución, cancelación forzada) y pantalla "Gestión de Entregas" | PRE-13, PRE-17 | P3 | **Must** | Alto: es el corazón de la demo; el backend ya está en `develop` (PR #49) y falta la pantalla | `inventory.marcar_unidad_prestada`/`liberar_unidad` (ya en `develop`) |
 | F2 | Campanita real (merge del frontend PR #38) e integración de `crear_notificacion` en `loans` y `spaces` | NOV-04 | P5 (+P3, P4) | **Must** | Medio | F1 para las notificaciones de entrega y devolución |
 | F3 | Cancelación automática de órdenes no retiradas (tarea programada) | PRE-08 | P3 (+P1) | **Must** | Medio: necesita la etapa `tareas` del `Dockerfile` (SPEC-11 CD-01, hecho) | F1 |
 | F4 | Horario y correo por sede en `spaces` (H1) y en el portal (H3); cierre de DT-33 | GLO-02, GLO-03 | P4, P5 (+P1) | **Must** | Bajo | SPEC-09 (en `develop`) |
@@ -117,8 +119,8 @@ La lección es la misma que registra el ERS: se planificó por actividades y no 
 | Q1 | Entorno de pruebas en la máquina del Laboratorio con datos de prueba (SPEC-11 E-01…E-05) | P1 | **Must** | Alto (S4, S5) | P-01…P-05 |
 | Q2 | Entrega a `staging` y `main` en backend y frontend; `v1.0.0-rc1` el 10/02 y `v1.0.0` el 17/02 | P1 | **Must** | Medio | Pedido explícito del equipo (`AGENTS.md` §7) |
 | Q3 | Instalación limpia de producción hecha por otro integrante sólo con `docs/instalacion.md` (E-06) | P2 o P4 | **Must** | Medio | Q1, Q2 |
-| Q4 | Revisión y merge de los PR abiertos (backend #49, #52; frontend #37, #38) | P1 + dueños | **Must** | Medio | — |
-| Q5 | Consistencia visual: avales U1…U4 de SPEC-10, pasada final de UI en todas las pantallas (tema claro/oscuro, íconos, estados vacíos, errores, móvil) | P1 + todos | **Must** | Medio: es lo primero que ve el tribunal | SPEC-10 |
+| Q4 | Revisión y merge de los PR abiertos (frontend #37, #38; los backend #49 y #52 se mergearon el 30/11) | P1 + dueños | **Must** | Medio | — |
+| Q5 | Consistencia visual: avales U1…U3 de SPEC-10 (U8: lo sólo estético no necesita aval), pasada final de UI en todas las pantallas (tema claro/oscuro, íconos, estados vacíos, errores, móvil) | P1 + todos | **Must** | Medio: es lo primero que ve el tribunal | SPEC-10 |
 | Q6 | Recorrido funcional por rol (`docs/pruebas/recorrido-funcional.md`) y regresión antes de cada review; CI en verde obligatoria | todos | **Must** | Bajo | CI (hecha) |
 | Q7 | Datos de ejemplo: inventario real por sede, usuarios de cada rol, órdenes en todos los estados | P2 (+P3, P4) | **Must** | Bajo | F1 |
 | Q8 | ERS completo: "Sobre los entregables", manual de uso, cronograma y error de estimaciones con datos reales de ClickUp, presentación visual | P1 (+todos) | **Must** | Bajo | — |
@@ -170,7 +172,7 @@ Una tarea de funcionalidad está hecha cuando:
 1. Cumple los criterios de aceptación de un spec `APROBADO`, con un test por criterio (`# AC-NN`).
 2. CI en verde en backend y frontend (tests, tipos, build); cobertura de lo nuevo ≥ 85 %.
 3. La pantalla sigue SPEC-10 (tema claro y oscuro, íconos, estados de carga, vacío y error, ancho de móvil).
-4. PR revisado y aprobado por el Perfil 1 y, si toca un contrato entre módulos, por el dueño del otro módulo; mergeado en `develop`.
+4. PR revisado y aprobado por el Perfil 1 (si el PR es del Perfil 1, por otro integrante, de preferencia el dueño del módulo que toca) y, si toca un contrato entre módulos, por el dueño del otro módulo; mergeado en `develop`.
 5. Desplegado en el entorno de pruebas y recorrido a mano con el rol que corresponde (`docs/pruebas/recorrido-funcional.md`).
 6. `MEMORY.md`, README y `tasks.md` al día; tarea de ClickUp en "listo para demo" con el tiempo real cargado.
 
@@ -180,7 +182,7 @@ Un **sprint** está hecho cuando su objetivo se mostró en la review con el Labo
 
 | Fecha | Checkpoint | Criterio de éxito | Si falla |
 | :-- | :-- | :-- | :-- |
-| vie 04/12 | Mitad del sprint 1 | PR #49 mergeado; máquina y dominio confirmados | P1 revisa y ayuda a P3 a terminar F1 antes que nada; activar plan B de S4 |
+| vie 04/12 | Mitad del sprint 1 | Pantalla "Gestión de Entregas" en PR; máquina y dominio confirmados | P1 revisa y ayuda a P3 a terminar F1 antes que nada; activar plan B de S4 |
 | vie 11/12 | Review 1 | Préstamo completo de punta a punta en el entorno de pruebas | Sprint 2 se dedica a terminarlo; F7, F12 y F15 pasan a *Won't* |
 | mié 23/12 | Review 2 | Cobertura ≥ 80 %; piloto del Laboratorio arrancado | El sprint 3 entero va a *Should*; F13…F15 a *Won't* |
 | vie 22/01 | Review 3 | Errores del piloto clasificados; ≥ 88 % de cobertura | Recortar *Could* |
@@ -220,9 +222,9 @@ Un **sprint** está hecho cuando su objetivo se mostró en la review con el Labo
 | P1 | Entorno de pruebas en la máquina del Laboratorio (SPEC-11 E-01…E-05, CD-02…CD-06) | La URL del dominio responde con TLS; `/health/db` en verde en UptimeRobot; copia diaria cifrada probada con una restauración; aviso de "versión de prueba" visible |
 | P1 | Entrega a `staging` y `main` (backend y frontend) | `main` contiene `develop` al 11/12; tag `v0.9.0`; `alembic heads` con una sola cabeza |
 | P1 | Spec de sanciones (USR-09) y delegación temporal (GLO-01) en `BORRADOR`; correo a la referente (D6) | Spec presentado al equipo; preguntas enviadas antes del 04/12 |
-| P1 | Revisión de los PR abiertos (backend #49, #52; frontend #37, #38) | Todos revisados en menos de 48 horas; #49 y #38 mergeados antes del 09/12 |
+| P1 | Revisión de los PR abiertos (frontend #37, #38; los backend #49 y #52 ya están mergeados) | Todos revisados en menos de 48 horas; #38 mergeado antes del 09/12 |
 | P2 | Cierre de SPEC-04, aval U1 de SPEC-10 e inventario real por sede | SPEC-04 `IMPLEMENTADO`; catálogo real de Ushuaia y Río Grande cargado en el entorno de pruebas |
-| P3 | Fase 3 de SPEC-05: mostrador (PRE-13, PRE-17) y "Gestión de Entregas" | Backend PR #49 sin conflictos y mergeado; pantalla con entrega, devolución y cancelación forzada; tests de AC de la Fase 3 en verde |
+| P3 | Fase 3 de SPEC-05: mostrador (PRE-13, PRE-17) y "Gestión de Entregas" | Backend mergeado (PR #49, 30/11); pantalla con entrega, devolución y cancelación forzada; tests de AC de la Fase 3 en verde |
 | P3 | Cancelación automática de órdenes no retiradas (PRE-08) | Una orden aprobada sin retirar pasa a `no_retirado` al vencer el plazo de `config`; tarea programada en el contenedor `tareas`; test de integración |
 | P4 | Horario y correo por sede en `spaces` (H1, T2.1…T2.4) | `spaces` lee `datos_de_sede`; el correo de contacto se muestra ante `ANTICIPACION_INSUFICIENTE`; DT-33 sin lecturas desde `spaces` |
 | P5 | Campanita real (frontend PR #38) e integración de `crear_notificacion` en `loans` | La campanita muestra notificaciones reales; aprobar, rechazar, entregar y devolver generan una notificación |
@@ -321,7 +323,7 @@ El guion (`docs/presentaciones/final/guion-presentacion.md`), el guion de la dem
 
 | ID | Riesgo | Prob. | Impacto | Mitigación | Contingencia |
 | :-- | :-- | :-- | :-- | :-- | :-- |
-| R1 | La Fase 3 de `loans` (PR #49) no se cierra en el sprint 1 | Media | Alto | P1 la revisa primero; P3 no abre otro PR hasta mergearla | Sprint 2 dedicado a terminarla; F7, F12 y F15 pasan a *Won't* |
+| R1 | La pantalla de la Fase 3 de `loans` no se cierra en el sprint 1 (el backend ya está en `develop`) | Media | Alto | P1 la revisa primero; P3 no abre otro PR hasta mergearla | Sprint 2 dedicado a terminarla; F7, F12 y F15 pasan a *Won't* |
 | R2 | El Laboratorio no confirma la máquina o la red (P-01, P-02) | Media | Alto | Correo del 04/12 con fecha de respuesta | Plan B de S4: notebook del equipo o servicio gratuito con el túnel |
 | R3 | Baja disponibilidad en diciembre o enero (exámenes, viajes) | Alta | Medio | Capacidad declarada en cada planning; receso explícito | Recortar por MoSCoW; nunca mover el congelamiento |
 | R4 | Sobrecarga del Perfil 3 (cinco requisitos pendientes de `loans`) | Alta | Alto | Reparto D4 (P2 hace la pantalla de PRE-16); P1 revisa rápido | PRE-20 y PRE-16 a trabajo futuro antes que retrasar F1 |
@@ -369,6 +371,7 @@ Mismo formato que el ERS: ◉ = trabajo previsto en esa semana. Semana 17 = 23/1
 
 | Fecha | Versión | Cambio |
 | :-- | :-- | :-- |
+| 2026-12-01 | 0.1.1 | Al día con los merges del 30/11 y 01/12: backend #49 y #52, frontend #39, Docs #59 y #61. La Fase 3 de `loans` pasa a depender sólo de su pantalla; SPEC-10 queda con los avales U1…U3 (U8 sin aval por ser sólo estético); la definición de hecho aclara quién aprueba los PR del Perfil 1 |
 | 2026-11-28 | 0.1.0 | Versión inicial (`BORRADOR`), con los sprints cargados en ClickUp |
 
 **Tareas madre en ClickUp** (etiqueta `plan-febrero`; las subtareas son las tablas de §6 y §7): [Sprint 1](https://app.clickup.com/t/1dfc7p9xwk2) · [Sprint 2](https://app.clickup.com/t/1dfc7p9xwk3) · [Receso](https://app.clickup.com/t/1dfc7p9xwk4) · [Sprint 3](https://app.clickup.com/t/1dfc7p9xwk5) · [Sprint 4](https://app.clickup.com/t/1dfc7p9xwk6) · [Sprint 5](https://app.clickup.com/t/1dfc7p9xwk7) · [Presentación final](https://app.clickup.com/t/1dfc7p9xwk8).
