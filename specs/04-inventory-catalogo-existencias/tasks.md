@@ -1,6 +1,6 @@
 # TASKS-04 — Catálogo y existencias (`inventory`)
 
-> **Spec:** `specs/04-inventory-catalogo-existencias/spec.md` v1.3.1 · **Plan:** `specs/04-inventory-catalogo-existencias/plan.md` v2.1.0 · **Estado:** Fases A, B y C implementadas (C: backend PR \#50 y frontend PR \#34, en revisión); queda U-01 · **Fecha:** 2026-11-25 · **Perfil:** 2
+> **Spec:** `specs/04-inventory-catalogo-existencias/spec.md` v1.3.2 · **Plan:** `specs/04-inventory-catalogo-existencias/plan.md` v2.1.0 · **Estado:** todas las tareas cerradas: Fases A, B y C en `develop` (C: backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28) y U-01 cerrada; spec `IMPLEMENTADO` · **Fecha:** 2026-12-01 · **Perfil:** 2
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. **El spec v1.3.0 está `APROBADO` (2026-11-25): C-02…C-05 se pueden programar.** B-22 y U-01 ya tienen spec aprobado.
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv con Python 3.12, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -61,7 +61,7 @@ T-00, B-01…B-14, F-01…F-07 y D-01…D-03 cerradas el 2026-10-23 (detalle en 
 
 ## Bloque U — Aval de SPEC-10
 
-- [ ] **U-01 · Aval U1 de la entrega 2.** Revisado el 2026-11-23 sobre los cambios locales del Perfil 1 en `inventory` (`EquipmentDetailModal`, `MiniCalendario`). Se da con dos correcciones (spec §10): (a) no importar `REGLAMENTO_USO` desde `loans` (D-12) ni filtrarlo por el comienzo del texto; (b) mantener la leyenda "Orientativo: la confirmación llega al enviar el pedido" (§8.2, RN-I15). Lo demás (tarjetas, ficha, stock, vista por locker MOMENTÁNEA) tiene aval.
+- [x] **U-01 · Aval U1 de la entrega 2.** Cerrada el 2026-12-01: las dos correcciones entraron con el frontend PR \#36 (mergeado el 2026-11-28) y están en `develop` (`0e7b024`). Revisado el 2026-11-23 sobre los cambios locales del Perfil 1 en `inventory` (`EquipmentDetailModal`, `MiniCalendario`). Se da con dos correcciones (spec §10): (a) no importar `REGLAMENTO_USO` desde `loans` (D-12) ni filtrarlo por el comienzo del texto; (b) mantener la leyenda "Orientativo: la confirmación llega al enviar el pedido" (§8.2, RN-I15). Lo demás (tarjetas, ficha, stock, vista por locker MOMENTÁNEA) tiene aval.
   *Verificación:* aval registrado en SPEC-10 §11 (U1) por el Perfil 1 cuando lleguen las correcciones.
 
 ---
@@ -79,7 +79,7 @@ T-00, B-01…B-14, F-01…F-07 y D-01…D-03 cerradas el 2026-10-23 (detalle en 
   *Verificación:* `npm test` (incluye `historial.test.ts`), `npm run build` y recorrido manual. *Cubre:* INV-36.
 - [x] **C-06 · Unidades fuera de servicio plegadas (addendum v1.3.1, §8.4).** v1.3.1 aprobada el 2026-11-25. En `UnidadesRow` y `StockTable`, con la lógica de agrupar en `services/stockVista.ts` y su test. Hecho: frontend PR \#34 (`stockVista.test.ts`, probado por el Perfil 2).
   *Verificación:* `npm test`, `npm run build` y recorrido manual con un equipo con unidades en `baja` y otro con todas en `baja`. *Cubre:* INV-37.
-- [x] **C-05 · Cierre de la Fase C.** Suites completas, READMEs, `MEMORY.md` (snapshot y aviso al Perfil 3 de `ordenes_afectadas`), spec con la Fase C `IMPLEMENTADO` y PRs (sin commit, push ni merge salvo pedido explícito). Hecho el 2026-11-25: suites en verde (backend 1041, cobertura de `inventory` 99 %; frontend 278), READMEs, `MEMORY.md` y spec con la Fase C `IMPLEMENTADO`; backend PR \#50 y frontend PR \#34 en revisión.
+- [x] **C-05 · Cierre de la Fase C.** Suites completas, READMEs, `MEMORY.md` (snapshot y aviso al Perfil 3 de `ordenes_afectadas`), spec con la Fase C `IMPLEMENTADO` y PRs (sin commit, push ni merge salvo pedido explícito). Hecho el 2026-11-25: suites en verde (backend 1041, cobertura de `inventory` 99 %; frontend 278), READMEs, `MEMORY.md` y spec con la Fase C `IMPLEMENTADO`; backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28.
 
 **Fuera de alcance:** importación del inventario desde CSV o Excel (spec D-15): no está en el ERS.
 
@@ -87,7 +87,7 @@ T-00, B-01…B-14, F-01…F-07 y D-01…D-03 cerradas el 2026-10-23 (detalle en 
 
 ```
 Hecho:     B-22 (backend PR #46, frontend PR #33) · P-04 (v1.3.0 aprobada el 2026-11-25)
-Pendiente: U-01 (aval de SPEC-10)
+Hecho:     U-01 (frontend PR #36) · Fase C (backend PR #50, frontend PR #34, 2026-11-28)
 Fase C:    C-02 → C-03 → C-04 → C-05
            C-02 y C-03 son independientes entre sí; C-04 necesita los dos en un backend local
 ```
@@ -117,6 +117,7 @@ Con B-22 y C-05 cerrados, SPEC-04 queda `IMPLEMENTADO` completo y el Perfil 2 cu
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 2.2.1 | 2026-12-01 | Perfil 2, con asistencia de IA. U-01 cerrada y Fase C mergeada (2026-11-28): no queda ninguna tarea abierta |
 | 2.2.0 | 2026-11-25 | Perfil 2, con asistencia de IA. Fase C hecha (C-02…C-06, backend PR \#50 y frontend PR \#34); C-06 nueva por el addendum v1.3.1 |
 | 2.1.1 | 2026-11-25 | Perfil 2, con asistencia de IA. P-04 cerrada (spec v1.3.0 `APROBADO`) y B-22 mergeada (backend PR \#46, frontend PR \#33) |
 | 2.1.0 | 2026-11-23 | Perfil 2, con asistencia de IA. Fase B marcada según `develop` (PR \#24, \#13, \#23): B-20, B-21 y F-13 quedan abiertas y se juntan en B-22 (INV-28 completo, INV-31, READMEs). Bloque U (aval de SPEC-10). Fase C según el spec v1.3.0: P-04, C-01 hecha, C-02…C-05 con INV-36. Importación por CSV fuera de alcance (D-15) |

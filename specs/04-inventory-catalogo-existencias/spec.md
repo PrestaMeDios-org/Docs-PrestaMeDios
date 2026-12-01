@@ -1,6 +1,6 @@
 # SPEC-04 — Catálogo y existencias (`inventory`)
 
-> **Estado:** Fase A `IMPLEMENTADO` (2026-10-23) · Fase B `IMPLEMENTADO` (aprobada el 2026-11-07, en `develop` desde el 2026-11-08; cierre de los pendientes en B-22: backend PR #46 y frontend PR #33, mergeados el 2026-11-24) · Fase C **`IMPLEMENTADO`** (v1.3.0 y addendum v1.3.1 aprobados el 2026-11-25; backend PR \#50 y frontend PR \#34, en revisión) · **Versión:** 1.3.1 · **Perfil:** 2 (Catálogo y existencias)
+> **Estado:** Fase A `IMPLEMENTADO` (2026-10-23) · Fase B `IMPLEMENTADO` (aprobada el 2026-11-07, en `develop` desde el 2026-11-08; cierre de los pendientes en B-22: backend PR #46 y frontend PR #33, mergeados el 2026-11-24) · Fase C **`IMPLEMENTADO`** (v1.3.0 y addendum v1.3.1 aprobados el 2026-11-25; backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28) · **Spec completo `IMPLEMENTADO`** (2026-12-01; trazabilidad requisito → endpoint → test en §13) · **Versión:** 1.3.2 · **Perfil:** 2 (Catálogo y existencias)
 > **Requisitos:** PRE-01, PRE-02, PRE-12, PRE-14, PRE-19 · **Deuda que cierra:** DT-22, DT-23 (y la parte de `inventory` de DT-20)
 > **Precedencia:** `docs/constitution.md` → `AGENTS.md` → `docs/perfiles.md` → este spec → `MEMORY.md`.
 > **Depende de:** SPEC-01 y SPEC-02 (`core`, `config`), SPEC-05 v1.0.2 (`loans.ocupacion_de_unidades`, en `develop` desde el backend PR \#21; `historial_de_unidad` y `reservas_futuras_de_unidad`, en `develop` desde el backend PR \#23, 2026-11-08).
@@ -16,7 +16,7 @@ El trabajo se entrega en tres fases (D-10):
 | :---- | :---- | :---- | :---- |
 | **A** | Catálogo conectado a la API, stock, estados de unidades, altas, ediciones y bajas lógicas, `CHECK` de locker, `service.py` para `loans` | PRE-01 (parcial), PRE-02, PRE-12 (parcial), PRE-14, PRE-19, DT-20, DT-22, DT-23 | Implementada (2026-10-23) |
 | **B** | §6.1 (`datos_equipamiento_por_ids`, ya mergeado), §6.2 (C14, C17), RN-I13 (C18), aclaración de RN-I4 (C16), disponibilidad por fechas y mini-calendario en un detalle del equipo (§5.4), botón "Agregar al pedido" (C11) | PRE-01 completo, PRE-03 (lado del catálogo), PRE-14 | Implementada (backend PR \#24, frontend PR \#13 y \#23). Pendientes de cierre (INV-28 completo, INV-31 y READMEs) hechos en B-22 (backend PR #46 y frontend PR #33, mergeados en `develop` el 2026-11-24) |
-| **C** | Historial de usuarios por unidad (§5.5) y `reservas_afectadas` al pasar una unidad a mantenimiento o baja (§5.3) | PRE-12 completo, PRE-17 (aviso) | **`IMPLEMENTADO`** (v1.3.0 y v1.3.1, backend PR \#50 y frontend PR \#34, en revisión): las funciones de `loans` están en `develop` (backend PR \#23) y los contratos de §5.3 y §5.5 ya siguen sus firmas reales (tarea C-01) |
+| **C** | Historial de usuarios por unidad (§5.5) y `reservas_afectadas` al pasar una unidad a mantenimiento o baja (§5.3) | PRE-12 completo, PRE-17 (aviso) | **`IMPLEMENTADO`** (v1.3.0 y v1.3.1, backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28): las funciones de `loans` están en `develop` (backend PR \#23) y los contratos de §5.3 y §5.5 ya siguen sus firmas reales (tarea C-01) |
 
 **Fuera** (otros perfiles; ver §10):
 
@@ -321,7 +321,7 @@ Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (Vi
 | Perfil 1 | Conformidad para que el Perfil 3 pase `onAddToCart` a `CatalogPage` en `App.tsx` (una línea) | C11, D-12 | Cerrado: cableado en `develop` |
 | Perfil 1 | El `CHECK` 1–15 de `max_dias_prestamo` sigue fijo (D-05) | P8 | Abierto (sin cambios) |
 | Perfil 1 | **Importación desde CSV o Excel descartada** (D-15): no está en el ERS; la carga del piloto usa el alta de PRE-19 | AGENTS.md §4, P10 | Cerrado: confirmado por el Perfil 1 (2026-11-23) |
-| Perfil 1 | **Aval U1 de SPEC-10, con dos correcciones** en los cambios locales de la entrega 2: (a) `EquipmentDetailModal` importa `REGLAMENTO_USO` de `loans/components/TerminosPrestamo` (contra D-12) y lo filtra por el comienzo del texto; mover el texto a un lugar compartido o recibirlo por prop; (b) `MiniCalendario` quita la leyenda "Orientativo: la confirmación llega al enviar el pedido", que piden §8.2 y RN-I15 | D-12, RN-I15 | Abierto |
+| Perfil 1 | **Aval U1 de SPEC-10, con dos correcciones** en los cambios locales de la entrega 2: (a) `EquipmentDetailModal` importa `REGLAMENTO_USO` de `loans/components/TerminosPrestamo` (contra D-12) y lo filtra por el comienzo del texto; mover el texto a un lugar compartido o recibirlo por prop; (b) `MiniCalendario` quita la leyenda "Orientativo: la confirmación llega al enviar el pedido", que piden §8.2 y RN-I15 | D-12, RN-I15 | Cerrado 2026-12-01: las dos correcciones entraron con el frontend PR \#36 (mergeado el 2026-11-28). Verificado en `develop` (`0e7b024`): `inventory` no importa `loans` y `MiniCalendario` muestra la leyenda |
 | Perfil 3 | `bloquear_unidad` es API pública con el contrato de §6.2 (C14) y `marcar_unidad_mantenimiento` está en `develop` (C17, PR \#24): destraba AC-L59 | RN-L11, RN-L20 | Cerrado (en `develop` desde el 2026-11-08) |
 | Perfil 3 | El carrito recibe un `Equipment` de `inventory` por el *callback* `onAddToCart`; `inventory` no importa `loans` (D-12) | C11 | Cerrado (`App.tsx` en `develop`) |
 | Perfil 3 | C16 y C18 respondidos (RN-I4, RN-I13, RN-I14); D-13 explica por qué no se cambia `max_dias_prestamo` a nulo | SPEC-05 §16 | Cerrado con la v1.2.0 |
@@ -374,22 +374,27 @@ Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (Vi
 
 ## 13. Trazabilidad
 
-| Requisito | Endpoints (§5) / funciones (§6) | Criterios |
-| :---- | :---- | :---- |
-| PRE-01 | `GET /equipamiento`, `GET /equipamiento/{id}`, `GET /equipamiento/{id}/disponibilidad` (B) | INV-02, 05, 07, 08, 24, 26, 30, 31, 32, 33 |
-| PRE-02 | `GET /equipamiento`, `GET /categorias` | INV-02, 03, 04, 24 |
-| PRE-03 (lado del catálogo) | Botón "Agregar al pedido" (B) | INV-31, 33 |
-| PRE-12 | `GET /equipamiento`, `GET /unidades`, `PATCH /equipamiento/{id}`, `PATCH /equipamiento/{id}/estado`, `PATCH /unidades/{id}`, `GET /unidades/{id}/historial` (C) | INV-06, 15, 16, 17, 20, 24, 29, 34, 36, 37 |
-| PRE-14 | `PATCH /unidades/{id}/estado`, `marcar_unidad_mantenimiento` (B) | INV-18, 19, 21, 22, 28, 35 |
-| PRE-17 (aviso al admin) | `reservas_afectadas`, `ordenes_afectadas` (C) | INV-35, 36 |
-| PRE-19 | `POST /equipamiento`, `POST /equipamiento/{id}/unidades` | INV-09, 10, 11, 12, 13, 25 |
-| DT-20 | §6 | INV-22, 27, 28 |
-| DT-22 / DT-23 | Frontend §8.1 / migración `0010` | INV-24 / INV-14, 23 |
+Verificado contra `origin/develop` el 2026-12-01 (backend `e195464`, frontend `0e7b024`). Los tests de backend están en `Backend-PrestaMeDios/tests/inventory/` y los de frontend en `Frontend-PrestaMeDios/src/features/inventory/services/`.
+
+| Requisito | Endpoints (§5) / funciones (§6) | Criterios | Tests |
+| :---- | :---- | :---- | :---- |
+| PRE-01 | `GET /equipamiento`, `GET /equipamiento/{id}`, `GET /equipamiento/{id}/disponibilidad` (B) | INV-02, 05, 07, 08, 24, 26, 30, 31, 32, 33 | `test_catalogo.py` (02, 05, 07, 08), `test_disponibilidad.py` (26, 30, 31), `test_inventario.py` (30), `calendario.test.ts` (32), `botonAgregar.test.ts` (33); INV-24 manual |
+| PRE-02 | `GET /equipamiento`, `GET /categorias` | INV-02, 03, 04, 24 | `test_catalogo.py` (02, 03, 04); INV-24 manual |
+| PRE-03 (lado del catálogo) | Botón "Agregar al pedido" (B) | INV-31, 33 | `test_disponibilidad.py` (31), `botonAgregar.test.ts` (33) |
+| PRE-12 | `GET /equipamiento`, `GET /unidades`, `PATCH /equipamiento/{id}`, `PATCH /equipamiento/{id}/estado`, `PATCH /unidades/{id}`, `GET /unidades/{id}/historial` (C) | INV-06, 15, 16, 17, 20, 24, 29, 34, 36, 37 | `test_catalogo.py` (06), `test_gestion.py` (15, 16, 17, 20), `test_plazo_tipo.py` (29), `test_historial.py` (34), `historial.test.ts` (36), `stockVista.test.ts` (37); INV-24 manual |
+| PRE-14 | `PATCH /unidades/{id}/estado`, `marcar_unidad_mantenimiento` (B) | INV-18, 19, 21, 22, 28, 35 | `test_gestion.py` (18, 19, 21, 35), `test_service.py` (18, 21, 22, 28) |
+| PRE-17 (aviso al admin) | `reservas_afectadas`, `ordenes_afectadas` (C) | INV-35, 36 | `test_gestion.py` (35), `historial.test.ts` (36) |
+| PRE-19 | `POST /equipamiento`, `POST /equipamiento/{id}/unidades` | INV-09, 10, 11, 12, 13, 25 | `test_gestion.py` (09, 11, 12, 13), `test_inventario.py::test_superadmin_debe_indicar_sede` (10), `altas.test.ts` (25) |
+| DT-20 | §6 | INV-22, 27, 28 | `test_service.py` (22, 28), `test_datos_equipamiento.py` (27) |
+| DT-22 / DT-23 | Frontend §8.1 / migración `0010` | INV-24 / INV-14, 23 | INV-24 manual / `test_gestion.py` (14), `test_migracion_0010.py` (23) |
+
+INV-01 (`401` sin token en todo el módulo) es transversal: `test_inventario.py`. INV-24 es la única verificación manual (recorrido en el navegador, tareas F-03 y F-04).
 
 ## 14. Historial
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.3.2 | 2026-12-01 | **Spec completo `IMPLEMENTADO`** (Perfil 2, con asistencia de IA). La Fase C se mergeó en `develop` el 2026-11-28 (backend PR \#50 y frontend PR \#34). §13 suma la columna de tests con los archivos reales de `develop` (backend `e195464`, frontend `0e7b024`). §10 cierra el aval U1 de SPEC-10 (frontend PR \#36). No cambia contratos, datos ni criterios |
 | 1.3.1 | 2026-11-25 | **`APROBADO`** (OK del Perfil 1, transmitido por el Perfil 2). Fase C implementada el mismo día (backend PR \#50 y frontend PR \#34): INV-34…INV-37 con tests; backend 1041 tests en verde y cobertura de `inventory` 99 %; frontend 278 tests. Redactado por el Perfil 2, con asistencia de IA. Addendum de presentación: §8.4 (unidades fuera de servicio plegadas en el stock y "Sin unidades en uso"), INV-37 y D-19. No cambia la API ni los datos |
 | 1.3.0 | 2026-11-25 | **`APROBADO`** para la Fase C (OK del Perfil 1, transmitido por el Perfil 2), con D-15…D-18 tal como están; el cierre de la Fase B (B-22) quedó mergeado el 2026-11-24 (backend PR \#46, frontend PR \#33) |
 | 1.3.0 | 2026-11-23 | `BORRADOR` (Perfil 2, con asistencia de IA, Docs PR \#48). Fase C desbloqueada y ajustada a las firmas reales de `loans` (backend PR \#23, tarea C-01): §5.3 con `ordenes_afectadas` (D-16) y reglas de cuándo se calcula; §5.5 con `detalle_id`, paginación en `loans`, doble control de sede y campos `null` hasta la `0012` de `loans`; §8.3 detallado; INV-34 e INV-35 precisados e INV-36 nuevo (frontend). Fase B marcada `IMPLEMENTADO` con tres pendientes de cierre (B-22). §3 al día con `develop`; §7 registra la `0019`; §10 cierra lo resuelto y suma el aval U1 de SPEC-10 con dos correcciones; nuevas D-15 (importación por CSV fuera de alcance), D-17 (reparaciones, ADR-026 b) y D-18 (Q1 de SPEC-05) |
