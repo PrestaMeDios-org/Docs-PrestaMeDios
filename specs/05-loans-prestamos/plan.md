@@ -1,7 +1,7 @@
 # PLAN-05 — Préstamos (`loans`): Fases 1, 2 y 3
 
-> **Estado:** `BORRADOR` · **Versión:** 0.5.0 · **Fecha:** 2026-11-25 · **Perfil:** 3
-> **Spec:** `specs/05-loans-prestamos/spec.md` v1.0.2 (`APROBADO`), con la enmienda v1.0.3 en revisión (§14, Fases 1 a 3) · **Tareas:** `specs/05-loans-prestamos/tasks.md`
+> **Estado:** `BORRADOR` · **Versión:** 0.5.1 · **Fecha:** 2026-11-30 · **Perfil:** 3
+> **Spec:** `specs/05-loans-prestamos/spec.md` v1.0.3 (`APROBADO`) (§14, Fases 1 a 3) · **Tareas:** `specs/05-loans-prestamos/tasks.md`
 > Este plan define el **cómo** de la Fase 1, Solicitar (§1…§7, implementada en el backend PR #21), de la Fase 2, Validar (§8, implementada en el backend PR #23 y #28, salvo las notificaciones), y de la Fase 3, Mostrador (§9). Las Fases 4 y 5 se planifican cuando se cierre la anterior.
 
 ---
@@ -437,9 +437,9 @@ Pedidos al Perfil 1 para aprobar junto con este plan. Ninguno cambia una respues
 
 | # | Con | Qué | Afecta |
 | :---- | :---- | :---- | :---- |
-| v1.0.3 | Perfil 1 | Aprobar la enmienda de §9.7 | Merge del backend |
-| C19 | Perfil 1 | Cadena de la `0022` frente a la `0021_core_envios_correo` (V9) | T3.1 y el merge |
-| C12 / C-N01 | Perfil 5 | `crear_notificacion` en `develop` | T3.10 |
+| v1.0.3 | Perfil 1 | Aprobar la enmienda de §9.7 | Merge del backend. **Resuelto:** aprobada el 2026-11-28 (Docs PR #52) |
+| C19 | Perfil 1 | Cadena de la `0022` frente a la `0021_core_envios_correo` (V9) | T3.1 y el merge. **Resuelto:** la `0021` entró primero (backend PR #45) y la `0022` cuelga de ella en el backend PR #49 |
+| C12 / C-N01 | Perfil 5 | `crear_notificacion` en `develop` | T3.10. **Resuelto:** en `develop` desde el backend PR #53 (SPEC-06 Fase B) |
 | C20 | Perfil 1 | Llamados de atención por demoras | Fuera de la fase |
 | Fase C de SPEC-04 | Perfil 2 | Al pasar una unidad a mantenimiento, `inventory` devuelve `ordenes_afectadas`, calculadas con `reservas_futuras_de_unidad`. El administrador las resuelve con la cancelación forzada de esta fase. Informativo: si cambia la firma de `reservas_futuras_de_unidad` o de `historial_de_unidad`, se avisa antes | — |
 | Q2 | Perfil 1 y referente | ¿Hay que guardar **quién** entregó y quién recibió la devolución (auditoría, USR-08)? La spec no lo prevé. Si se pide antes de mergear, se suman dos columnas a la `0022` | No bloquea |
@@ -464,6 +464,7 @@ Pedidos al Perfil 1 para aprobar junto con este plan. Ninguno cambia una respues
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 0.5.1 | 2026-11-30 | La spec v1.0.3 queda aprobada (merge del Docs PR #52, 2026-11-28). §9.8: v1.0.3, C19 y C12 resueltos; el backend de la Fase 3 está en revisión en el PR #49 |
 | 0.5.0 | 2026-11-25 | Agrega la Fase 3, Mostrador (§9): entrega, devolución con y sin daño y cancelación forzada por línea, cierre de la orden (RN-L30), filtro `situacion` para la lista del mostrador, migración `0022_loans_ciclo_entrega` y la pantalla "Gestión de Entregas". Propone la enmienda v1.0.3 de la spec. Cierra Q1 (SPEC-04 D-18) y registra que C17 quedó resuelto (backend PR #46) |
 | 0.4.6 | 2026-11-24 | El aval (T1.12, backend PR #34) y el frontend de las Fases 1 y 2 (frontend PR #24, rediseñado por SPEC-10 en el PR #28) quedan implementados |
 | 0.4.5 | 2026-11-11 | La spec v1.0.2 queda aprobada (merge del PR #26 de Docs): el PR del backend de T1.12 se puede abrir |
