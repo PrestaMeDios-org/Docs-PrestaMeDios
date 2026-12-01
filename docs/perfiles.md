@@ -1,10 +1,10 @@
 # Perfiles del equipo — Guía de trabajo con agentes de IA
 
-> **Versión:** 1.4.0 · **Fecha:** 2026-11-18 · **Mantiene:** Perfil 1
+> **Versión:** 1.6.0 · **Fecha:** 2026-12-01 · **Mantiene:** Perfil 1
 
 > **Subordinado a:** `docs/constitution.md` → `AGENTS.md`. Ante cualquier diferencia, prevalecen esos documentos. Este archivo **no** agrega reglas: indica qué le toca a cada perfil y cómo arrancar a trabajar con un agente de IA.
 
-> Estado del código verificado contra `develop` de ambos repositorios al 2026-11-02; el del Perfil 1 y las interfaces de §5 que publica, al 2026-11-18.
+> Estado del código verificado contra `develop` de ambos repositorios y los PR de los tres repositorios al 2026-12-01 (§4 y §5).
 
 ---
 
@@ -89,8 +89,8 @@
 
 | Estado | Detalle |
 | :---- | :---- |
-| Implementado | SPEC-01 y SPEC-02: registro, login JWT, cuatro roles, aislamiento de sede, directorio y aprobación de cuentas, edición de perfil, cambio obligatorio de contraseña, parámetros con historial. SPEC-03: `datos_publicos_por_ids` para otros módulos; recuperación de contraseña por email (USR-02) con el transporte de correo `app/core/email.py`; módulo `files` (foto de perfil USR-03 y PDF de aval PRE-05); renovación deslizante de la sesión con tope de 8 h y "Cerrar todas mis sesiones". SPEC-09: horario y correo de contacto por sede (GLO-03, ADR-022 a y c), con `datos_de_sede` y `GET /config/sedes` (backend PR #35, frontend PR #26), y teléfono obligatorio (USR-05, ADR-022 b; backend PR #38, frontend PR #27). Frontend de login, registro, recuperación de contraseña, perfil con foto, gestión de usuarios y parámetros. Tema claro/oscuro (GLO-06, parcial) |
-| Pendiente | USR-06 (panel de solicitudes propias) · USR-07 (historial de actividad) · USR-08 (auditoría global) · USR-09 (llamados de atención, faltas y suspensión automática, ADR-022) · GLO-05 (notas privadas) · borrar las claves globales de horario cuando H1…H3 estén en `develop` (DT-33) y pasar `usuarios.telefono` a `NOT NULL` cuando no queden nulos (DT-34) · delegación temporal del rol de Superadministrador (ADR-022 g, spec propio) · despliegue y CI: SPEC-11 v1.0.0 `APROBADO` el 2026-11-22 (ADR-027), en la computadora del laboratorio operada por el equipo; Fases A (contenedores), B (CI) y C (producción) por implementar |
+| Implementado | SPEC-01 y SPEC-02: registro, login JWT, cuatro roles, aislamiento de sede, directorio y aprobación de cuentas, edición de perfil, cambio obligatorio de contraseña, parámetros con historial. SPEC-03: `datos_publicos_por_ids` para otros módulos; recuperación de contraseña por email (USR-02) con el transporte de correo `app/core/email.py`; módulo `files` (foto de perfil USR-03 y PDF de aval PRE-05); renovación deslizante de la sesión con tope de 8 h y "Cerrar todas mis sesiones". SPEC-09: horario y correo de contacto por sede (GLO-03, ADR-022 a y c), con `datos_de_sede` y `GET /config/sedes` (backend PR #35, frontend PR #26), y teléfono obligatorio (USR-05, ADR-022 b; backend PR #38, frontend PR #27). Frontend de login, registro, recuperación de contraseña, perfil con foto, gestión de usuarios y parámetros. Tema claro/oscuro (GLO-06, parcial). SPEC-11: contenedores, CI en cada PR, código de producción (`ENTORNO`, `/health/db`, IP real, límite diario de correos) y `deploy/` (backend PR #41, #42 y #45; frontend PR #30 y #31). SPEC-12 Fase A: API sin caché y sesión del dueño del token (backend PR #51, frontend PR #35) |
+| Pendiente | USR-06 (panel de solicitudes propias) · USR-07 (historial de actividad) · USR-08 (auditoría global) · USR-09 (llamados de atención, faltas y suspensión automática, ADR-022) · GLO-05 (notas privadas) · borrar las claves globales de horario cuando H1…H3 estén en `develop` (DT-33) y pasar `usuarios.telefono` a `NOT NULL` cuando no queden nulos (DT-34) · delegación temporal del rol de Superadministrador (ADR-022 g, spec propio) · SPEC-11: probar `deploy/` con cuentas reales (túnel, R2, Healthchecks.io, tags y una VM; CD-02…CD-06), instalar en la computadora del laboratorio (bloque E, espera P-01…P-04) y proponer la protección de ramas (D-05) · SPEC-12: recorrido manual de AC-135 y Fase B (cierre de sesión en el servidor, migración `0023`) · entrega de `develop` a `staging` y `main` · plan por sprint en `docs/planificacion-mesa-febrero.md` |
 | Depende de otros perfiles | USR-06, USR-07 y USR-08 consumen datos de `loans` y `spaces`. Necesitan que esos módulos expongan funciones de lectura (ver §5) |
 
 **Prompt de arranque:**
@@ -114,7 +114,8 @@ specs/ en estado BORRADOR, y no escribas código hasta que yo lo apruebe.
 | :---- | :---- |
 | Implementado (backend, SPEC-04 Fase A) | Modelos y esquemas de `Categoria`, `Equipamiento` y `UnidadFisica`; alta y listado filtrable por sede, categoría y texto; alta de unidades con sede automática (PRE-19); edición y baja lógica de equipamiento y unidades; matriz de estados en `PATCH /unidades/{id}/estado` (PRE-14; `prestado` sólo lo fija `loans`); vista reducida para estudiantes y docentes; `inventory/service.py` público para `loans`; `CHECK` de locker 1–7 (migración `0010`); autenticación, alcance de sede y plazo por defecto desde `config` |
 | Implementado (frontend, SPEC-04 Fase A) | Catálogo conectado a la API (se eliminó el mock); tabla de stock en `admin-stock` con alta, edición, baja lógica y cambio de estado |
-| Pendiente | La Fase C de SPEC-04: historial por unidad (PRE-12) y `reservas_afectadas`. Las funciones de lectura de `loans` que necesita (SPEC-05 §10.2) ya están en `develop` (backend PR \#23); la Fase B está en `develop` (PR \#24) |
+| Implementado (SPEC-04 Fases B y C) | Fase B en `develop` (PR \#24; cierre en backend PR \#46 y frontend PR \#33). Fase C (historial por unidad, PRE-12, y `reservas_afectadas`, PRE-14 y PRE-17) en `develop` (backend PR \#50, frontend PR \#34) |
+| Pendiente | Datos de demo (Q7 de la planificación) y la pantalla del calendario maestro (PRE-16), si se confirma el reparto D4 de la planificación |
 | Límites | Entrega, devolución, renovación y bandeja de órdenes **no** son de este perfil (son del Perfil 3). El estado de la unidad (`disponible`, `prestado`, `mantenimiento`, `baja`) se debe coordinar con `loans` (ver §5) |
 
 **Prompt de arranque:**
@@ -140,8 +141,8 @@ y no escribas código hasta que yo lo apruebe.
 | :---- | :---- |
 | Implementado (backend, en `develop`) | SPEC-05 `APROBADO` (v1.0.0 el 2026-11-07; v1.0.2 el 2026-11-11). **Fase 1** (PR \#21): reglas, crear orden con validaciones de franja, anticipación, plazo y unidades libres, y consulta de las propias. **Fase 2** (PR \#23 y \#28): bandeja, detalle para administradores, unidades libres por línea, aprobar con asignación de unidades y ajuste horario, rechazar y cancelar, con concurrencia probada y migración `0011`. Funciones públicas para `inventory`: `unidades_libres`, `ocupacion_de_unidades`, `historial_de_unidad` y `reservas_futuras_de_unidad` |
 | Implementado (frontend, en `develop`) | Tipos, `loansApi` y carrito conectado al catálogo (PR \#18); formulario de solicitud con aval, "Mis solicitudes" y Bandeja de Validaciones (PR \#24), con el rediseño de SPEC-10 (PR \#28, aval U2 del 2026-11-24) |
-| En curso | Fase 3, mostrador: spec v1.0.3 aprobada (Docs PR \#52); backend en revisión (PR \#49: entrega, devolución, cancelación forzada y migración `0022`); sigue la pantalla "Gestión de Entregas". Horario por sede (T1.13): backend en `develop` (PR \#47), falta el frontend |
-| Pendiente | Fase 3: entrega y devolución (PRE-13), cancelación forzada (PRE-17) y la pantalla "Gestión de Entregas". Fase 4: no retiro con `procesar-vencimientos` (PRE-08, con su línea en `deploy/crontab`, X1 de SPEC-11), calendario maestro (PRE-16) y panel docente (PRE-20, espera C3). Renovación de notebooks (PRE-11, T1.14). Notificaciones de cada transición (T2.13 y T3.10; `crear_notificacion` ya está en `develop`, backend PR \#53) |
+| En curso | Fase 3, mostrador: spec v1.0.3 aprobada (Docs PR \#52); backend en `develop` (PR \#49: entrega, devolución, cancelación forzada y migración `0022`); sigue la pantalla "Gestión de Entregas". Horario por sede (T1.13) en `develop` (backend PR \#47, frontend PR \#39) |
+| Pendiente | Fase 3: la pantalla "Gestión de Entregas" (PRE-13 y PRE-17 en el frontend). Fase 4: no retiro con `procesar-vencimientos` (PRE-08, con su línea en `deploy/crontab`, X1 de SPEC-11), calendario maestro (PRE-16) y panel docente (PRE-20, espera C3). Renovación de notebooks (PRE-11, T1.14). Notificaciones de cada transición (T2.13 y T3.10; `crear_notificacion` ya está en `develop`, backend PR \#54) |
 | Deuda registrada | En `MEMORY.md` §4: DT-20 (estado de la unidad duplicado con `inventory`): ya se respeta al aprobar; se termina de cerrar en la Fase 3, cuando la entrega y la devolución usen `marcar_unidad_prestada` y `liberar_unidad`. DT-16 se cerró con la aprobación de SPEC-05 y DT-17 y DT-18 en el PR \#16 |
 
 **Siguiente:** backend de la Fase 3 (`feat/loans-mostrador`, migración `0022_loans_ciclo_entrega`) y pantalla "Gestión de Entregas" (`feat/loans-entregas`).
@@ -171,7 +172,7 @@ ellos va como ítem de coordinación. No escribas código hasta que yo apruebe e
 | Estado | Detalle |
 | :---- | :---- |
 | Implementado | Modelos y contratos de `Espacio`, `ReservaEspacio` y `BloqueoEspacio`; `EXCLUDE USING gist` con `tsrange` para reservas `Aprobada`/`En_Uso`; validaciones de horario, anticipación, ventana máxima, bloqueos y duplicados; transiciones (`Pendiente` → `Aprobada`/`Rechazada`/`Cancelada`, `Aprobada` → `En_Uso`, `En_Uso` → `Finalizada`); disponibilidad sin identidad de otros usuarios. Frontend: calendario conectado a la API, bandeja de aprobación, bloqueos y alta de espacios |
-| Pendiente | DT-09 (estados como `ENUM` de PostgreSQL) · rehabilitar fechas bloqueadas (GLO-04) · Isla de Digitalización (requisito futuro) |
+| Pendiente | Horario por sede en las reservas (H1 de SPEC-09; cierra DT-33 con H3) · notificaciones de reservas (C-N02, T4 de SPEC-08) · conciliar `tasks.md` de SPEC-08 con el código · DT-09 (estados como `ENUM` de PostgreSQL) · rehabilitar fechas bloqueadas (GLO-04) · Isla de Digitalización (requisito futuro) |
 
 **Prompt de arranque:**
 
@@ -194,8 +195,8 @@ y no escribas código hasta que yo lo apruebe.
 
 | Estado | Detalle |
 | :---- | :---- |
-| Implementado | Nada en el backend. En el frontend, la campanita de `Navbar.tsx` y el ítem "Novedades" usan datos de ejemplo |
-| Pendiente | Módulos `notifications` y `assistant` completos (backend y frontend) |
+| Implementado | SPEC-06 v1.1.1 `APROBADO`. Fase A (comunicados y portal, NOV-01 y NOV-02) en `develop` (backend PR \#22, frontend PR \#12), con la portada de SPEC-10 (backend PR \#53). Fase B: `crear_notificacion` y notificaciones personales (NOV-04) en el backend (PR \#54) |
+| Pendiente | Campanita con notificaciones reales (frontend PR \#38, en revisión) · Fase C de SPEC-06 (correo y alertas, NOV-03) · horario por sede en el portal (H3 de SPEC-09) · SPEC-07 y el módulo `assistant` (IA-01…03; decisión D2 de la planificación) |
 | Límites | El asistente **nunca** accede a la base de datos: usa los mismos endpoints REST que el frontend, con la sesión del usuario (Constitución P2.3). Aunque IA-02 del ERS diga "acceso de lectura a la base de datos", prevalecen la Constitución y la sección de Arquitectura del ERS. Las consultas de stock y disponibilidad se apoyan en los endpoints de `inventory` y `spaces` (y en los futuros de `loans`). Si hace falta un endpoint nuevo, se pide al perfil dueño como ítem de coordinación |
 
 **Prompt de arranque:**
@@ -224,7 +225,7 @@ estado BORRADOR, y no escribas código hasta que yo lo apruebe.
 | Datos públicos de usuarios | Perfiles 3 y 4 ← Perfil 1 | `users/service.py` expone `datos_publicos_por_ids(db, ids)` → `{id: DatosPublicosUsuario(id, nombre, apellido)}`, sin DNI, email ni teléfono (P6). No filtra por sede: quien llama sólo pasa ids que ya puede mostrar. **Publicada** (backend PR #18): la usan `loans` (K2) y `notifications`; falta `spaces` (K1) | SPEC-03 (Fase A) |
 | Archivos (aval PRE-05) | Perfil 3 ← Perfil 1 | `files/service.py` expone `vincular_archivo` (dentro de la transacción del llamador, sin `commit`), `abrir_archivo` y `respuesta_descarga`. **Publicada** (backend PR #26); falta que `loans` reemplace el `422 AVAL_REQUERIDO` (K3) | SPEC-03 (Fase B2) |
 | Transporte de correo | Perfil 5 ← Perfil 1 | `core/email.py` expone `enviar_correo(TipoCorreo.NOTIFICACION, destinatario, {"titulo", "mensaje"})` y `ErrorEnvioCorreo`. **Publicado** (backend PR #29); lo usa la Fase C de SPEC-06 (K6, C-N03) | SPEC-03 (Fase B1) |
-| Notificaciones (NOV-03, NOV-04, PRE-17) | Perfiles 3 y 4 → Perfil 5 | `notifications` expone una función pública para crear notificaciones, que `loans` y `spaces` llaman al cambiar de estado | Spec de `notifications` |
+| Notificaciones (NOV-03, NOV-04, PRE-17) | Perfiles 3 y 4 → Perfil 5 | `notifications/service.py` expone `crear_notificacion` y `crear_notificaciones`, dentro de la transacción del llamador y sin `commit` (SPEC-06 §6). **Publicada** (backend PR #54); falta que `loans` (T2.13, T3.10) y `spaces` (C-N02) la llamen | SPEC-06 (Fase B) |
 | Endpoints para el asistente (IA-02, IA-03) | Perfil 5 ← Perfiles 2, 3 y 4 | El asistente usa los endpoints existentes; los nuevos los implementa el perfil dueño | Spec de `assistant` |
 
 ---
@@ -242,6 +243,7 @@ estado BORRADOR, y no escribas código hasta que yo lo apruebe.
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.6.0 | 2026-12-01 | Estado de los cinco perfiles al día con `develop` y los PR al 2026-12-01 (§4): SPEC-11 bloques A a D y SPEC-12 Fase A del Perfil 1; SPEC-04 completo; Fase 3 de `loans` con el backend en `develop`; SPEC-06 Fases A y B (pedido D-02 del Perfil 5). Interfaz de notificaciones publicada (§5). La cabecera vuelve a coincidir con el historial (decía 1.4.0) |
 | 1.5.0 | 2026-11-22 | SPEC-11 (despliegue y CI) aprobado (Perfil 1): pendiente del Perfil 1 al día (§4) |
 | 1.4.1 | 2026-11-24 | Perfil 3 al día: aval y frontend de las Fases 1 y 2 en `develop`; siguen el horario por sede y la Fase 3 |
 | 1.4.0 | 2026-11-18 | Cierre de SPEC-09 (Perfil 1): teléfono obligatorio implementado; DT-33 y DT-34 como pendientes del Perfil 1 (§4). La interfaz del horario por sede (§5) sigue esperando H1…H3 |

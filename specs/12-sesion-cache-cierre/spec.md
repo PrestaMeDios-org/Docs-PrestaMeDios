@@ -5,11 +5,11 @@
 | **ID** | SPEC-12 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
 | **Estado** | `APROBADO` — 2026-11-24 por el Perfil 1, con las recomendaciones de §10 (D-01…D-08; ADR-028) |
-| **Versión** | 1.0.1 |
+| **Versión** | 1.0.2 |
 | **Requisitos cubiertos** | USR-01 ("determinando sus permisos y vistas en base a su rol"), Constitución P4 (seguridad por defecto) y P6 (privacidad: datos personales sólo a quien corresponde), ADR-015 (computadoras compartidas: cerrar la pestaña cierra la sesión) |
 | **Responde a** | Hallazgo del 2026-11-24, en la preparación de demos: una pestaña duplicada muestra la vista y los datos de otro usuario (§2.3) |
 | **Depende de** | SPEC-01 v1.0.0, SPEC-02 v1.0.1 y SPEC-03 v1.1.0 (B3, renovación de sesión), `IMPLEMENTADO`, en `develop` |
-| **Módulos afectados** | Backend: `app/core` (`security.py`, `deps.py`, middleware nuevo), `app/main.py`, `users` (servicio, router, modelo y migración `0022`) · Frontend: `src/lib/api.ts`, `features/auth` |
+| **Módulos afectados** | Backend: `app/core` (`security.py`, `deps.py`, middleware nuevo), `app/main.py`, `users` (servicio, router, modelo y migración `0023`) · Frontend: `src/lib/api.ts`, `features/auth` |
 | **Módulos ajenos** | Ninguno se modifica. Todos los módulos del frontend piden a la API por `apiRequest` (único `fetch` de `src/`), y en el backend el middleware actúa sobre todas las respuestas sin tocar los routers |
 | **Relación con SPEC-11** | El proxy de producción no debe agregar caché a `/api/` (§11, H1). `Cache-Control: no-store` (RN-90) ya lo impide en proxies que respetan el estándar |
 | **Constitución** | v1.1.0 |
@@ -42,7 +42,7 @@ Dos fases, cada una con su PR:
 | A2 | `apiRequest` pide con `cache: "no-store"` (§4.2) | P6 | A |
 | A3 | Al rehidratar la sesión, el frontend compara el `id` de `GET /auth/me` con el `sub` del token y descarta la sesión si no coinciden (§4.2) | USR-01 | A |
 | B1 | Claim `sid` en el access token: nuevo en cada login y en cada cambio de contraseña; se conserva al renovar y al cerrar las demás sesiones (§5.1) | ADR-015 | B |
-| B2 | Tabla `sesiones_cerradas` y migración `0022_users_sesiones_cerradas` (§5.2) | P7 | B |
+| B2 | Tabla `sesiones_cerradas` y migración `0023_users_sesiones_cerradas` (§5.2) | P7 | B |
 | B3 | `POST /api/v1/auth/logout`: cierra la sesión del token en el servidor; `204`, idempotente (§5.3) | ADR-015, USR-01 | B |
 | B4 | Toda autenticación rechaza un token de una sesión cerrada con `401 TOKEN_SESION_CERRADA` (§5.4) | P4 | B |
 | B5 | Frontend: "Cerrar sesión" llama a `POST /auth/logout` y avisa a las demás pestañas por `BroadcastChannel`; las de la misma sesión vuelven al login (§5.5) | ADR-015 | B |
@@ -132,7 +132,7 @@ Verificado contra el backend local: un `GET /auth/me` con el token del estudiant
 
 Con `sid`, todas las copias de una pestaña comparten la sesión aunque cada una renueve su token por su lado (cada renovación cambia el `jti`, pero no el `sid`).
 
-### 5.2 Modelo y migración `0022_users_sesiones_cerradas`
+### 5.2 Modelo y migración `0023_users_sesiones_cerradas`
 
 Tabla `sesiones_cerradas` en el módulo `users`:
 
@@ -194,7 +194,7 @@ Cada criterio de backend tiene al menos un test anotado `# AC-NN`, con `pytestma
 | AC-124 | La descarga de un archivo conserva `Cache-Control: private, no-store` (no se duplica ni se pisa) | RN-90 |
 | AC-125 | `/health` no lleva el encabezado | RN-90 |
 
-### 7.2 Fase B — `tests/users/test_logout.py` y `tests/users/test_migracion_0022.py`
+### 7.2 Fase B — `tests/users/test_logout.py` y `tests/test_migraciones.py`
 
 | ID | Criterio | Regla |
 | --- | --- | --- |
@@ -205,7 +205,7 @@ Cada criterio de backend tiene al menos un test anotado `# AC-NN`, con `pytestma
 | AC-130 | Repetir `POST /auth/logout` con el mismo `sid` (desde otra copia, con un token todavía no rechazado por carrera) no falla: `204` o `401 TOKEN_SESION_CERRADA`, nunca `500` | RN-94, EC-62 |
 | AC-131 | `POST /auth/logout` con `debe_cambiar_password = true` → `204` | RN-94, D-07 |
 | AC-132 | Una fila con `vence_en` pasado se borra en el siguiente logout de cualquier usuario | RN-95 |
-| AC-133 | Migración `0022`: upgrade → downgrade → upgrade | §5.2 |
+| AC-133 | Migración `0023`: upgrade → downgrade → upgrade, cubierto por `tests/test_migraciones.py` (test genérico contra PostgreSQL del backend PR #52, que también compara el esquema migrado con los modelos) | §5.2 |
 
 ### 7.3 Frontend (`npm run typecheck`, `npm run build`, Vitest y verificación manual)
 
@@ -283,6 +283,7 @@ Ningún otro perfil tiene que cambiar código.
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.2 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0023_users_sesiones_cerradas`, porque `0022` la tomó `loans_ciclo_entrega` (SPEC-05 Fase 3, backend PR #49). AC-133 lo cubre `tests/test_migraciones.py` en vez de un `test_migracion_0022.py` propio: la migración no mueve datos (backend PR #52) |
 | 1.0.1 | 2026-11-26 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0022_users_sesiones_cerradas`, porque `0021` la tomó `core_envios_correo` (SPEC-11), mergeada en `develop` después de redactar el spec |
 | 1.0.0 | 2026-11-24 | Perfil 1 | **Aprobado**, con las recomendaciones de §10 (D-01…D-08). Plan y tareas en `plan.md` y `tasks.md` |
 | 0.1.0 | 2026-11-24 | Perfil 1 (con asistencia de IA) | Borrador inicial a partir del hallazgo de la pestaña duplicada (§2.3). Fase A (API sin caché) y Fase B (cierre de sesión en el servidor con `sid`). Decisiones D-01…D-08 con recomendación |

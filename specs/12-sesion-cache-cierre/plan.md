@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Spec** | `specs/12-sesion-cache-cierre/spec.md` (v1.0.1, `APROBADO` el 2026-11-24) |
-| **Estado del plan** | `EN CURSO` — v1.0.1. Fase A implementada en `fix/api-sin-cache` (2026-11-26), en revisión (backend PR #51, frontend PR #35); Fase B sin iniciar |
+| **Spec** | `specs/12-sesion-cache-cierre/spec.md` (v1.0.2, `APROBADO` el 2026-11-24) |
+| **Estado del plan** | `EN CURSO` — v1.0.2. Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35), salvo el recorrido manual de AC-135; Fase B sin iniciar |
 | **Perfil** | 1 |
 | **Entrega** | Dos PRs de backend y dos de frontend: primero la Fase A y después la B (D-06) |
 
@@ -18,9 +18,9 @@
 | `app/core/security.py` | `crear_access_token(…, auth_time)` y `TokenPayload(sub, tv, auth_time)`; `auth_time` cae en `iat` si falta (RN-68) | Se suma `sid` con el mismo patrón (§5.1) |
 | `app/core/deps.py` | `_sesion_autenticada` es el único punto de validación; `SesionActual(usuario, auth_time)` | Ahí se agrega la consulta de RN-96; `SesionActual` suma `sid` |
 | `users/service.py` | Login (`:256`) y cambio de contraseña (`:515`) llaman a `crear_access_token` sin `auth_time`; `renovar_sesion` y `cerrar_sesiones` pasan por `_emitir_token(usuario, auth_time=…)` | `_emitir_token` recibe también `sid`; login y cambio de contraseña generan uno nuevo |
-| Migraciones | Cabeza: `0021_core_envios_correo` (SPEC-11; en `develop` desde `7893021`) | `0022_users_sesiones_cerradas`, con `down_revision` igual a la cabeza de `develop` cuando se abra el PR. Antes de mergear, `alembic heads` con una sola cabeza |
+| Migraciones | Cabeza: `0022_loans_ciclo_entrega` (SPEC-05 Fase 3, backend PR #49, en `develop` desde el 2026-11-30) | `0023_users_sesiones_cerradas`, con `down_revision` igual a la cabeza de `develop` cuando se abra el PR. Antes de mergear, `alembic heads` con una sola cabeza |
 | `alembic/env.py` | Ya importa `app.modules.users.models` | El modelo nuevo va en ese archivo: no hace falta otra línea |
-| Tests de backend | `tests/core/` (`test_security.py`, `test_email.py`); `tests/users/` con un archivo por tema y uno por migración | `tests/core/test_cache.py`, `tests/users/test_logout.py`, `tests/users/test_migracion_0022.py` |
+| Tests de backend | `tests/core/` (`test_security.py`, `test_email.py`); `tests/users/` con un archivo por tema y uno por migración | `tests/core/test_cache.py`, `tests/users/test_logout.py`; la migración la cubre `tests/test_migraciones.py` (backend PR #52) |
 | `src/lib/api.ts` | Único `fetch` de `src/` (`:128`); tiene `api.test.ts` | `cache: "no-store"` (§4.2) |
 | `features/auth` | `AuthContext.tsx` (sin tests: la lógica que se prueba vive en módulos puros como `renovacion.ts`); `authApi.ts`; `ChangePasswordForm.tsx:94` usa `logout()` | La lógica nueva va en un módulo puro `sesion.ts` con su test (§5.4) |
 
@@ -79,9 +79,9 @@ Ninguna (NFR-27).
 | `app/modules/users/models.py` | Modificar | `SesionCerrada` (§5.2) |
 | `app/modules/users/service.py` | Modificar | `_emitir_token(usuario, *, auth_time, sid)`; login y `cambiar_password` usan `str(uuid.uuid4())`; `renovar_sesion` y `cerrar_sesiones` pasan `sesion.sid` o uno nuevo si es `None` (RN-93); `cerrar_sesion(db, sesion)` nuevo (§5.3) |
 | `app/modules/users/router.py` | Modificar | `POST /logout` con `get_sesion_actual`, `status_code=204`, `responses=error_responses(401)` |
-| `alembic/versions/0022_users_sesiones_cerradas.py` | Crear | §5.2 |
+| `alembic/versions/0023_users_sesiones_cerradas.py` | Crear | §5.2 |
 | `tests/users/test_logout.py` | Crear | AC-126…AC-132 |
-| `tests/users/test_migracion_0022.py` | Crear | AC-133 |
+| `tests/test_migraciones.py` | Sin cambios: ya recorre todas las revisiones | AC-133 |
 | `README.md` | Modificar | `POST /api/v1/auth/logout` en la tabla de endpoints |
 
 `SesionCerrada` importa desde `app.modules.users.models`, y `deps.py` ya importa `Usuario` de ese mismo archivo: no se agrega una dependencia nueva entre módulos.
@@ -167,7 +167,7 @@ Los cierres por `onSessionExpired`, por inactividad y el de `ResetPasswordPage` 
 | Un test existente compara los encabezados exactos de una respuesta | Se corre la suite completa en el PR de la Fase A; el middleware sólo agrega un encabezado |
 | La consulta de RN-96 en cada pedido | Lectura por clave primaria sobre una tabla chica, que se vacía sola (RN-95). Si se nota, se suma con un `LEFT JOIN` a la carga del usuario |
 | Carrera entre la renovación de una copia y el cierre en otra | La renovación pasa por `_sesion_autenticada`: un `sid` cerrado no se renueva. Si la renovación entró antes del cierre, el token nuevo tiene el mismo `sid` y cae en el próximo pedido (EC-61) |
-| `0022` choca con una migración de otro perfil | `down_revision` se fija al abrir el PR; `alembic heads` antes de mergear |
+| `0023` choca con una migración de otro perfil | `down_revision` se fija al abrir el PR; `alembic heads` antes de mergear |
 
 ---
 
@@ -175,5 +175,6 @@ Los cierres por `onSessionExpired`, por inactividad y el de `ResetPasswordPage` 
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.2 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Migración `0023` (`0022` es `loans_ciclo_entrega`, SPEC-05 Fase 3). AC-133 por `tests/test_migraciones.py`. Fase A mergeada en `develop` el 2026-11-28 (A-03 y T-00 cerradas; AF-04 sigue abierta) |
 | 1.0.1 | 2026-11-26 | Perfil 1 (con asistencia de IA) | Migración `0022` (`0021` es `core_envios_correo`, SPEC-11). Fase A implementada (tareas T-01, A-01…A-03, AF-01…AF-03) |
 | 1.0.0 | 2026-11-24 | Perfil 1 (con asistencia de IA) | Plan inicial, sobre el spec v1.0.0 aprobado |
