@@ -1,6 +1,6 @@
 # TASKS-12 — Sesión aislada por pestaña: API sin caché y cierre de sesión en el servidor
 
-> **Spec:** `specs/12-sesion-cache-cierre/spec.md` v1.0.1 (`APROBADO` el 2026-11-24) · **Plan:** `specs/12-sesion-cache-cierre/plan.md` v1.0.1 · **Estado:** `EN CURSO` — Fase A implementada y verificada en local, en `fix/api-sin-cache` (backend y frontend), en revisión: backend PR #51 y frontend PR #35
+> **Spec:** `specs/12-sesion-cache-cierre/spec.md` v1.0.2 (`APROBADO` el 2026-11-24) · **Plan:** `specs/12-sesion-cache-cierre/plan.md` v1.0.2 · **Estado:** `EN CURSO` — Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35), salvo el recorrido manual de AC-135 (AF-04); Fase B sin iniciar
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A antes que B (D-06).**
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -8,8 +8,9 @@
 
 ## Bloque 0 — Preparación
 
-- [ ] **T-00 · Documentación de la aprobación.** ADR-028, estado de SPEC-12 y H1…H2 en `MEMORY.md`; estado del Perfil 1 en `AGENTS.md` §3 (plan §7, fila "Al aprobar el spec").
+- [x] **T-00 · Documentación de la aprobación.** ADR-028, estado de SPEC-12 y H1…H2 en `MEMORY.md`; estado del Perfil 1 en `AGENTS.md` §3 (plan §7, fila "Al aprobar el spec").
   *Verificación:* PR a `Docs-PrestaMeDios` sin conflictos con `main`.
+  ✔ ADR-028, SPEC-12 y H1…H2 en `MEMORY.md`; fila del Perfil 1 en `AGENTS.md` §3 (Docs PR #54).
 - [x] **T-01 · Línea base.** `develop` actualizado en backend y frontend; `pytest -q`, `alembic heads` (una sola cabeza); `npm run typecheck`, `npm run build` y `npm test`.
   *Verificación:* resultados anotados en el PR del bloque A; si algo falla de entrada, se informa antes de seguir.
   ✔ 2026-11-26: ramas `fix/api-sin-cache` desde `origin/develop` (backend `7893021`, frontend `53dca15`). Backend: 1026 pasados en 11:42. Frontend: typecheck limpio, 532 tests (72 archivos).
@@ -22,9 +23,10 @@
 - [x] **A-02 · Middleware.** `app/core/cache.py` (`SinCacheMiddleware`, ASGI puro) y su registro en `main.py` (plan §4.1).
   *Verificación:* AC-123…AC-125 en verde; `pytest -q` completo en verde. *Cubre:* RN-90.
   ✔ 2026-11-26: registrado después de CORS y antes de `ProxyHeadersMiddleware` (SPEC-11), que sigue siendo el más externo. Los 8 tests en verde. En el navegador, contra el backend local: el `GET /auth/me` del estudiante con `cache: "force-cache"`, después de uno del superadministrador, ahora devuelve `ESTUDIANTE` (antes, `SUPERADMIN`; spec §2.3).
-- [ ] **A-03 · Cierre del backend A.** README ("Seguridad transversal"); PR hacia `develop` con la trazabilidad de spec §12.
+- [x] **A-03 · Cierre del backend A.** README ("Seguridad transversal"); PR hacia `develop` con la trazabilidad de spec §12.
   *Verificación:* `curl -i http://localhost:8000/api/v1/auth/me` con token → `cache-control: no-store`.
   ⏳ 2026-11-26: README actualizado; suite completa con el middleware: 1034 pasados (1026 + 8 nuevos) en 10:47. Desde el navegador, `/auth/me` responde `cache-control: no-store`. Backend PR #51 hacia `develop` (2026-11-26).
+  ✔ 2026-11-28: backend PR #51 mergeado en `develop` (`806a467`).
 
 ## Bloque A-F — API sin caché (frontend `fix/api-sin-cache`)
 
@@ -40,13 +42,14 @@
 - [ ] **AF-04 · Recorrido manual y PR.** Spec §2.3 en Chrome y Firefox con el backend de la Fase A: la copia muestra siempre al dueño de su token; en Network, `/auth/me` nunca sale de caché.
   *Verificación:* recorrido anotado en el PR. *Cubre:* AC-135.
   ⏳ 2026-11-26: verificado en el navegador integrado: la sesión válida de un estudiante se rehidrata bien (RN-92 no la descarta), sin errores en consola. Falta el recorrido con "Duplicar pestaña" en Chrome y Firefox, que el navegador integrado no permite.
+  ⏳ 2026-11-28: frontend PR #35 mergeado en `develop`. El recorrido con "Duplicar pestaña" en Chrome y Firefox sigue pendiente; antes de probar, vaciar una vez la caché del navegador.
 
 ## Bloque B — Cierre de sesión en el servidor (backend `feat/auth-logout`)
 
-- [ ] **B-01 · Tests primero.** `tests/users/test_logout.py` con AC-126…AC-132 y `tests/users/test_migracion_0022.py` con AC-133.
-  *Verificación:* fallan por lo que falta (`sid` ausente, `404` de `/auth/logout`, tabla inexistente), no por errores del test.
-- [ ] **B-02 · Modelo y migración.** `SesionCerrada` en `users/models.py`; `0022_users_sesiones_cerradas.py` (plan §5.2).
-  *Verificación:* AC-133 en verde; ciclo upgrade → downgrade → upgrade sobre la base de desarrollo; `alembic heads` con una sola cabeza.
+- [ ] **B-01 · Tests primero.** `tests/users/test_logout.py` con AC-126…AC-132. AC-133 lo cubre `tests/test_migraciones.py`, que ya recorre todas las revisiones.
+  *Verificación:* fallan por lo que falta (`sid` ausente, `404` de `/auth/logout`), no por errores del test.
+- [ ] **B-02 · Modelo y migración.** `SesionCerrada` en `users/models.py`; `0023_users_sesiones_cerradas.py` (plan §5.2), con `down_revision = "0022_loans_ciclo_entrega"` o la cabeza de `develop` al abrir el PR.
+  *Verificación:* AC-133 en verde (`pytest tests/test_migraciones.py`); ciclo upgrade → downgrade → upgrade sobre la base de desarrollo; `alembic heads` con una sola cabeza.
 - [ ] **B-03 · Claim `sid`.** `crear_access_token` y `TokenPayload` en `security.py`; `SesionActual.sid` en `deps.py`; `_emitir_token`, login, `cambiar_password`, `renovar_sesion` y `cerrar_sesiones` en `users/service.py`; tests de `tests/core/test_security.py` ajustados.
   *Verificación:* AC-126 y AC-127 en verde; los tests de renovación de SPEC-03 (AC-91…AC-94) siguen en verde. *Cubre:* RN-93.
 - [ ] **B-04 · Endpoint y validación.** `cerrar_sesion` (plan §5.3), `POST /auth/logout` y el rechazo `401 TOKEN_SESION_CERRADA` en `_sesion_autenticada`.
