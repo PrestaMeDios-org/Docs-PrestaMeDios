@@ -1,7 +1,7 @@
 # TASKS-05 — Préstamos (`loans`): Fases 1, 2 y 3
 
-> **Estado:** `BORRADOR` · **Versión:** 0.5.0 · **Fecha:** 2026-11-25 · **Perfil:** 3
-> **Spec:** `specs/05-loans-prestamos/spec.md` v1.0.2 (`APROBADO`), con la enmienda v1.0.3 en revisión · **Plan:** `specs/05-loans-prestamos/plan.md` v0.5.0
+> **Estado:** `BORRADOR` · **Versión:** 0.5.1 · **Fecha:** 2026-11-30 · **Perfil:** 3
+> **Spec:** `specs/05-loans-prestamos/spec.md` v1.0.3 (`APROBADO`) · **Plan:** `specs/05-loans-prestamos/plan.md` v0.5.1
 > Cada tarea es chica y verificable. Las tareas que dependen de otros perfiles (`files`, K10) se aíslan para que el resto avance.
 
 Leyenda: `[ ]` pendiente · `[~]` bloqueada o en curso · `[x]` hecha
@@ -79,7 +79,7 @@ Plan §8. Rama `feat/loans-validar`. Las tareas T2.1…T2.8 son las de la demo; 
 | **T2.10** | Ajuste horario al aprobar (PRE-18): franja y plazo por línea, retiro futuro, todas las líneas, `fin_ocupacion` igual a la nueva devolución | AC-L25, AC-L30 | Backend PR #28 (`test_aprobar.py`) | `[x]` |
 | **T2.11** | `reservas_futuras_de_unidad(db, unidad_id, desde)` (spec §10.2) | PRE-17 | `test_lecturas_inventory.py`: solo `reservado` con retiro desde la fecha, ordenadas; sin identidad; una consulta | `[x]` |
 | **T2.12** | `historial_de_unidad(db, unidad_id, actor, *, limit, offset)` (spec §10.2) con los campos de SPEC-04 §5.5 (`entregado_en`, `devuelto_en` y `observacion_devolucion` en `None` hasta `0012`) | PRE-12 | `test_lecturas_inventory.py`: orden por retiro descendente, alcance del `ADMIN_LOCAL`, solicitante con nombre y apellido, paginación | `[x]` |
-| **T2.13** | Notificaciones `ORDEN_APROBADA`, `ORDEN_RECHAZADA`, `ORDEN_CANCELADA` y `ORDEN_HORARIO_AJUSTADO` dentro de la transacción (plan §8.5.8) | §10.3, C-N01 | Depende de `crear_notificacion` (SPEC-06 Fase B) en `develop` | `[~]` |
+| **T2.13** | Notificaciones `ORDEN_APROBADA`, `ORDEN_RECHAZADA`, `ORDEN_CANCELADA` y `ORDEN_HORARIO_AJUSTADO` dentro de la transacción (plan §8.5.8) | §10.3, C-N01 | `crear_notificacion` (SPEC-06 Fase B) está en `develop` desde el backend PR #53 | `[ ]` |
 | **T2.14** | Cierre: `test_contratos.py` sin `501` para la bandeja y el `PATCH`; `ruff check`, `pytest -q` completo, `/docs`, `MEMORY.md`, este archivo y el PR | Plan §8.9 | Backend PR #23 y #28 mergeados en `develop`; suite completa en verde (895 tests al 2026-11-10) | `[x]` |
 
 **Avance (2026-11-08):** T2.0…T2.8, T2.11 y T2.12 hechas en el backend PR #23 (`feat/loans-validar`), con 255 tests en `tests/loans/`. T2.9 y T2.10 responden `501` y van en un PR aparte, después del merge del #23. T2.13 sigue esperando `crear_notificacion`.
@@ -110,22 +110,24 @@ Dependen de F1.1 y F1.2 (tipos y `loansApi`) y del contrato de la Fase 2 en `dev
 
 ## Fase 3, Mostrador — Backend
 
-Plan §9. Rama `feat/loans-mostrador`. Se mergea después de la aprobación de la spec v1.0.3.
+Plan §9. Rama `feat/loans-mostrador`. La spec v1.0.3 quedó aprobada el 2026-11-28 (Docs PR #52).
+
+**Avance (2026-11-30):** T3.0…T3.9 y T3.11 hechas en el backend PR #49, en revisión: la `0022` cuelga de la `0021_core_envios_correo`, 42 tests en `test_mostrador.py` más los de concurrencia, y la suite completa con `develop` integrado pasa (1133 tests). Pasan a `[x]` con el merge. T3.10 va con T2.13 en un PR aparte.
 
 | ID | Tarea | Criterios | Verificación | Estado |
 | :---- | :---- | :---- | :---- | :---- |
-| **T3.0** | Verificaciones V9…V13 del plan §9.2; acordar la cadena de la `0022` con el Perfil 1 (C19) y la aprobación de la v1.0.3 | — | Notas en el PR; `alembic heads` con una sola cabeza | `[ ]` |
-| **T3.1** | Migración `0022_loans_ciclo_entrega` y modelos: `entregado_en`, `devuelto_en`, `observacion_devolucion`, `motivo_cancelacion` y los `CHECK` `entrega_registrada` y `devolucion_registrada`; los cuatro campos en `DetallePrestamoResponse` | AC-L54 | `tests/loans/test_migracion_0022.py`: upgrade → downgrade → upgrade; las filas viejas se completan (V12) | `[ ]` |
-| **T3.2** | `DetalleEstadoUpdate` y `PATCH /ordenes/{orden_id}/detalles/{detalle_id}/estado`: solo administradores, orden con alcance y bloqueada, línea de la orden | AC-L52, L53 | `test_mostrador.py`: estudiante y docente `403`; admin de otra sede `404`; línea de otra orden `404`; campos que no corresponden al estado `422` | `[ ]` |
-| **T3.3** | Entregar (RN-L19): `marcar_unidad_prestada` en la misma transacción y `entregado_en` | AC-L36, L37, L39 | `test_mostrador.py`: línea `entregado` y unidad `prestado`; unidad en `mantenimiento` o todavía `prestado` por otra línea (EC-L07) `409 TRANSICION_ESTADO_INVALIDA` sin cambios; entregar una línea que no está `reservado` `409 TRANSICION_INVALIDA` | `[ ]` |
-| **T3.4** | Devolver (RN-L20): `liberar_unidad`, `devuelto_en`, observación y, con `a_mantenimiento`, `marcar_unidad_mantenimiento` en la misma transacción | AC-L38, L39, L59 | `test_mostrador.py`: unidad `disponible` y asignable a un pedido nuevo; con daño, unidad `mantenimiento` leída desde otra sesión; devolver una línea no entregada `409` | `[ ]` |
-| **T3.5** | Cancelación forzada (RN-L17) y cierre de la orden con `_cerrar_si_no_quedan_lineas` (RN-L30), reutilizable por la Fase 4 | AC-L35, L62 (parte forzada) | `test_mostrador.py`: sin motivo `422 MOTIVO_REQUERIDO`; con motivo, la unidad queda libre; la última línea vigente cierra la orden (`cancelada`, historial y `resuelto_*`); con otra línea `devuelto`, la orden sigue `aprobada` | `[ ]` |
-| **T3.6** | RN-L16 precisada (v1.0.3): cancelar una orden `aprobada` con una línea `devuelto` responde `409 TRANSICION_INVALIDA` | AC-L34 | `test_rechazar_cancelar.py` | `[ ]` |
-| **T3.7** | Filtro `situacion` en `GET /ordenes` (v1.0.3) | AC-L61 | `test_bandeja.py`: `en_curso` deja afuera las aprobadas terminadas; sin filtro no cambia nada | `[ ]` |
-| **T3.8** | `historial_de_unidad` con los datos reales de entrega y devolución | PRE-12 | `test_lecturas_inventory.py`: después de entregar y devolver, el movimiento trae `entregado_en`, `devuelto_en` y la observación | `[ ]` |
-| **T3.9** | Concurrencia: dos entregas de la misma línea, y entrega contra cancelación forzada | AC-L55 | `test_concurrencia.py` con pedidos en paralelo y sesiones independientes: uno gana y el otro recibe `409 TRANSICION_INVALIDA` | `[ ]` |
-| **T3.10** | Notificación `ORDEN_CANCELACION_FORZADA` (`CRITICA`) dentro de la transacción | §10.3, C-N01 | Depende de `crear_notificacion` (SPEC-06 Fase B) en `develop`; va con T2.13 | `[~]` |
-| **T3.11** | Cierre: `ruff check`, `pytest -q` completo, `/docs`, `MEMORY.md`, este archivo, la spec y el PR | Plan §9.10 | PR de `feat/loans-mostrador` contra `develop` | `[ ]` |
+| **T3.0** | Verificaciones V9…V13 del plan §9.2; acordar la cadena de la `0022` con el Perfil 1 (C19) y la aprobación de la v1.0.3 | — | Notas en el PR; `alembic heads` con una sola cabeza | `[~]` |
+| **T3.1** | Migración `0022_loans_ciclo_entrega` y modelos: `entregado_en`, `devuelto_en`, `observacion_devolucion`, `motivo_cancelacion` y los `CHECK` `entrega_registrada` y `devolucion_registrada`; los cuatro campos en `DetallePrestamoResponse` | AC-L54 | `tests/loans/test_migracion_0022.py`: upgrade → downgrade → upgrade; las filas viejas se completan (V12) | `[~]` |
+| **T3.2** | `DetalleEstadoUpdate` y `PATCH /ordenes/{orden_id}/detalles/{detalle_id}/estado`: solo administradores, orden con alcance y bloqueada, línea de la orden | AC-L52, L53 | `test_mostrador.py`: estudiante y docente `403`; admin de otra sede `404`; línea de otra orden `404`; campos que no corresponden al estado `422` | `[~]` |
+| **T3.3** | Entregar (RN-L19): `marcar_unidad_prestada` en la misma transacción y `entregado_en` | AC-L36, L37, L39 | `test_mostrador.py`: línea `entregado` y unidad `prestado`; unidad en `mantenimiento` o todavía `prestado` por otra línea (EC-L07) `409 TRANSICION_ESTADO_INVALIDA` sin cambios; entregar una línea que no está `reservado` `409 TRANSICION_INVALIDA` | `[~]` |
+| **T3.4** | Devolver (RN-L20): `liberar_unidad`, `devuelto_en`, observación y, con `a_mantenimiento`, `marcar_unidad_mantenimiento` en la misma transacción | AC-L38, L39, L59 | `test_mostrador.py`: unidad `disponible` y asignable a un pedido nuevo; con daño, unidad `mantenimiento` leída desde otra sesión; devolver una línea no entregada `409` | `[~]` |
+| **T3.5** | Cancelación forzada (RN-L17) y cierre de la orden con `_cerrar_si_no_quedan_lineas` (RN-L30), reutilizable por la Fase 4 | AC-L35, L62 (parte forzada) | `test_mostrador.py`: sin motivo `422 MOTIVO_REQUERIDO`; con motivo, la unidad queda libre; la última línea vigente cierra la orden (`cancelada`, historial y `resuelto_*`); con otra línea `devuelto`, la orden sigue `aprobada` | `[~]` |
+| **T3.6** | RN-L16 precisada (v1.0.3): cancelar una orden `aprobada` con una línea `devuelto` responde `409 TRANSICION_INVALIDA` | AC-L34 | `test_rechazar_cancelar.py` | `[~]` |
+| **T3.7** | Filtro `situacion` en `GET /ordenes` (v1.0.3) | AC-L61 | `test_bandeja.py`: `en_curso` deja afuera las aprobadas terminadas; sin filtro no cambia nada | `[~]` |
+| **T3.8** | `historial_de_unidad` con los datos reales de entrega y devolución | PRE-12 | `test_lecturas_inventory.py`: después de entregar y devolver, el movimiento trae `entregado_en`, `devuelto_en` y la observación | `[~]` |
+| **T3.9** | Concurrencia: dos entregas de la misma línea, y entrega contra cancelación forzada | AC-L55 | `test_concurrencia.py` con pedidos en paralelo y sesiones independientes: uno gana y el otro recibe `409 TRANSICION_INVALIDA` | `[~]` |
+| **T3.10** | Notificación `ORDEN_CANCELACION_FORZADA` (`CRITICA`) dentro de la transacción | §10.3, C-N01 | `crear_notificacion` en `develop` desde el backend PR #53; va con T2.13 | `[ ]` |
+| **T3.11** | Cierre: `ruff check`, `pytest -q` completo, `/docs`, `MEMORY.md`, este archivo, la spec y el PR | Plan §9.10 | PR de `feat/loans-mostrador` contra `develop` | `[~]` |
 
 **Orden sugerido:** T3.0 → T3.1 → T3.2 → T3.3 → T3.4 → T3.5 → T3.6 → T3.7 → T3.8 → T3.9 → T3.11. T3.10 cuando llegue `crear_notificacion`.
 
