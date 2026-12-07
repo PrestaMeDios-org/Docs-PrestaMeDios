@@ -1,6 +1,6 @@
 # TASKS-06 — Comunicaciones y notificaciones (`notifications`)
 
-> **Spec:** `specs/06-notifications-comunicaciones/spec.md` v1.0.0 · **Plan:** `specs/06-notifications-comunicaciones/plan.md` v1.1.0 · **Estado:** `APROBADO` (2026-11-07); **Fase A cerrada** (2026-11-27) · **Fecha:** 2026-11-07 · **Perfil:** 5
+> **Spec:** `specs/06-notifications-comunicaciones/spec.md` v1.1.2 · **Plan:** `specs/06-notifications-comunicaciones/plan.md` v1.1.0 · **Estado:** `APROBADO` (2026-11-07); **Fases A y B cerradas** (A: 2026-11-27, B: 2026-12-05) · **Fecha:** 2026-11-07 · **Perfil:** 5
 > Alcance: Fases A y B. Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo.
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv con **Python 3.12** activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -68,6 +68,8 @@
 
 ## Fase B — Centro de notificaciones (NOV-04)
 
+> **Cierre 2026-12-05.** Fase B terminada: backend PR \#53 y PR \#54 (2026-11-28), frontend PR \#38 (2026-12-01) y Docs PR \#57, todos mergeados. Verificada otra vez sobre `develop` el 2026-12-05: backend 930 tests en verde, cobertura de `notifications` 98 %; frontend 267 tests, `typecheck` y `build`. Recorrido manual de la campanita el mismo día, sin observaciones. Corrección de la revisión del PR \#54: `portada.py` cita ADR-029.
+
 > **Resumen al 2026-11-27.** Backend en `feat/daniel-notificaciones-campanita` (sobre el PR \#53): plantillas, contrato público, 4 endpoints y marcas de la portada quitadas, sin migración. `tests/notifications`: 106 tests en verde, cobertura 100 % en todo lo de este spec (`portada.py` sigue en 90 %). Frontend en `feat/daniel-notificaciones-campanita`: `NotificationBell` en el `Navbar`, sondeo cada 60 s; 272 tests, `typecheck` y `build` en verde. Prueba punta a punta contra la API local con 5 notificaciones de ejemplo: orden con críticas primero, `leer-todas` sólo sobre las normales y aislamiento entre usuarios. Pendiente: recorrido manual de la campanita (NTF-26) y PRs.
 
 > Rama `feat/notifications-campanita`, desde `develop` con la Fase A mergeada (o desde `feat/notifications-comunicados` si todavía no se mergeó).
@@ -86,8 +88,9 @@
   *Verificación:* tests. *Cubre:* NTF-01 (notificaciones).
 - [x] **B-B07 · Portada oficial (ADR-029).** Quitar las marcas `MOMENTÁNEO (SPEC-10 M-02)` de `portada.py`, la migración `0020`, sus tests, `app/main.py` y `alembic/env.py`, sin cambiar el comportamiento.
   *Verificación:* `grep -rn "MOMENTÁNEO (SPEC-10 M-02" app alembic tests` sin resultados; `pytest tests/notifications` en verde. *Cubre:* SPEC-06 §15.
-- [ ] **B-B06 · Cierre del backend B.** `pytest -q` completo, cobertura de `notifications` ≥ 90 %, README con el contrato de `crear_notificacion` y un ejemplo de uso (spec §6.3).
+- [x] **B-B06 · Cierre del backend B.** `pytest -q` completo, cobertura de `notifications` ≥ 90 %, README con el contrato de `crear_notificacion` y un ejemplo de uso (spec §6.3).
   *Verificación:* suite en verde; NTF-13…22 con test anotado.
+  *Cerrada 2026-12-05:* 930 tests en verde, cobertura de `notifications` 98 % sobre `develop`; README con el contrato y el ejemplo desde el backend PR \#54.
 
 ### Frontend
 
@@ -95,12 +98,12 @@
   *Verificación:* `npm run typecheck`; casos nuevos en `mappers.test.ts`.
 - [x] **F-B02 · Consulta periódica.** `services/sondeo.ts` (lógica pura) y `hooks/useResumenNotificaciones.ts` (60 s, pausa con la pestaña oculta, `refrescar()`), plan §7.1.
   *Verificación:* `sondeo.test.ts` con timers falsos: consulta al montar, a los 60 s, no consulta con la pestaña oculta y vuelve a consultar al recuperar el foco.
-- [ ] **F-B03 · `NotificationBell`.** Número de no leídas, panel con las últimas 20, críticas arriba y destacadas, marcado de las normales al abrir y de las críticas al hacer clic, "Marcar todas como leídas". Sin enlace desde `referencia` (desvío del plan §4.3).
+- [x] **F-B03 · `NotificationBell`.** Número de no leídas, panel con las últimas 20, críticas arriba y destacadas, marcado de las normales al abrir y de las críticas al hacer clic, "Marcar todas como leídas". Sin enlace desde `referencia` (desvío del plan §4.3).
   *Verificación:* recorrido manual con notificaciones creadas desde un script o fixture (normales y críticas). *Cubre:* NTF-26.
-  *Estado 2026-11-27:* código listo; `typecheck`, `build` y `npm test` en verde, y la API probada punta a punta con notificaciones de ejemplo. **Falta el recorrido manual en el navegador.**
-- [ ] **F-B04 · Integración en `Navbar.tsx`.** Reemplazar la maqueta (`NOTIFICATIONS_DATA` y su estado) por `<NotificationBell />` (C-N06).
+  *Cerrada 2026-12-05:* recorrido manual en el navegador hecho por el Perfil 5 sobre `develop`, con un estudiante con 7 notificaciones sin leer (4 críticas) y otro sin ninguna: todo correcto.
+- [x] **F-B04 · Integración en `Navbar.tsx`.** Reemplazar la maqueta (`NOTIFICATIONS_DATA` y su estado) por `<NotificationBell />` (C-N06).
   *Verificación:* `grep NOTIFICATIONS_DATA` sin resultados; el resto del `Navbar` se ve y funciona igual.
-  *Estado 2026-11-27:* código listo; `typecheck`, `build` y `npm test` en verde, y la API probada punta a punta con notificaciones de ejemplo. **Falta el recorrido manual en el navegador.**
+  *Cerrada 2026-12-05:* recorrido manual en el navegador hecho por el Perfil 5 sobre `develop`, con un estudiante con 7 notificaciones sin leer (4 críticas) y otro sin ninguna: todo correcto.
 - [x] **F-B06 · Portada oficial (ADR-029).** Quitar las marcas `MOMENTÁNEO (SPEC-10 M-02)` de `features/notifications`.
   *Verificación:* `grep -rn "MOMENTÁNEO (SPEC-10 M-02" src/features/notifications` sin resultados; `npm test` en verde.
 - [x] **F-B05 · Cierre del frontend B.** `npm run typecheck`, `npm run build`, `npm test`; README.
@@ -108,14 +111,17 @@
 
 ## Bloque D — Documentación y registro
 
-- [ ] **D-01 · `MEMORY.md`.** Al cerrar cada fase: snapshot de `notifications` (backend y frontend), conteo de tests, bitácora y, en la Fase B, aviso a los Perfiles 3 y 4 de que el contrato ya está en `develop` (C-N01, C-N02).
+- [x] **D-01 · `MEMORY.md`.** Al cerrar cada fase: snapshot de `notifications` (backend y frontend), conteo de tests, bitácora y, en la Fase B, aviso a los Perfiles 3 y 4 de que el contrato ya está en `develop` (C-N01, C-N02).
   *Verificación:* revisión del Perfil 1.
-  *Fase A, 2026-11-27:* snapshot de `notifications`, conteo de tests y bitácora actualizados. Queda abierta para la Fase B.
-- [ ] **D-02 · Estado de los documentos.** Pasar el spec a `IMPLEMENTADO` (Fases A y B), registrar en su historial el desvío de la navegación desde `referencia` y pedir al Perfil 1 que actualice la fila del Perfil 5 en `AGENTS.md` §3 y `docs/perfiles.md` §4.
+  *Fase A, 2026-11-27:* snapshot de `notifications`, conteo de tests y bitácora actualizados.
+  *Fase B, 2026-12-05:* snapshot, bitácora y aviso a los Perfiles 3 y 4 de que `crear_notificacion` está en `develop` (C-N01, C-N02).
+- [x] **D-02 · Estado de los documentos.** Pasar el spec a `IMPLEMENTADO` (Fases A y B), registrar en su historial el desvío de la navegación desde `referencia` y pedir al Perfil 1 que actualice la fila del Perfil 5 en `AGENTS.md` §3 y `docs/perfiles.md` §4.
   *Verificación:* PR de documentación o aprobación del Perfil 1.
   *Fase A, 2026-11-27:* spec v1.0.1 con la Fase A `IMPLEMENTADA` y su desvío (fechas) en el historial. Pedido al Perfil 1 en `MEMORY.md` §5 para actualizar `AGENTS.md` §3 y `docs/perfiles.md` §4. El desvío de la navegación desde `referencia` queda para el cierre de la Fase B.
-- [ ] **D-03 · PRs.** Un PR por fase y por repo, con la tabla requisito → endpoint → test, el resultado de las pruebas y de la migración, y los puntos de integración tocados (plan §6). Sin commit, push ni merge salvo pedido explícito.
+  *Fase B, 2026-12-05:* spec v1.1.2 con las Fases A y B `IMPLEMENTADAS` y los desvíos de la Fase B (navegación desde `referencia`, sondeo, ADR-029) en su historial. `AGENTS.md` §3 y `docs/perfiles.md` §4 ya los actualizó el Perfil 1 el 2026-12-01.
+- [x] **D-03 · PRs.** Un PR por fase y por repo, con la tabla requisito → endpoint → test, el resultado de las pruebas y de la migración, y los puntos de integración tocados (plan §6). Sin commit, push ni merge salvo pedido explícito.
   *Fase A, 2026-11-07:* PRs abiertos hacia `develop` desde `feat/daniel-notificaciones-comunicados`: backend [\#22](https://github.com/PrestaMeDios-org/Backend-PrestaMeDios/pull/22) (5 commits) y frontend [\#12](https://github.com/PrestaMeDios-org/Frontend-PrestaMeDios/pull/12) (4 commits, depende del \#22). La documentación va en la rama `docs/daniel-notificaciones-spec-06`. Queda abierta para la Fase B.
+  *Fase B:* backend PR \#53 y PR \#54, frontend PR \#38, Docs PR \#56 y PR \#57, todos mergeados. Cierre: backend y Docs desde `feat/daniel-notificaciones-cierre-fase-b` y `docs/daniel-notificaciones-cierre-fase-b`.
 
 ## Orden y dependencias
 
@@ -148,6 +154,7 @@ El frontend de cada fase puede arrancar contra el OpenAPI en cuanto estén los e
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.1.1 | 2026-12-05 | Fase B cerrada: B-B06, F-B03 y F-B04 con el recorrido manual; D-01…D-03 cerradas para las Fases A y B |
 | 1.1.0 | 2026-11-27 | Fase B: B-B07 y F-B06 (portada oficial, ADR-029); F-B02 con la lógica del sondeo en una función pura (plan §7.1) |
 | 1.0.1 | 2026-11-27 | Fase A cerrada: F-A03…F-A06 con el recorrido manual; D-01 y D-02 actualizadas para la Fase A |
 | 1.0.0 | 2026-11-07 | Aprobado por el Perfil 5 |
