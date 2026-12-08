@@ -1,6 +1,6 @@
 # SPEC-06 — Comunicaciones y notificaciones (`notifications`)
 
-> **Estado:** `APROBADO` (2026-11-07, con todas las recomendaciones de §12) · **Fases A y B `IMPLEMENTADAS`** (A: 2026-11-27, B: 2026-12-05); Fase C pendiente · **Versión:** 1.1.2 · **Perfil:** 5 (Comunicaciones e IA)
+> **Estado:** `APROBADO` (2026-11-07, con todas las recomendaciones de §12) · **Fases A y B `IMPLEMENTADAS`** (A: 2026-11-27, B: 2026-12-05); **Fase C `APROBADA`** (2026-12-08, §6.4) · **Versión:** 1.2.0 · **Perfil:** 5 (Comunicaciones e IA)
 > **Plan y tareas:** `specs/06-notifications-comunicaciones/plan.md` · `specs/06-notifications-comunicaciones/tasks.md`
 > **Requisitos:** NOV-01, NOV-02, NOV-04 (Fases A y B) · NOV-03 (Fase C, contrato diferido) · **Responde a:** C12 de SPEC-05, S7 de la revisión del Perfil 4, K6 de SPEC-03
 > **Precedencia:** `docs/constitution.md` → `AGENTS.md` → `docs/perfiles.md` → este spec → `MEMORY.md`.
@@ -198,7 +198,7 @@ Los textos de las plantillas son una propuesta y se ajustan al aprobar. Las fech
 | `ORDEN_HORARIO_AJUSTADO` | `loans` (PRE-18) | **CRITICA** | `numero_orden`, `retiro`, `devolucion` | Aprobada con horario modificado |
 | `ORDEN_CANCELACION_FORZADA` | `loans` (PRE-17) | **CRITICA** | `numero_orden`, `motivo` | Cancelación por fuerza mayor |
 | `ORDEN_NO_RETIRADA` | `loans` (PRE-08) | NORMAL | `numero_orden` | Reserva cancelada por no retiro |
-| `PRESTAMO_DEMORADO` | `loans` | NORMAL | `numero_orden`, `devolucion` | Préstamo demorado |
+| `PRESTAMO_DEMORADO` | `notifications` (Fase C, §6.4.4) | NORMAL | `numero_orden`, `devolucion` | Préstamo demorado |
 | `RESERVA_APROBADA` | `spaces` (RES-05) | NORMAL | `espacio`, `fecha`, `horario` | Reserva aprobada |
 | `RESERVA_RECHAZADA` | `spaces` (RES-05) | NORMAL | `espacio`, `fecha`, `horario`, `motivo` | Reserva rechazada |
 | `RESERVA_CANCELACION_FORZADA` | `spaces` (RES-04) | **CRITICA** | `espacio`, `fecha`, `horario`, `motivo` | Reserva cancelada por el laboratorio |
@@ -218,16 +218,66 @@ await crear_notificacion(
 )
 ```
 
-### 6.4 Fase C — contrato diferido (NOV-03, K6)
+### 6.4 Fase C — Correo y alertas de vencimiento (NOV-03, K6) · `APROBADA` (v1.2.0, 2026-12-08)
 
-Se adelanta para que el Perfil 1 lo tenga en cuenta en SPEC-03 y en el spec de sanciones. **No se implementa en esta versión.**
+Reemplaza el contrato diferido de la v1.0.0. Responde además a CS-01 y CS-02 de SPEC-13 y a X2 de SPEC-11. Decisiones en §12 (D-N11…D-N16).
 
-- Tipos nuevos: `PRESTAMO_POR_VENCER` (NOV-03, con `notificacion.aviso_vencimiento_horas`), `LLAMADO_ATENCION` y `SANCION` (ADR-022 f, emitidos por `users`).
-- `crear_notificacion` suma el parámetro `por_correo: bool = False`. Con `True`, la notificación queda marcada como **correo pendiente** en la misma fila.
-- La propia tabla `notificaciones` funciona como bandeja de salida (D-N01). Un comando idempotente, `python -m app.modules.notifications.cli enviar-correos`, toma las pendientes **ya confirmadas**, llama a `app/core/email.py` y registra `correo_enviado_en` o el error. Así se cumple RN-72 de SPEC-03 (avisar después del commit) sin que cada llamador tenga que recordarlo. Lo programa el despliegue, igual que `procesar-vencimientos` de `loans` (D-L08, C5).
-- El aviso de vencimiento lo genera `loans` en su proceso periódico llamando a `crear_notificacion`. `notifications` no consulta tablas de `loans`.
+#### 6.4.1 Tipos nuevos
+
+| `TipoNotificacion` | Lo emite | Severidad | Claves de `datos` | Título |
+| :---- | :---- | :---- | :---- | :---- |
+| `PRESTAMO_POR_VENCER` | `notifications` (§6.4.4) | NORMAL | `numero_orden`, `devolucion` | Préstamo por vencer |
+| `LLAMADO_ATENCION` | `users` (SPEC-13 §5.6) | NORMAL | `motivo`, `pendientes`, `llamados_por_falta` | Llamado de atención |
+| `SANCION_FALTA` | `users` | **CRITICA** | `faltas_vigentes`, `faltas_para_suspension` | Se registró una falta |
+| `SANCION_SUSPENSION` | `users` | **CRITICA** | `motivo`, `hasta` | Cuenta suspendida |
+| `DELEGACION_INICIADA` | `users` (SPEC-13 §6) | NORMAL | `vence_en` | Delegación de Superadministrador |
+| `DELEGACION_FINALIZADA` | `users` | NORMAL | `vence_en` | Fin de la delegación |
+
+`SANCION` se divide en dos tipos, como propone SPEC-13, para que cada plantilla tenga claves fijas (RN-N7, D-N11).
+
+#### 6.4.2 Cambios en el contrato público (§6.1)
+
+```python
+async def crear_notificacion(db, usuario_id, tipo, datos, *, referencia=None,
+                             por_correo: bool = False, unica: bool = False) -> Notificacion | None
+async def crear_notificaciones(db, usuario_ids, tipo, datos, *, referencia=None,
+                               por_correo: bool = False) -> list[Notificacion]
+```
+
+- **RN-N15 (`por_correo`).** Deja `correo_pendiente = true` en la misma fila. Nada se envía dentro de la transacción del llamador: el correo sale después, con el comando de §6.4.3 (RN-N10, SPEC-03 RN-72).
+- **RN-N16 (`unica`).** Si ya existe una notificación del mismo usuario, tipo y `referencia`, no agrega nada y devuelve `None`. Exige `referencia` (`ValueError` si falta). La comprobación es una consulta: alcanza porque los procesos que la usan corren de a uno (cron).
+
+#### 6.4.3 Bandeja de salida: `python -m app.modules.notifications.cli enviar-correos`
+
+- **RN-N17 (orden y lote).** Toma las pendientes de a una con `SELECT … FOR UPDATE SKIP LOCKED` (dos corridas no mandan el mismo correo), primero las críticas y después por antigüedad, hasta `--lote` (50 por defecto). Cada envío se confirma en su propia transacción.
+- **RN-N18 (resultado).** Envío correcto → `correo_enviado_en`. **Límite diario** del proveedor (`ErrorEnvioCorreo` con `motivo = "limite_diario"`, SPEC-11 X2) → **corta la corrida** y deja todo pendiente, sin contar un intento. Otro error → suma un intento y guarda el error (sin el contenido); al tercer intento deja de estar pendiente (D-N15).
+- **RN-N19 (destinatario).** El email sale de la función pública de `users` de §6.4.5. Cuenta `INACTIVO` o inexistente → no se envía y se anota el motivo. Cuenta `SUSPENDIDO` → **sí** se envía: es el caso de SPEC-13, porque no puede entrar a ver la campanita (D-N14).
+- El correo usa `TipoCorreo.NOTIFICACION` con `titulo` y `mensaje` de la notificación; el enlace a la aplicación lo agrega el transporte (SPEC-03 RN-77).
+- Programado en `deploy/crontab` cada 10 minutos, con su latido `MONITOREO_PING_CORREOS` (X2, C-N04).
+
+#### 6.4.4 Alertas de vencimiento y demora (NOV-03): `python -m app.modules.notifications.cli avisar-vencimientos`
+
+- **RN-N20.** Lee de `loans`, con la función pública de §6.4.5, las líneas **entregadas** cuya devolución pactada es anterior a `ahora + notificacion.aviso_vencimiento_horas` (parámetro de `config`, 24 h por defecto, P8). Agrupa por orden y solicitante.
+- Devolución todavía futura → `PRESTAMO_POR_VENCER`; ya pasada → `PRESTAMO_DEMORADO`. Siempre con `por_correo=True`, `unica=True` y `referencia = {modulo: "loans", id: orden}`: cada aviso se manda **una sola vez** por orden aunque el comando corra muchas veces.
+- `notifications` no lee tablas de `loans`: usa su función pública (D-N12). Programado cada 30 minutos con el latido `MONITOREO_PING_AVISOS`.
+
+#### 6.4.5 Funciones que se piden a otros módulos
+
+| Ítem | Módulo (perfil) | Función pública pedida | Devuelve |
+| :---- | :---- | :---- | :---- |
+| **C-N08** | `users` (Perfil 1) | `emails_por_ids(db, ids)` | `{id: objeto con id, email, estado}`; sin `commit`, una consulta; los inexistentes se omiten |
+| **C-N09** | `loans` (Perfil 3) | `lineas_entregadas_hasta(db, hasta)` | Lista de objetos con `linea_id`, `orden_id`, `solicitante_id` y `devolucion_pactada` de las líneas `entregado` con `devolucion_pactada < hasta`; sin `commit` |
+
+Mientras no existan, los comandos terminan con un mensaje claro y código ≠ 0 (el monitoreo avisa); los tests las simulan. `notifications` las usa por medio de `notifications/dependencias.py`, el único lugar a ajustar si cambian.
+
+#### 6.4.6 API y frontend
+
+- `NotificacionResponse` suma `por_correo: bool` (el aviso se pidió también por correo) y `correo_enviado: bool`.
+- La campanita muestra "También te lo enviamos por correo" en los avisos con `correo_enviado`.
 
 ## 7. Modelo de datos y migración
+
+> **Fase C (v1.2.0):** la migración `0025_notifications_correo` (la 0023 y la 0024 están reservadas por SPEC-12 y SPEC-13) suma a `notificaciones`: `correo_pendiente boolean NOT NULL DEFAULT false`, `correo_enviado_en timestamptz NULL`, `correo_error varchar(300) NULL` y `correo_intentos smallint NOT NULL DEFAULT 0`; `CHECK` `correo_coherente` (no puede estar pendiente y enviado a la vez) y `correo_intentos_no_negativos`; índice parcial `ix_notificaciones_correo_pendiente` sobre (`severidad`, `creada_en`) con `WHERE correo_pendiente`.
 
 Migración `00NN_notifications_init`. El número se fija al mergear: hoy la última en `develop` es la `0010`, y SPEC-05 reserva la `0011` y la `0012`. La propuesta es `0013` (D-N08). Los modelos se registran en `alembic/env.py`. La migración es reversible y se valida con `upgrade` → `downgrade -1` → `upgrade` (P7.4).
 
@@ -315,6 +365,24 @@ Se usa el prefijo `NTF-` para no confundirlos con los requisitos NOV-xx. Cada un
 
 Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (mappers y lógica de la campanita) y un recorrido manual contra el backend local con estudiante, `ADMIN_LOCAL` y `SUPERADMIN`. Para probar la campanita antes de que `loans` y `spaces` la usen, los tests crean notificaciones con `crear_notificacion` desde un fixture.
 
+
+**Fase C (v1.2.0):**
+
+| ID | Criterio | Req. |
+| :---- | :---- | :---- |
+| NTF-27 | Los 6 tipos de §6.4.1 tienen plantilla, severidad y claves; ninguna pide datos personales | NOV-03, CS-01, RN-N8 |
+| NTF-28 | `por_correo=True` deja el correo pendiente sin enviar nada dentro de la transacción; con `rollback` no queda nada | RN-N15, RN-N10 |
+| NTF-29 | `unica=True` no duplica un aviso con el mismo usuario, tipo y referencia, y sin `referencia` es `ValueError` | RN-N16 |
+| NTF-30 | `enviar-correos` envía las pendientes, críticas primero, marca `correo_enviado_en` y no las vuelve a enviar | RN-N17, RN-N18 |
+| NTF-31 | Con el límite diario alcanzado, corta y deja todo pendiente sin sumar intentos | RN-N18, X2 |
+| NTF-32 | Un error del transporte suma un intento; al tercero deja de estar pendiente con el error guardado | RN-N18, D-N15 |
+| NTF-33 | No envía a cuentas `INACTIVO` ni inexistentes; sí a `SUSPENDIDO` | RN-N19, D-N14 |
+| NTF-34 | Migración `0025`: estructura, `CHECK`, índice parcial y `downgrade` | §7 |
+| NTF-35 | `avisar-vencimientos` crea `PRESTAMO_POR_VENCER` o `PRESTAMO_DEMORADO` por orden según la devolución y el parámetro, con correo, y no los repite | NOV-03, RN-N20 |
+| NTF-36 | Sin las funciones de §6.4.5, los comandos terminan con un mensaje claro y código ≠ 0 | §6.4.5 |
+| NTF-37 | `GET /notificaciones` devuelve `por_correo` y `correo_enviado` | §6.4.6 |
+| NTF-38 | Frontend: la campanita indica los avisos enviados por correo | §6.4.6 |
+
 ## 10. Coordinación con otros perfiles (a registrar en `MEMORY.md` §5 al aprobar)
 
 | ID | Para | Pedido | Motivo |
@@ -326,6 +394,14 @@ Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (ma
 | C-N05 | Perfil 1 (`config`) | Avisar cuando cambien las claves de horario por ADR-022 (a), para actualizar el portal | NOV-01, P8 |
 | C-N06 | Equipo (frontend) | Informativo: `Navbar.tsx` sólo cambia para montar `NotificationBell` | NOV-04 |
 | C-N07 | Perfil 3 (`loans`) | Informativo para la Fase C: el aviso de vencimiento lo emite `loans` desde su proceso periódico | NOV-03 |
+
+**Fase C (v1.2.0):**
+
+| ID | Para | Pedido | Motivo |
+| :---- | :---- | :---- | :---- |
+| C-N08 | Perfil 1 (`users`) | Función pública `emails_por_ids(db, ids)` de §6.4.5 | Destinatario de los correos (RN-N19), sin que `notifications` lea `usuarios` |
+| C-N09 | Perfil 3 (`loans`) | Función pública `lineas_entregadas_hasta(db, hasta)` de §6.4.5 | Alertas de vencimiento y demora (NOV-03) |
+| C-N10 | Perfil 1 (SPEC-13) | Los tipos de §6.4.1 y `por_correo=True` ya se pueden usar para los avisos de sanciones y delegación (CS-01, CS-02) | SPEC-13 §5.6 |
 
 ## 11. Casos de borde
 
@@ -354,6 +430,17 @@ Todas se resolvieron el 2026-11-07 según la recomendación, que pasa a ser la r
 | D-N08 | Numeración del spec y de la migración | — | **SPEC-06**; migración `0013` salvo que la tome otro perfil antes |
 | D-N09 | ¿El asistente (IA-01…03) va en este spec? | (a) SPEC-07 aparte · (b) Acá | **(a)**: depende de `loans`, de decidir el proveedor de LLM (dependencia nueva, a justificar en su plan, Constitución §3) y no frena a nadie |
 | D-N10 | ¿Se borran las notificaciones viejas? | (a) No por ahora · (b) Purga periódica | **(a)** (YAGNI). Se revisa con datos reales |
+
+**Decisiones de la Fase C** (aprobadas por el Perfil 5 el 2026-12-08):
+
+| ID | Pregunta | Resolución |
+| :---- | :---- | :---- |
+| D-N11 | ¿Un único `SANCION` o uno por caso? | Dos (`SANCION_FALTA` y `SANCION_SUSPENSION`), como propone SPEC-13, para que cada plantilla tenga claves fijas |
+| D-N12 | ¿Quién genera el aviso de vencimiento? | `notifications`, con `avisar-vencimientos` y una función de lectura pública de `loans` (C-N09). Reemplaza la idea de la v1.0.0 de que lo generara `loans` |
+| D-N13 | ¿De dónde sale el email? | De una función pública de `users` (C-N08), no de la tabla `usuarios` |
+| D-N14 | ¿A quién no se le envía? | A cuentas `INACTIVO` o inexistentes. A `SUSPENDIDO` sí |
+| D-N15 | ¿Cuántos reintentos? | Tres; el límite diario no cuenta como intento |
+| D-N16 | ¿Cada cuánto corren los comandos? | `enviar-correos` cada 10 minutos; `avisar-vencimientos` cada 30 minutos |
 
 ## 13. Fases y dependencias
 
@@ -388,6 +475,7 @@ El 2026-11-27 el Perfil 5 **adopta tal cual** la portada elegible que SPEC-10 im
 
 | Versión | Fecha | Autor | Cambio |
 | :---- | :---- | :---- | :---- |
+| 1.2.0 | 2026-12-08 | Perfil 5 (con asistencia de IA) | **Fase C `APROBADA`:** §6.4 reescrita (tipos de vencimiento y sanciones, `por_correo` y `unica`, comandos `enviar-correos` y `avisar-vencimientos`, funciones pedidas a `users` y `loans`), migración `0025`, criterios NTF-27…NTF-38, coordinación C-N08…C-N10 y decisiones D-N11…D-N16. `PRESTAMO_DEMORADO` pasa a emitirlo `notifications` |
 | 1.1.2 | 2026-12-05 | Perfil 5 (con asistencia de IA) | **Fase B implementada** (NOV-04; NTF-13…NTF-22 y NTF-26). Backend PR \#53 (U4) y PR \#54 (2026-11-28), frontend PR \#38 (2026-12-01) y Docs PR \#57. Verificada sobre `develop` el 2026-12-05 (backend: 930 tests en verde, cobertura de `notifications` 98 %; frontend: 267 tests, `typecheck` y `build`) y con el recorrido manual de la campanita del mismo día. **Desvíos:** (1) la notificación todavía no enlaza a su solicitud o reserva, porque esas pantallas no existen (plan §4.3); `referencia` ya llega al frontend; (2) la consulta periódica es una función pura probada con *timers* falsos (plan §7.1); (3) la adopción de la portada quedó como ADR-029 (el 028 lo tomó SPEC-12). **Pendiente de otros perfiles:** que `loans` y `spaces` llamen a `crear_notificacion` (C-N01, C-N02). Sin cambios de contrato |
 | 1.1.1 | 2026-11-28 | Perfil 1 (con asistencia de IA) | §15: AC-U20 pasa a citar `tests/test_migraciones.py`, el test genérico de migraciones contra PostgreSQL que reemplaza a `test_migracion_0020.py` en el backend PR \#52. Sin cambios de alcance |
 | 1.1.0 | 2026-11-27 | Perfil 5 (con asistencia de IA) | **Addendum §15 `APROBADO`:** adopción tal cual de la portada M-02 de SPEC-10 (U5) y aval a los cambios de presentación de Novedades (U4). `filtro_lectura` y `bloquear_para_editar` públicas (backend PR \#53). ADR-029 |
