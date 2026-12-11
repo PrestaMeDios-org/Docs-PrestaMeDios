@@ -109,6 +109,43 @@
 - [x] **F-B05 · Cierre del frontend B.** `npm run typecheck`, `npm run build`, `npm test`; README.
   *Verificación:* los tres comandos en verde.
 
+## Fase C — Correo y alertas de vencimiento (NOV-03, CS-01, CS-02)
+
+> Ramas `feat/daniel-notificaciones-fase-c` (backend y frontend) y `docs/daniel-notificaciones-fase-c`. Spec v1.2.0 §6.4, plan §8.
+
+> **Resumen al 2026-12-08.** Backend: 8 commits (tipos, migración `0025`, `por_correo` y `unica`, `enviar-correos`, `avisar-vencimientos`, crontab, estado del correo en la API y README); `tests/notifications` 128 en verde; suite completa 963 tests en verde, cobertura de `notifications` 96 %. Frontend: 3 commits; 268 tests, `typecheck` y `build` en verde. Los comandos, probados contra una base local: `avisar-vencimientos` termina con código 2 y el mensaje de C-N09 mientras falte la función de `loans`. **NOV-03 y el correo quedan completos cuando existan X-C01 y X-C02.**
+
+### Backend
+
+- [x] **B-C01 · Tipos nuevos.** 6 tipos de §6.4.1 con plantilla, severidad y claves.
+  *Verificación:* `test_plantillas.py`. *Cubre:* NTF-27.
+- [x] **B-C02 · Columnas de correo.** Modelo y migración `0025_notifications_correo`.
+  *Verificación:* `upgrade` → `downgrade -1` → `upgrade`; `alembic heads` con una sola cabeza; `test_migracion_0025.py`. *Cubre:* NTF-34.
+- [x] **B-C03 · `por_correo` y `unica`.** En `crear_notificacion` y `crear_notificaciones`.
+  *Verificación:* `test_service.py`. *Cubre:* NTF-28, NTF-29.
+- [x] **B-C04 · `enviar-correos`.** `dependencias.py`, `correo.py` y el comando.
+  *Verificación:* `test_correo.py` con el backend `memoria` y los destinatarios simulados. *Cubre:* NTF-30…NTF-33, NTF-36.
+- [x] **B-C05 · `avisar-vencimientos`.** `vencimientos.py` y el comando.
+  *Verificación:* `test_vencimientos.py` con las líneas de `loans` simuladas. *Cubre:* NTF-35, NTF-36.
+- [x] **B-C06 · Programación.** `deploy/crontab` y `deploy/.env.prod.example`.
+  *Verificación:* revisión de las dos líneas y sus variables de latido.
+- [x] **B-C07 · Estado del correo en la API.** `por_correo` y `correo_enviado` en `NotificacionResponse`.
+  *Verificación:* `test_notificaciones_api.py`. *Cubre:* NTF-37.
+- [x] **B-C08 · Cierre del backend C.** Suite completa, cobertura de `notifications` ≥ 90 % y README.
+
+### Frontend
+
+- [x] **F-C01 · Tipos y mappers.** `porCorreo` y `correoEnviado`.
+  *Verificación:* `mappers.test.ts`.
+- [x] **F-C02 · Campanita.** "También te lo enviamos por correo".
+  *Verificación:* `npm run typecheck`, `npm run build`, `npm test`. *Cubre:* NTF-38.
+- [x] **F-C03 · Cierre del frontend C.** README.
+
+### Dependencias de otros perfiles (no bloquean el merge)
+
+- [ ] **X-C01 · C-N08 (Perfil 1):** `users.emails_por_ids`. Sin ella `enviar-correos` no envía.
+- [ ] **X-C02 · C-N09 (Perfil 3):** `loans.lineas_entregadas_hasta`. Sin ella `avisar-vencimientos` no avisa.
+
 ## Bloque D — Documentación y registro
 
 - [x] **D-01 · `MEMORY.md`.** Al cerrar cada fase: snapshot de `notifications` (backend y frontend), conteo de tests, bitácora y, en la Fase B, aviso a los Perfiles 3 y 4 de que el contrato ya está en `develop` (C-N01, C-N02).
@@ -154,6 +191,7 @@ El frontend de cada fase puede arrancar contra el OpenAPI en cuanto estén los e
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.2.0 | 2026-12-08 | Fase C: tareas B-C01…B-C08, F-C01…F-C03 y dependencias X-C01, X-C02 |
 | 1.1.1 | 2026-12-05 | Fase B cerrada: B-B06, F-B03 y F-B04 con el recorrido manual; D-01…D-03 cerradas para las Fases A y B |
 | 1.1.0 | 2026-11-27 | Fase B: B-B07 y F-B06 (portada oficial, ADR-029); F-B02 con la lógica del sondeo en una función pura (plan §7.1) |
 | 1.0.1 | 2026-11-27 | Fase A cerrada: F-A03…F-A06 con el recorrido manual; D-01 y D-02 actualizadas para la Fase A |

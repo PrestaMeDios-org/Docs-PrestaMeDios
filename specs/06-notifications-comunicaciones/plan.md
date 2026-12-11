@@ -159,14 +159,41 @@ El plan se escribió el 2026-11-07. Antes de implementar la Fase B se revisó el
 | Portada (ADR-029) | Se adopta tal cual: se quitan las marcas `MOMENTÁNEO (SPEC-10 M-02)` del backend y del frontend de `notifications`, más las dos líneas de `app/main.py` y `alembic/env.py`. Sin cambios de comportamiento. Las marcas de otros `MOMENTÁNEO` de SPEC-10 (manual de uso, lockers, términos) no se tocan |
 | Llamadas desde `loans` y `spaces` | Hoy no hay ninguna. Las suman los Perfiles 3 y 4 cuando la Fase B esté en `develop` (C-N01, C-N02); los tests de este plan crean notificaciones con `crear_notificacion` desde fixtures (3.5) |
 
-## 8. Fase C (fuera de este plan)
+## 8. Fase C (v1.2.0, 2026-12-08)
 
-Se planifica en una revisión de este documento cuando estén: `loans` implementado (SPEC-05), `app/core/email.py` (SPEC-03 B1) y la ejecución periódica (C5). Trabajo previsto: tipos `PRESTAMO_POR_VENCER`, `LLAMADO_ATENCION` y `SANCION`; parámetro `por_correo` en `crear_notificacion`; columnas `correo_pendiente`, `correo_enviado_en` y `correo_error` (migración nueva); comando `python -m app.modules.notifications.cli enviar-correos`, idempotente; y la versión 0.2.0 del spec con sus criterios.
+Ramas `feat/daniel-notificaciones-fase-c` (backend y frontend, desde `develop`) y `docs/daniel-notificaciones-fase-c`. Sin dependencias nuevas.
+
+### 8.1 Backend
+
+| Archivo | Cambio | Spec |
+| :---- | :---- | :---- |
+| `notifications/enums.py`, `plantillas.py` | 6 tipos nuevos con su plantilla | §6.4.1 |
+| `notifications/models.py`, `alembic/versions/0025_notifications_correo.py` | Columnas de correo, `CHECK` e índice parcial; `down_revision` = la cabeza de `develop` (hoy `0022`), a verificar con `alembic heads` antes de mergear | §7 |
+| `notifications/service.py` | `por_correo` y `unica` en el contrato; `por_correo` y `correo_enviado` en la respuesta | §6.4.2, §6.4.6 |
+| `notifications/dependencias.py` (nuevo) | Único punto de contacto con `users.emails_por_ids` y `loans.lineas_entregadas_hasta`; sin ellas, `DependenciaPendiente` | §6.4.5 |
+| `notifications/correo.py` (nuevo) | `enviar_correos_pendientes(db, lote)` | §6.4.3 |
+| `notifications/vencimientos.py` (nuevo) | `avisar_vencimientos(db)` | §6.4.4 |
+| `notifications/cli.py` (nuevo) | Comandos `enviar-correos` y `avisar-vencimientos`, con el estilo de `files/cli.py` | §6.4.3, §6.4.4 |
+| `deploy/crontab`, `deploy/.env.prod.example` | Dos líneas con su latido (`MONITOREO_PING_CORREOS`, `MONITOREO_PING_AVISOS`), en el mismo PR que crea los comandos, como pide SPEC-11 X2 | D-N16 |
+| `tests/notifications/` | Plantillas, migración, contrato, envío (backend `memoria`), límite diario, reintentos, destinatarios y vencimientos; las funciones de §6.4.5 simuladas | NTF-27…NTF-37 |
+
+### 8.2 Frontend
+
+`types`, `mappers` (`porCorreo`, `correoEnviado`) y `NotificationBell` (indicación de correo). NTF-38.
+
+### 8.3 Riesgos
+
+| Riesgo | Mitigación |
+| :---- | :---- |
+| Las funciones de `users` y `loans` no existen todavía | `dependencias.py` falla con un mensaje claro y el monitoreo avisa; los tests las simulan con el contrato de §6.4.5 |
+| Envío correcto y falla del `commit` que lo registra | Se reenvía en la próxima corrida (un correo duplicado). Es preferible a perder el aviso |
+| La migración choca con la 0023 o la 0024 al mergear | `alembic heads` antes del merge y ajuste de `down_revision` |
 
 ## 9. Historial
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.2.0 | 2026-12-08 | §8: plan de la Fase C |
 | 1.1.0 | 2026-11-27 | §7.1: ajustes para la Fase B (sin migración, ramas, prueba del sondeo sin dependencias, alcance del cambio en `Navbar.tsx` y marcas de la portada) |
 | 1.0.0 | 2026-11-07 | Aprobado por el Perfil 5 |
 | 0.1.0 | 2026-11-07 | Borrador inicial (Perfil 5) |
