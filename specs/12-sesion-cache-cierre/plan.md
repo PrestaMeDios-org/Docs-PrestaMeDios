@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Spec** | `specs/12-sesion-cache-cierre/spec.md` (v1.0.2, `APROBADO` el 2026-11-24) |
+| **Spec** | `specs/12-sesion-cache-cierre/spec.md` (v1.0.3; `APROBADO` el 2026-11-24, v1.0.3 el 2026-12-11) |
 | **Estado del plan** | `EN CURSO` — v1.0.2. Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35), salvo el recorrido manual de AC-135; Fase B sin iniciar |
 | **Perfil** | 1 |
 | **Entrega** | Dos PRs de backend y dos de frontend: primero la Fase A y después la B (D-06) |
@@ -112,7 +112,9 @@ async def cerrar_sesion(db: AsyncSession, sesion: SesionActual) -> None:
     ahora = datetime.now(UTC)
     await db.execute(delete(SesionCerrada).where(SesionCerrada.vence_en < ahora))
     if sesion.sid is not None:
-        tope = sesion.auth_time + get_settings().jwt_sesion_max_horas * 3600
+        ajustes = get_settings()
+        tope = (sesion.auth_time + ajustes.jwt_sesion_max_horas * 3600
+                + ajustes.jwt_access_token_expire_minutes * 60)  # spec v1.0.3, §5.2
         await db.execute(
             insert(SesionCerrada)
             .values(sid=sesion.sid, usuario_id=sesion.usuario.id,
@@ -134,7 +136,7 @@ async def cerrar_sesion(db: AsyncSession, sesion: SesionActual) -> None:
 | `src/features/auth/AuthContext.tsx` | Modificar | `logout(aviso?, { servidor })`: guarda el token, limpia estado y `sessionStorage`, publica el cierre con su `sid` y, sólo en el cierre pedido por el usuario, llama a `cerrarSesionEnServidor` sin esperar e ignorando errores (RN-97, RN-99). Un efecto escucha el canal y cierra con el aviso de RN-98 si el `sid` coincide con el del token propio. `TOKEN_SESION_CERRADA` suma su mensaje en `onSessionExpired` |
 | `src/App.tsx`, `ChangePasswordForm.tsx` | Modificar | Los botones "Cerrar sesión" piden el cierre en el servidor |
 
-Los cierres por `onSessionExpired`, por inactividad y el de `ResetPasswordPage` (`App.tsx:127`) no llaman al servidor (RN-99).
+Los cierres por `onSessionExpired`, por inactividad y el de `ResetPasswordPage` (`App.tsx:127`) no llaman al servidor (RN-99). De esos, sólo publican en el canal `TOKEN_SESION_CERRADA`, `TOKEN_REVOCADO` y `TOKEN_SESION_MAXIMA`; el vencimiento por inactividad y `TOKEN_EXPIRADO` no (spec v1.0.3, EC-67).
 
 ---
 
