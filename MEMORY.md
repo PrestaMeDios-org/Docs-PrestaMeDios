@@ -12,7 +12,7 @@
 >
 > Al cerrar algo, se saca de aquí y se archiva allá (fila de coordinación a `docs/coordinacion.md` §2, deuda resuelta a `docs/bitacora.md` §2). Una fila por ítem y en una línea: los detalles van en el spec o en el archivo de detalle.
 
-> **Última actualización:** 2026-12-15 · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
+> **Última actualización:** 2026-12-15 · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados, H2 de SPEC-12 queda parcial). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
 
 ---
 
@@ -132,47 +132,32 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 ## 5\. Coordinación pendiente entre perfiles
 
-> Sólo los pedidos abiertos, en curso o informativos vigentes, en una línea. El texto completo de cada uno, y los cerrados, en `docs/coordinacion.md`; casi todos tienen además su detalle en el spec que se cita. ⚠ marca filas que parecen resueltas por lo que dicen otras filas o los specs: confirmarlo con quien las abrió antes de cerrarlas.
+> Sólo los pedidos abiertos, en curso o informativos vigentes, en una línea. El texto completo de cada uno, y los cerrados, en `docs/coordinacion.md`; casi todos tienen además su detalle en el spec que se cita.
 
 | Fecha | De → Para | Pedido | Estado |
 | :---- | :---- | :---- | :---- |
 | 2026-12-08 | P5 → P1 | **C-N08**, **C-N10:** `emails_por_ids(db, ids)` en `users/service.py` para `enviar-correos` (SPEC-06 §6.4.5); sin ella el comando sale con código 2. Los tipos de SPEC-13 ya están en `notifications` | Abierto |
 | 2026-12-08 | P5 → P3 | **C-N09:** `lineas_entregadas_hasta(db, hasta)` en `loans/service.py` para `avisar-vencimientos` (SPEC-06 §6.4.5, D-N12) | Abierto |
 | 2026-12-05 | P5 → P3, P4 | `crear_notificacion` ya está en `develop`: llamarla desde `loans` (C-N01) y `spaces` (C-N02), dentro de la transacción (SPEC-06 §6.3) | Abierto |
-| 2026-12-01 | P1 → P5 | **CS-01**, **CS-02** (SPEC-13): tipos de sanción y delegación en `notifications` y Fase C de SPEC-06 | Abierto ⚠ C-N10 y la Fase C de SPEC-06 (2026-12-08) parecen cubrirlo |
 | 2026-12-01 | P1 → P3 | **CS-03**, **CS-04** (SPEC-13, responde C20): llamar a `registrar_llamado_de_atencion` en la devolución demorada; semáforo en el panel docente (PRE-20). No bloquean | Abierto |
-| 2026-11-25 | P2 → P3 | El `SUPERADMIN` no puede aprobar: `obtenerReglas` no manda `?sede=` (`AprobarOrdenModal.tsx`) | En curso ⚠ el frontend de T1.13 ya está en `develop` (PR \#39) |
-| 2026-11-24 | P1 → todos | **SPEC-12 H2:** en demos, no duplicar pestañas hasta que la Fase A esté en `develop`; vaciar la caché del navegador del Laboratorio después del despliegue | Abierto ⚠ la Fase A ya está en `develop`; queda lo de la caché |
+| 2026-11-24 | P1 → todos | **SPEC-12 H2:** vaciar una vez la caché del navegador en las computadoras del Laboratorio después del despliegue (falta en `docs/instalacion.md` y `docs/operacion.md`) | Abierto, parcial: la Fase A ya está en `develop` |
 | 2026-11-24 | P1 → P1 | **SPEC-12 H1:** el `nginx.conf` de producción no cachea `/api/` y respeta el `no-store` | Abierto |
 | 2026-11-24 | P3 → P1 | **Aval U2** de SPEC-10 a `loans`, con tres observaciones; la (3): reemplazar el `REGLAMENTO_USO` provisorio por el Reglamento antes de las pruebas en el Laboratorio | Dado; observaciones pendientes |
 | 2026-11-23 | P2 → P3 | Q1 cerrada (D-18); `reservas_afectadas` y `ordenes_afectadas`; avisar antes de cambiar las firmas de `historial_de_unidad` o `reservas_futuras_de_unidad` | Informativo |
 | 2026-11-22 | P1 → P5 | **X2** (SPEC-11): `enviar-correos` respeta `EMAIL_LIMITE_DIARIO` (deja pendientes, no fallidos), prioriza los individuales y va a `deploy/crontab` con latido | Abierto |
 | 2026-11-22 | P1 → P3 | **X1** (SPEC-11): `procesar-vencimientos` a `deploy/crontab` con latido y frecuencia en SPEC-05 | Abierto |
 | 2026-11-22 | P1 → todos | **X3…X5** (SPEC-11): CI en rojo no se mergea y las migraciones necesitan `downgrade`; variables nuevas en `.env.example` y `deploy/.env.prod.example`; producción sólo con tags de `main` | Vigente |
-| 2026-11-18 | P1 → P5 | Cuarta entrevista (ADR-026): las notificaciones y los avisos de sanciones todavía no salen por correo | Abierto ⚠ la Fase C de SPEC-06 lo implementa |
 | 2026-11-12 y 2026-11-11 | P1 → P3, P4, P5 | **H1…H3** (SPEC-09): adoptar el horario por sede con `datos_de_sede` o `GET /api/v1/config/sedes` (dos filas en `docs/coordinacion.md`) | Abierto H1 (`spaces`) y H3 (portal); H2 hecho |
 | 2026-11-11 | P3 → P1 | Días de atención y calendario de cierres por sede en `config`, para `loans` (depende de la pregunta 4 de §6) | Abierto |
-| 2026-11-10 | P1 → P3, P4, P5 | SPEC-03 §13: K1 (`solicitante` en `ReservaEspacioResponse`, P4), K3 (P3) y K6 (P5) | Abierto ⚠ K3 se atendió el 2026-11-11 (backend PR \#34) |
-| 2026-11-08 | P1 → P5 | **K6**, RN-77: cómo mandar cada aviso con `enviar_correo(TipoCorreo.NOTIFICACION, …)` después del commit | Abierto ⚠ la Fase C de SPEC-06 lo implementa |
-| 2026-11-08 | P1 → P3, P4, P5 | SPEC-03 v1.1.0 §13: K1, K2, K3, K6, K10 y K11 | Abierto ⚠ K2, K3 y K10 parecen resueltos |
 | 2026-11-07 | P3 → P2 | Funciones de la Fase 2 de SPEC-05 publicadas; falta cerrar Q1 en el plan de SPEC-05 | Abierto (P3) |
-| 2026-11-07 | P5 → P3 | **C-N01:** llamar a `crear_notificacion` en los eventos de SPEC-05 §10.3. **C-N07:** aviso de vencimiento desde `loans` | Abierto ⚠ C-N07 lo reemplaza D-N12 (C-N09) |
 | 2026-11-07 | P5 → P4 | **C-N02:** eventos de reservas y `crear_notificaciones` al rechazar superpuestas (RES-05) | Abierto |
-| 2026-11-07 | P5 → P1 | **C-N03…C-N05:** programar `enviar-correos`; avisar si cambian las claves de horario; fila del Perfil 5 en `AGENTS.md` y `docs/perfiles.md` | Abierto ⚠ la fila del Perfil 5 se actualizó el 2026-12-01 |
-| 2026-11-07 | P5 → Equipo | **C-N06:** `Navbar.tsx` cambia sólo para montar `NotificationBell` | Informativo ⚠ la campanita ya está en `develop` |
-| 2026-11-07 | P2 → P1, P3 | SPEC-04 v1.2.0 responde los pedidos de SPEC-05 §16 (C11, C14, C16, C17, C18; D-07 retirado) | Abierto ⚠ SPEC-04 está `IMPLEMENTADO` |
-| 2026-11-06 | P3 → P1 | SPEC-05 v0.3.0 pide C19 (horario por sede, numeración) y C20 (sanciones); C3 y C5 quedan para el equipo | Abierto ⚠ SPEC-05 aprobado; C19 lo respondió SPEC-09 y C20, SPEC-13 |
-| 2026-11-06 | P2 → P3 | C8 atendido; quedaban sin responder C11, C14, C17 y C18 | Abierto ⚠ los respondió SPEC-04 v1.2.0 |
 | 2026-11-02 | P1 → P4 | Entrevista del 16/10: solicitante en el calendario (admins), aviso de anticipación con el correo de la sede, motivo del día bloqueado, revertir bloqueos, horario por sede | Abierto |
 | 2026-11-02 | P1 → P4 | Lectura de reservas por usuario en `spaces/service.py`, para USR-06 y USR-07 | Abierto |
 | 2026-11-02 | P1 → P3 | Respuestas a SPEC-05 §16; quedan C1, C3, C5 y C13 | Abierto |
 | 2026-10-23 | P2 → P1 | (b) evaluar si se parametriza el tope 15 del `CHECK` de `max_dias_prestamo` | Abierto (b) |
 | 2026-10-23 | P2 → P5 | El asistente consulta stock con `GET /api/v1/inventory/equipamiento`, sin endpoints para IA | Informativo |
-| 2026-10-23 | P1 → P2…P5 | Compartir Constitución, `AGENTS.md`, `MEMORY.md` y `docs/perfiles.md`; trabajar con spec aprobado | Abierto ⚠ |
-| 2026-10-23 | P1 → P3 | Spec de `loans` que resuelva DT-16…DT-18 | Abierto ⚠ SPEC-05 aprobado y DT-16…DT-18 resueltas |
 | 2026-10-23 | P1 → P2, P3 | Interfaz de estado y disponibilidad de unidades en el spec de `loans` (DT-20) | Abierto |
 | 2026-10-23 | P1 → P3, P4 | Funciones de lectura de solicitudes por usuario para USR-06…08 | Abierto |
-| 2026-10-07 | P1 → `loans` | Validar anticipación mínima y plazos `prestamo.*.max_dias` | Abierto ⚠ probablemente cubierto por la Fase 1 de SPEC-05 |
 
 ---
 
@@ -194,6 +179,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 La bitácora completa está en `docs/bitacora.md` §1. Cada tarea relevante agrega allá una fila **arriba** (fecha, perfil, evento) y actualiza la línea "Última actualización" de este archivo. Últimos eventos:
 
+- 2026-12-15 · P1 · Revisión de los pedidos de §5 contra `develop`: 15 cerrados en `docs/coordinacion.md` §2.
 - 2026-12-15 · P1 · Reorganización de `MEMORY.md` en `docs/decisiones.md`, `docs/coordinacion.md` y `docs/bitacora.md`.
 - 2026-12-15 · P1 · SPEC-13 implementado en PR borradores (backend PR \#58 y \#59, frontend PR \#43 y \#44).
 - 2026-12-11 · P1 · SPEC-12 v1.0.3, tras la revisión de la Fase B.
