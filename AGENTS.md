@@ -14,7 +14,7 @@ Plataforma web para gestionar **préstamos de equipamiento audiovisual y noteboo
 - Guías técnicas de instalación y uso: `README.md` de cada repositorio.  
 - Principios no negociables: `docs/constitution.md`.  
 - Qué le toca a cada perfil y cómo arrancar con un agente: `docs/perfiles.md`.  
-- Estado, decisiones y deuda técnica: `MEMORY.md`.
+- Estado vigente, índice de decisiones, deuda técnica y coordinación abierta: `MEMORY.md`. El detalle está en `docs/decisiones.md` (ADR), `docs/coordinacion.md` (pedidos entre perfiles) y `docs/bitacora.md` (historial).
 
 ---
 
@@ -25,9 +25,10 @@ Proyecto-PrestaMeDios/            ← raíz del workspace (NO es un repo git; co
 ├── CLAUDE.md · opencode.json · AGENTS.md  ← copias locales de workspace/: cargan este archivo al iniciar
 ├── Docs-PrestaMeDios/            ← repo git (documentación del proyecto)
 │   ├── AGENTS.md                 ← este archivo
-│   ├── MEMORY.md                 ← memoria persistente del proyecto
+│   ├── MEMORY.md                 ← memoria persistente del proyecto (sólo lo vigente)
 │   ├── docs/
 │   │   ├── ERS.md                ← ERS / documento académico (fuente de verdad funcional)
+│   │   ├── decisiones.md · coordinacion.md · bitacora.md  ← detalle de MEMORY.md: ADR, pedidos entre perfiles, historial
 │   │   ├── diseno/               ← arquitectura, modelo de datos y casos de uso (Mermaid + originales en historico/)
 │   │   ├── constitution.md       ← principios y reglas del proyecto
 │   │   └── perfiles.md           ← división del trabajo en 5 perfiles (subordinado a este archivo)
@@ -63,26 +64,26 @@ Ramas de Backend y Frontend: `main` (entregas), `staging`, `develop` (integraci�
 
 | Perfil | Dominio | Módulo backend | Requisitos | Estado |
 | :---- | :---- | :---- | :---- | :---- |
-| **Perfil 1** | Identidad, Usuarios e Historiales, Permisos, Configuración Global y Despliegue | `core`, `users`, `config`, `files` | USR-01…09, GLO-01, GLO-03, GLO-05, GLO-06, despliegue (Docker, CI) | SPEC-01 (v1.0.0), SPEC-02 (v1.0.1) y SPEC-03 (v1.1.0: datos públicos, recuperación de contraseña y correo, archivos y foto, renovación de sesión) implementados en `develop`. SPEC-09 (v1.0.0: horario y correo de contacto por sede, teléfono obligatorio) implementado en `develop`; `loans` ya adoptó el horario por sede (H2); faltan `spaces` y el portal (H1, H3, DT-33). SPEC-12 (v1.0.3) `APROBADO`: Fase A (API sin caché) en `develop` (backend PR \#51, frontend PR \#35), salvo el recorrido manual de AC-135; Fase B (cierre de sesión en el servidor) en revisión (backend PR \#57, frontend PR \#42). SPEC-11 v1.0.0 `APROBADO` (ADR-027): bloques A a D en `develop` (backend PR \#41, \#42 y \#45; frontend PR \#30 y \#31); faltan las pruebas de `deploy/` con cuentas reales y la instalación en el Laboratorio (bloque E). SPEC-13 v1.0.1 `APROBADO` (ADR-030): sanciones (USR-09, backend PR \#58, frontend PR \#43) y delegación temporal del Superadministrador (GLO-01, backend PR \#59, frontend PR \#44), implementadas en PR borradores apilados sobre los de SPEC-12. Pendientes: USR-06…08 y GLO-05; plan por sprint en `docs/planificacion-mesa-febrero.md` |
-| **Perfil 2** | Catálogo y Existencias | `inventory` | PRE-01, PRE-02, PRE-12, PRE-14, PRE-19 | SPEC-04 (v1.3.1) implementado en backend y frontend: Fases A, B y C en `develop` (la C, historial por unidad y `reservas_afectadas`, en backend PR \#50 y frontend PR \#34) |
-| **Perfil 3** | Préstamos y Concurrencia | `loans` | PRE-03…11, PRE-13, PRE-15…18, PRE-20 | SPEC-05 v1.0.3 `APROBADO`. Fases 1 y 2 (solicitar y validar, con el aval de alta gama) en `develop` en backend y frontend; el horario por sede (T1.13) también (backend PR \#47, frontend PR \#39). Fase 3 (mostrador): backend en `develop` (PR \#49); falta la pantalla "Gestión de Entregas". Siguen sin plan PRE-08, PRE-11, PRE-16 y PRE-20 (Fases 4 y 5) |
-| **Perfil 4** | Espacios (infraestructura física) | `spaces` | RES-01…05, GLO-02, GLO-04 | SPEC-08 v1.1.0 `APROBADO` (retrospectivo, con K1, RES-02 y GLO-04 aprobados). Implementado con auth y alcance de sede (SPEC-02); `tasks.md` por conciliar con el código. Faltan H1 de SPEC-09 (horario por sede) y las notificaciones de reservas (C-N02) |
-| **Perfil 5** | Comunicaciones e IA | `notifications`, `assistant` | NOV-01…04, IA-01…03 | SPEC-06 v1.1.1 `APROBADO`: Fase A (comunicados y portal, NOV-01 y NOV-02) implementada en `develop` (backend PR \#22, frontend PR \#12); Fase B (`crear_notificacion` y notificaciones personales, NOV-04) con el backend en `develop` (PR \#54) y la campanita en revisión (frontend PR \#38). Pendientes: Fase C (correo y alertas, NOV-03), H3 de SPEC-09 y SPEC-07 (`assistant`, IA-01…03) |
+| **Perfil 1** | Identidad, Usuarios e Historiales, Permisos, Configuración Global y Despliegue | `core`, `users`, `config`, `files` | USR-01…09, GLO-01, GLO-03, GLO-05, GLO-06, despliegue (Docker, CI) | SPEC-01, 02, 03 y 09 implementados; SPEC-11, 12 y 13 aprobados, en implementación. Sin spec: USR-06…08 y GLO-05 |
+| **Perfil 2** | Catálogo y Existencias | `inventory` | PRE-01, PRE-02, PRE-12, PRE-14, PRE-19 | SPEC-04 `IMPLEMENTADO` (v1.3.2) |
+| **Perfil 3** | Préstamos y Concurrencia | `loans` | PRE-03…11, PRE-13, PRE-15…18, PRE-20 | SPEC-05 `APROBADO`: Fases 1 y 2 en `develop`; Fase 3 con el backend en `develop`. Sin plan: PRE-08, PRE-11, PRE-16 y PRE-20 |
+| **Perfil 4** | Espacios (infraestructura física) | `spaces` | RES-01…05, GLO-02, GLO-04 | SPEC-08 `APROBADO`, implementado; faltan H1 de SPEC-09 y C-N02 |
+| **Perfil 5** | Comunicaciones e IA | `notifications`, `assistant` | NOV-01…04, IA-01…03 | SPEC-06 `APROBADO`: Fases A y B en `develop`, Fase C implementada. Sin spec: SPEC-07 (`assistant`) |
 
-> Responsabilidades, estado detallado, interfaces entre perfiles y prompts de arranque: `docs/perfiles.md`. La asignación nominal de los perfiles 2–5 se gestiona en ClickUp. Un agente que trabaja para un perfil **no modifica módulos ajenos**: documenta el cambio necesario como ítem de coordinación en el spec y en `MEMORY.md`.
+> **Estado de cada spec** (fases, PR y qué falta): `MEMORY.md` §1. Esta columna se mantiene en una línea por perfil. Responsabilidades, estado detallado, interfaces entre perfiles y prompts de arranque: `docs/perfiles.md`. La asignación nominal de los perfiles 2–5 se gestiona en ClickUp. Un agente que trabaja para un perfil **no modifica módulos ajenos**: documenta el cambio necesario como ítem de coordinación en el spec, en `docs/coordinacion.md` y, en una línea, en `MEMORY.md` §5.
 
 ---
 
 ## 4\. Flujo de trabajo obligatorio (Spec-Driven Development)
 
-1. **Leer** la Constitución, este archivo, `docs/perfiles.md`, `MEMORY.md` y los requisitos relevantes de `docs/ERS.md`.  
+1. **Leer** la Constitución, este archivo, `docs/perfiles.md`, `MEMORY.md` y los requisitos relevantes de `docs/ERS.md`. De `docs/decisiones.md`, `docs/coordinacion.md` y `docs/bitacora.md`, sólo lo que la tarea necesite (por ID de ADR, de pedido o por fecha).  
 2. **Especificar:** redactar o actualizar `specs/NN-<slug>/spec.md` (estado `BORRADOR`). Presentarlo al usuario.  
 3. **Esperar aprobación explícita.** Sin spec `APROBADO` no se escribe código de aplicación.  
 4. **Planificar:** `specs/NN-<slug>/plan.md` (archivos a crear/modificar, migraciones, dependencias nuevas).  
 5. **Descomponer:** `specs/NN-<slug>/tasks.md` (tareas pequeñas, verificables, ordenadas).  
 6. **Implementar** tarea por tarea, con tests de cada criterio de aceptación.  
 7. **Verificar:** correr tests; confirmar trazabilidad requisito → endpoint → test.  
-8. **Registrar** decisiones y deuda técnica nuevas en `MEMORY.md`.
+8. **Registrar** en `MEMORY.md` lo que cambia del estado vigente (§1), la deuda técnica nueva (§4) y una línea por ADR o pedido nuevo (§2, §5), con su texto completo en `docs/decisiones.md` o `docs/coordinacion.md`. El evento va a `docs/bitacora.md`. Lo que se cierra sale de `MEMORY.md` y se archiva en esos archivos: `MEMORY.md` se mantiene por debajo de unos 30 KB.
 
 Si el spec resulta incorrecto durante la implementación: **detenerse, proponer la corrección del spec y pedir re-aprobación**.
 
