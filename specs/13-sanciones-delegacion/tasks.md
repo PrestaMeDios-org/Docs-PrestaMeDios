@@ -74,6 +74,8 @@
 - [x] **B-06 · Router y `/auth/me`.** Tres rutas de `/users/delegaciones` y `delegacion` en `/auth/me`.
   *Verificación:* AC-165 en verde; `git grep "actor.rol\|actor.sede"` en los módulos de otros perfiles no muestra copias guardadas del rol (CS-06).
   ✅ 2026-12-12: `delegacion` va también en las respuestas con token (login, renovar, cambiar contraseña, cerrar sesiones), para que la franja no desaparezca al renovar. `pytest -q` completo en verde (1054 tests; `users/delegacion.py` al 93 %, `core/deps.py` y `users/router.py` al 100 %). CS-06: el `git grep` sólo encuentra lecturas por pedido (`loans/service.py:73` y `:1010`, `notifications/service.py:72`); ningún módulo guarda una copia del rol o la sede del actor.
+- [x] **B-08 · Límites nuevos de RN-116 (spec v1.0.2).** En la revisión del backend PR #59 apareció que el delegado podía cambiar el correo o la contraseña de un titular con `PATCH /users/{id}`, o crear un `SUPERADMIN` con `POST /users`, y quedarse con el rol. `editar_por_admin` y `crear_por_admin` responden `403`.
+  *Verificación:* tests nuevos de AC-161 en `tests/users/test_delegacion.py`, en rojo antes del cambio y en verde después; `pytest -q` completo. *Cubre:* RN-116.
 - [ ] **B-07 · Cierre del backend B.** README; `pytest -q` completo; PR hacia `develop`.
   *Verificación:* CI en verde.
 
