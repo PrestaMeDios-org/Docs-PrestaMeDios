@@ -5,7 +5,7 @@
 | **ID** | SPEC-13 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
 | **Estado** | `APROBADO` — 2026-12-01 por el Perfil 1, con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de §11.2 (Q-07 y Q-08; ADR-030). Las preguntas de §11.1 (Q-01…Q-06) esperan a la referente (correo D6) y no bloquean: rigen los valores por defecto, configurables, hasta que responda |
-| **Versión** | 1.0.0 |
+| **Versión** | 1.0.1 |
 | **Requisitos cubiertos** | **USR-09** (llamados de atención, faltas y suspensión automática, ADR-022 d, e y f) · **GLO-01** (delegación temporal del rol de Superadministrador, ADR-022 g) · **GLO-03** (cantidades de las sanciones como parámetros) |
 | **Responde a** | C20 de SPEC-05 (quién registra el llamado de atención en una devolución demorada o un no retiro) · D-10 de SPEC-09 (la delegación va en un spec propio) · §6.4 de SPEC-06 (tipos `LLAMADO_ATENCION` y `SANCION`) · ADR-026 (en la demo, la delegación fue un cambio de rol manual) |
 | **Depende de** | SPEC-01 v1.0.0 y SPEC-02 v1.0.1 (estados de cuenta, `token_version`, jurisdicción), SPEC-09 v1.0.0 (`config`), `IMPLEMENTADO`. SPEC-06 v1.1.1: Fase B (`crear_notificacion`, en `develop`, backend PR #54) y **Fase C** (`por_correo`, sin implementar) para el aviso por correo de §5.6 |
@@ -237,7 +237,7 @@ SPEC-06 §6.4 anunció un único `SANCION`; acá se proponen dos para que la pla
 - **RN-118 (protecciones existentes).** `ULTIMO_SUPERADMIN` cuenta sólo titulares: desactivar al último titular responde `409` aunque haya un delegado. `PATCH /users/{id}` responde `409 DELEGACION_ACTIVA` si se intenta cambiar el rol o la sede de un delegado: primero se revoca. Suspender o desactivar al delegado termina la delegación (RN-114).
 - **RN-119 (titular ausente).** Si el titular que delegó se desactiva, la delegación sigue hasta su vencimiento (el caso típico es que el titular no esté). Cualquier otro titular puede revocarla.
 
-### 6.2 Modelo (en la misma migración `0024` o en `0025`, D-12)
+### 6.2 Modelo (migración `0026_users_delegacion`, D-12)
 
 **`delegaciones_superadmin`**
 
@@ -400,7 +400,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | D-09 | ¿Cuántas delegaciones activas? | (a) Una por titular y una por delegado · (b) Varias | **(a)**: es lo que pide GLO-01 (vacaciones de un titular) |
 | D-10 | ¿Se puede extender una delegación? | (a) No: revocar y volver a delegar · (b) `PATCH vence_en` | **(a)**: menos superficie; el caso es raro |
 | D-11 | ¿El delegado puede renunciar? | (a) No: lo revoca un titular · (b) Sí | **(a)**: evita que un delegado deje sin Superadministrador presente a la sede |
-| D-12 | ¿Una migración o dos? | (a) `0024` para la Fase A y `0025` para la B · (b) Todo en `0024` | **(a)**: cada fase con su PR y su migración reversible; `down_revision` se fija al abrir cada PR |
+| D-12 | ¿Una migración o dos? | (a) `0024` para la Fase A y `0025` para la B · (b) Todo en `0024` | **(a)** (la de la Fase B quedó en `0026`: la `0025` la tomó SPEC-06 Fase C): cada fase con su PR y su migración reversible; `down_revision` se fija al abrir cada PR |
 | D-13 | ¿Revocar sesiones al empezar y al terminar la delegación? | (a) Sí, `token_version + 1` · (b) No | **(a)**: el frontend recarga permisos y menús desde cero; el costo es volver a iniciar sesión dos veces |
 
 ---
@@ -432,5 +432,6 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0026_users_delegacion`, porque `0025_notifications_correo` (SPEC-06 Fase C, backend PR #56) entró antes a `develop` |
 | 1.0.0 | 2026-12-01 | Perfil 1 | **Aprobado** con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de Q-07 (60 días) y Q-08 (amarillo desde el primer llamado). ADR-030. Q-01…Q-06 siguen esperando a la referente con sus valores por defecto. Plan y tareas aprobados el mismo día |
 | 0.1.0 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Borrador inicial a partir de ADR-022 (d, e, f y g), USR-09 y GLO-01 del ERS, C20 de SPEC-05, D-10 de SPEC-09 y §6 de SPEC-06. Preguntas Q-01…Q-06 para la referente (correo D6) |

@@ -46,25 +46,30 @@
 
 ## Bloque B — Cierre de sesión en el servidor (backend `feat/auth-logout`)
 
-- [ ] **B-01 · Tests primero.** `tests/users/test_logout.py` con AC-126…AC-132. AC-133 lo cubre `tests/test_migraciones.py`, que ya recorre todas las revisiones.
+- [x] **B-01 · Tests primero.** `tests/users/test_logout.py` con AC-126…AC-132. AC-133 lo cubre `tests/test_migraciones.py`, que ya recorre todas las revisiones.
   *Verificación:* fallan por lo que falta (`sid` ausente, `404` de `/auth/logout`), no por errores del test.
-- [ ] **B-02 · Modelo y migración.** `SesionCerrada` en `users/models.py`; `0023_users_sesiones_cerradas.py` (plan §5.2), con `down_revision = "0022_loans_ciclo_entrega"` o la cabeza de `develop` al abrir el PR.
+  ✅ 2026-12-10: 11 tests (más `TestJwt` de `tests/core/test_security.py` con `sid`). Se escribieron antes del código, pero no se registró la corrida en rojo.
+- [x] **B-02 · Modelo y migración.** `SesionCerrada` en `users/models.py`; `0023_users_sesiones_cerradas.py` (plan §5.2), con `down_revision = "0022_loans_ciclo_entrega"` o la cabeza de `develop` al abrir el PR.
   *Verificación:* AC-133 en verde (`pytest tests/test_migraciones.py`); ciclo upgrade → downgrade → upgrade sobre la base de desarrollo; `alembic heads` con una sola cabeza.
-- [ ] **B-03 · Claim `sid`.** `crear_access_token` y `TokenPayload` en `security.py`; `SesionActual.sid` en `deps.py`; `_emitir_token`, login, `cambiar_password`, `renovar_sesion` y `cerrar_sesiones` en `users/service.py`; tests de `tests/core/test_security.py` ajustados.
+- [x] **B-03 · Claim `sid`.** `crear_access_token` y `TokenPayload` en `security.py`; `SesionActual.sid` en `deps.py`; `_emitir_token`, login, `cambiar_password`, `renovar_sesion` y `cerrar_sesiones` en `users/service.py`; tests de `tests/core/test_security.py` ajustados.
   *Verificación:* AC-126 y AC-127 en verde; los tests de renovación de SPEC-03 (AC-91…AC-94) siguen en verde. *Cubre:* RN-93.
-- [ ] **B-04 · Endpoint y validación.** `cerrar_sesion` (plan §5.3), `POST /auth/logout` y el rechazo `401 TOKEN_SESION_CERRADA` en `_sesion_autenticada`.
+- [x] **B-04 · Endpoint y validación.** `cerrar_sesion` (plan §5.3), `POST /auth/logout` y el rechazo `401 TOKEN_SESION_CERRADA` en `_sesion_autenticada`.
   *Verificación:* AC-128…AC-132 en verde. *Cubre:* RN-94…RN-96, D-07, D-08.
-- [ ] **B-05 · Cierre del backend B.** `pytest -q` completo; cobertura de lo nuevo ≥ 85 %; README (endpoint y código de error); PR hacia `develop`.
+  ✅ 2026-12-10: `test_logout.py`, `test_security.py`, `test_renovacion.py`, `test_login.py` y `test_perfil.py` en verde (75 tests); `alembic heads` con una sola cabeza (`0023_users_sesiones_cerradas`). README actualizado.
+- [x] **B-05 · Cierre del backend B.** `pytest -q` completo; cobertura de lo nuevo ≥ 85 %; README (endpoint y código de error); PR hacia `develop`.
   *Verificación:* suite en verde; `alembic heads` con una sola cabeza después del rebase. *Cubre:* NFR-26, NFR-28.
+  ✅ 2026-12-10: `pytest -q` completo en verde (945 tests, incluido `tests/test_migraciones.py`, AC-133); cobertura de `app/core` y `users` 98 %, con el código nuevo al 100 %. Backend PR #57 abierto ese día. 2026-12-11: la `0023` pasa a colgar de `0025_notifications_correo` (SPEC-06 Fase C, que entró antes) y se suman las correcciones de la v1.0.3 (`6cf8aba`). CI en verde; espera revisión.
 
 ## Bloque B-F — Cierre de sesión en el servidor (frontend `feat/auth-logout`)
 
-- [ ] **BF-01 · Canal de sesión.** `crearCanalSesion` en `sesion.ts` con constructor inyectable, y sus tests.
+- [x] **BF-01 · Canal de sesión.** `crearCanalSesion` en `sesion.ts` con constructor inyectable, y sus tests.
   *Verificación:* `npm test` en verde. *Cubre:* RN-98.
-- [ ] **BF-02 · Logout en el servidor.** `cerrarSesionEnServidor(token)` en `authApi.ts`; `logout` de `AuthContext.tsx` con el orden de RN-97 y la distinción de RN-99; escucha del canal; mensaje de `TOKEN_SESION_CERRADA`; botones de `App.tsx` y `ChangePasswordForm.tsx`.
+- [x] **BF-02 · Logout en el servidor.** `cerrarSesionEnServidor(token)` en `authApi.ts`; `logout` de `AuthContext.tsx` con el orden de RN-97 y la distinción de RN-99; escucha del canal; mensaje de `TOKEN_SESION_CERRADA`; botones de `App.tsx` y `ChangePasswordForm.tsx`.
   *Verificación:* tests de AC-137; `npm run typecheck` y `npm run build`. *Cubre:* RN-97…RN-99.
+  ✅ 2026-12-10: la lógica va en funciones puras de `sesion.ts` (`crearCanalSesion`, `cierraEstaSesion`, `propagarCierre`) con sus tests; `apiRequest` suma `avisarSesionInvalida: false` para que el `401` del logout no vuelva a cerrar la pestaña. `npm test` (280), `typecheck` y `build` en verde.
 - [ ] **BF-03 · Recorrido manual y PR.** AC-136 en Chrome y Firefox: cerrar sesión en una copia lleva a la otra al login sin recargar; la sesión del mismo usuario en otro navegador sigue abierta; un pedido con el token viejo responde `401 TOKEN_SESION_CERRADA`.
   *Verificación:* recorrido anotado en el PR. *Cubre:* AC-136.
+  ⏳ 2026-12-10: frontend PR #42 abierto (`apiRequest` con `avisarSesionInvalida`, que no estaba en el plan); 2026-12-11, corrección de RN-99 de la v1.0.3 (`fd40823`). CI en verde; falta el recorrido de AC-136 en Chrome y Firefox y la revisión.
 
 ## Cierre
 

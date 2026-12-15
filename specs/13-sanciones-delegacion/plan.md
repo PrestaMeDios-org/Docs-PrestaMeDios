@@ -20,7 +20,7 @@
 | `core/deps.py` | `_sesion_autenticada` (`:40`) carga el usuario y responde `401 TOKEN_REVOCADO` si cambió `token_version` o el estado | Ahí va el vencimiento de la delegación (§5.3); sin consultas nuevas (NFR-29) |
 | `config/service.py` | `obtener_parametro(db, clave)` (`:107`) con tipo y rango | Lectura de `sanciones.*` y `delegacion.max_dias`. Las claves se siembran en las migraciones, como `0005` |
 | `notifications` | `crear_notificacion` en `develop` (backend PR #54); no existen `LLAMADO_ATENCION`, `SANCION_*` ni `por_correo` | Bloqueo de la Fase A hasta CS-01 (§7). `por_correo` (CS-02) se suma cuando exista, sin cambiar este plan |
-| Migraciones | Cabeza `0022_loans_ciclo_entrega`; `0023` reservada para SPEC-12 Fase B | `0024_users_sanciones` (A) y `0025_users_delegacion` (B), con `down_revision` igual a la cabeza de `develop` al abrir cada PR. `tests/test_migraciones.py` las cubre sin test propio |
+| Migraciones | Cabeza `0022_loans_ciclo_entrega`; `0023` reservada para SPEC-12 Fase B | `0024_users_sanciones` (A) y `0026_users_delegacion` (B; la `0025` la tomó SPEC-06 Fase C), con `down_revision` igual a la cabeza de `develop` al abrir cada PR. `tests/test_migraciones.py` las cubre sin test propio |
 | `deploy/crontab` | Copia de seguridad (02:00) y limpieza de archivos (03:00) | Línea de `procesar-sanciones` cada 5 minutos, con su latido (CS-05) |
 | Tests de backend | `tests/conftest.py` con `crear_usuario` (`:164`) y `auth` (`:204`); `tests/users/` con un archivo por tema | `tests/users/test_sanciones.py` y `tests/users/test_delegacion.py` |
 | Frontend | `features/users/{pages,services,types,components}` (`UsersPage.tsx`, `ProfilePage.tsx`, `usersApi.ts`); `features/auth/{AuthContext.tsx,types.ts,roles.ts}`; `components/layout/MainLayout.tsx` | Componentes nuevos en `features/users/components`; la lógica que se prueba va en módulos puros con su test (como `telefono.ts`) |
@@ -33,7 +33,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | backend `feat/sanciones` | `develop` | Fase A completa, migración `0024`, CLI y `crontab` | CS-01 mergeado para poder mergear (los tests usan los tipos nuevos) |
 | 2 | frontend `feat/sanciones` | `develop` | Ficha, directorio, perfil propio | PR 1 |
-| 3 | backend `feat/delegacion` | `develop` | Fase B completa, migración `0025`, `deps.py` | PR 1 (la CLI) |
+| 3 | backend `feat/delegacion` | `develop` | Fase B completa, migración `0026`, `deps.py` | PR 1 (la CLI) |
 | 4 | frontend `feat/delegacion` | `develop` | Delegar, revocar, franja del delegado | PR 3 |
 
 Si CS-01 se demora, se invierte el orden: la Fase B no necesita tipos nuevos (los avisos de delegación son opcionales) y en ese caso crea ella la CLI con el subcomando sólo para delegaciones.
@@ -87,7 +87,7 @@ AC-138…AC-153, anotados con `# AC-NN`. La concurrencia (AC-145) con dos sesion
 
 ## 5. Fase B — Delegación (backend `feat/delegacion`)
 
-### 5.1 Modelo y migración `0025_users_delegacion`
+### 5.1 Modelo y migración `0026_users_delegacion`
 
 - `DelegacionSuperadmin` según spec §6.2, con índices únicos parciales `WHERE finalizada_en IS NULL` sobre `delegado_id` y `delegante_id`, y `CHECK` de coherencia de `finalizada_en`, `motivo_fin` y `finalizada_por_id`.
 - `usuarios.delegacion_vence_en` con `CHECK (delegacion_vence_en IS NULL OR rol = 'SUPERADMIN')`.
@@ -169,11 +169,12 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 | CS-01 se demora y bloquea la Fase A | Orden alternativo de §2 (B primero) |
 | La escritura en `deps.py` agrega latencia o choca con otra transacción del pedido | Sólo ocurre una vez por delegación vencida; se hace con `_bloquear`, se confirma y se corta el pedido con `401` antes de entrar al endpoint |
 | Un módulo de otro perfil guarda el rol o la sede del actor y queda desactualizado al terminar la delegación | CS-06 (informativo); hoy ninguno lo hace (verificado con `git grep "actor.rol"` al abrir el PR 3) |
-| `0024` o `0025` chocan con migraciones de otros perfiles | `down_revision` se fija al abrir cada PR; `alembic heads` antes de mergear |
+| `0024` o `0026` chocan con migraciones de otros perfiles | `down_revision` se fija al abrir cada PR; `alembic heads` antes de mergear |
 | La referente cambia una regla después de implementar | Las cantidades son parámetros; las reglas están aisladas en `sanciones.py` |
 
 ## 10. Historial
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial: la migración de la Fase B es la `0026` |
 | 1.0.0 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Plan inicial sobre el spec v1.0.0; aprobado por el Perfil 1 el mismo día |
