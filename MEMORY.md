@@ -12,7 +12,7 @@
 >
 > Al cerrar algo, se saca de aquí y se archiva allá (fila de coordinación a `docs/coordinacion.md` §2, deuda resuelta a `docs/bitacora.md` §2). Una fila por ítem y en una línea: los detalles van en el spec o en el archivo de detalle.
 
-> **Última actualización:** 2026-12-15 · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados, H2 de SPEC-12 queda parcial). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
+> **Última actualización:** 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
 
 ---
 
@@ -140,7 +140,6 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 | 2026-12-08 | P5 → P3 | **C-N09:** `lineas_entregadas_hasta(db, hasta)` en `loans/service.py` para `avisar-vencimientos` (SPEC-06 §6.4.5, D-N12) | Abierto |
 | 2026-12-05 | P5 → P3, P4 | `crear_notificacion` ya está en `develop`: llamarla desde `loans` (C-N01) y `spaces` (C-N02), dentro de la transacción (SPEC-06 §6.3) | Abierto |
 | 2026-12-01 | P1 → P3 | **CS-03**, **CS-04** (SPEC-13, responde C20): llamar a `registrar_llamado_de_atencion` en la devolución demorada; semáforo en el panel docente (PRE-20). No bloquean | Abierto |
-| 2026-11-24 | P1 → todos | **SPEC-12 H2:** vaciar una vez la caché del navegador en las computadoras del Laboratorio después del despliegue (falta en `docs/instalacion.md` y `docs/operacion.md`) | Abierto, parcial: la Fase A ya está en `develop` |
 | 2026-11-24 | P1 → P1 | **SPEC-12 H1:** el `nginx.conf` de producción no cachea `/api/` y respeta el `no-store` | Abierto |
 | 2026-11-24 | P3 → P1 | **Aval U2** de SPEC-10 a `loans`, con tres observaciones; la (3): reemplazar el `REGLAMENTO_USO` provisorio por el Reglamento antes de las pruebas en el Laboratorio | Dado; observaciones pendientes |
 | 2026-11-23 | P2 → P3 | Q1 cerrada (D-18); `reservas_afectadas` y `ordenes_afectadas`; avisar antes de cambiar las firmas de `historial_de_unidad` o `reservas_futuras_de_unidad` | Informativo |
@@ -179,6 +178,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 La bitácora completa está en `docs/bitacora.md` §1. Cada tarea relevante agrega allá una fila **arriba** (fecha, perfil, evento) y actualiza la línea "Última actualización" de este archivo. Últimos eventos:
 
+- 2026-12-15 · P1 · H2 de SPEC-12 cerrado: el paso de la caché va en `docs/operacion.md` §5.2 y §9.3.
 - 2026-12-15 · P1 · Revisión de los pedidos de §5 contra `develop`: 15 cerrados en `docs/coordinacion.md` §2.
 - 2026-12-15 · P1 · Reorganización de `MEMORY.md` en `docs/decisiones.md`, `docs/coordinacion.md` y `docs/bitacora.md`.
 - 2026-12-15 · P1 · SPEC-13 implementado en PR borradores (backend PR \#58 y \#59, frontend PR \#43 y \#44).

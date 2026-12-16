@@ -98,6 +98,8 @@ El script:
 
 Si falla el build o la migración, **vuelve los repos al tag anterior y no reinicia**: la versión en servicio sigue andando. Verificar después `https://<dominio>/health/db` desde afuera.
 
+**Una sola vez, con la primera versión que incluye SPEC-12 Fase A** (las respuestas de `/api/` llevan `Cache-Control: no-store`; en la práctica, la instalación de febrero): vaciar la caché del navegador en las computadoras del laboratorio que ya hayan usado PrestaMeDios, por ejemplo en demos o en las pruebas de diciembre. Las versiones anteriores dejaban guardadas respuestas de la API, y una pestaña duplicada podía mostrar la vista de otro usuario (SPEC-12 EC-66, H2). En Chrome y Firefox: `Ctrl+Shift+Supr`, rango "Desde siempre", marcar sólo "Imágenes y archivos en caché" (así no se borran contraseñas ni cookies de otros sitios). Anotarlo en §9.2.
+
 ### 5.3 Volver atrás
 Si la versión nueva tiene un error después de reiniciar:
 - **Sin migraciones nuevas:** `deploy/actualizar.sh <tag anterior>`.
@@ -187,6 +189,7 @@ El personal no opera el sistema: sólo mantiene la máquina encendida y conectad
 - [ ] UptimeRobot avisa la caída y la recuperación (prueba de desenchufar)
 - [ ] Correo de recuperación recibido en `@untdf.edu.ar` y Gmail, con SPF y DKIM `pass`
 - [ ] Nota de §8 pegada en la máquina
+- [ ] Caché del navegador vaciada en las computadoras del laboratorio que usaron PrestaMeDios antes de la instalación (§5.2, SPEC-12 EC-66)
 
 ---
 
