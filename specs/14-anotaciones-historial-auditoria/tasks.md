@@ -1,0 +1,82 @@
+# TASKS-14 — Anotaciones privadas, historial del usuario y auditoría global
+
+> **Spec:** `specs/14-anotaciones-historial-auditoria/spec.md` v1.0.0 (`APROBADO` el 2026-12-15, ADR-032) · **Plan:** `specs/14-anotaciones-historial-auditoria/plan.md` v1.0.0 (`APROBADO` el 2026-12-15) · **Estado:** `EN CURSO` — Fase A implementada en `feat/notas` (backend y frontend) el 2026-12-15, sin PR
+> Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque con código es un PR (plan §2). **Orden:** A y A-F; B en paralelo; después C y C-F.
+> Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
+
+---
+
+## Bloque 0 — Preparación
+
+- [ ] **T-00 · Documentación de la aprobación.** ADR-032, estado del Perfil 1 en `AGENTS.md` §3 y `docs/perfiles.md` §4 (plan §9), después de que se mergee la reorganización de `MEMORY.md` en curso.
+  *Verificación:* PR a `Docs-PrestaMeDios` sin conflictos con `main`.
+- [ ] **T-01 · Preguntas.** Q-01…Q-03 al próximo correo a la referente; Q-04…Q-06 al equipo.
+  *Verificación:* fecha de envío anotada.
+- [x] **T-02 · Línea base.** Rama desde `develop` (o desde `feat/delegacion` si SPEC-12 y SPEC-13 siguen sin mergear, plan §1); `pytest -q`, `alembic heads`; `npm run typecheck`, `npm run build`, `npm test`.
+  *Verificación:* resultados anotados en el PR del bloque A.
+  ✅ 2026-12-15: `feat/notas` sale de `feat/delegacion` (los PR #57…#59 siguen sin mergear); línea base de esa rama, 1055 tests en verde.
+
+## Bloque A — Notas (backend `feat/notas`, GLO-05)
+
+- [x] **A-01 · Tests primero.** `tests/notes/test_notas.py` con AC-169…AC-178, anotados con `# AC-NN` y `pytestmark = pytest.mark.integracion`.
+  *Verificación:* fallan por lo que falta (módulo y rutas inexistentes), no por errores del test.
+  ✅ 2026-12-15: 29 tests; la primera corrida falló por lo que faltaba (choques con otra corrida sobre la misma base de tests la ensuciaron; la segunda, limpia).
+- [x] **A-02 · Modelo y migración `0027_notes_init`.** `VisibilidadNota`, `Nota`, `CHECK`, índices y enum (plan §4.1); línea en `alembic/env.py`.
+  *Verificación:* `pytest tests/test_migraciones.py` (AC-179); `alembic heads` con una sola cabeza.
+  ✅ 2026-12-15: cuelga de la `0026`. `etiquetas` usa el `ARRAY` de PostgreSQL (el genérico no tiene `contains`, que necesita el filtro por etiqueta).
+- [x] **A-03 · Servicio.** `notes/service.py` (plan §4.2): visibilidad, alta con sede, edición con versión, archivo, búsqueda y etiquetas.
+  *Verificación:* AC-169…AC-177 en verde. *Cubre:* RN-121…RN-127.
+- [x] **A-04 · Esquemas, router y registro.** `schemas.py`, `router.py` con `require_roles`, montado en `main.py` (`/api/v1/notes`).
+  *Verificación:* AC-178 en verde; Swagger muestra las rutas con ejemplos. *Cubre:* RN-120.
+- [ ] **A-05 · Cierre del backend A.** README (módulo y endpoints); `pytest -q` completo; cobertura de `notes` ≥ 90 % (NFR-34); PR.
+  *Verificación:* CI en verde.
+  ⏳ 2026-12-15: README actualizado; `pytest -q` completo 1077 en verde (9 tests de `users` fallaron en la primera corrida por otra corrida simultánea sobre la misma base y pasaron solos); cobertura de `notes` 99 %. Falta el PR.
+
+## Bloque A-F — Notas (frontend `feat/notas`)
+
+- [x] **AF-01 · Tipos, API y lógica pura.** `features/notes/{types,services}` con `notas.test.ts` (plan §7.1).
+  *Verificación:* `npm test` en verde.
+- [x] **AF-02 · Pantalla.** `NotaTarjeta`, `NotaFormulario`, `NotasPage`; `notes` en `App.tsx`.
+  *Verificación:* `npm run typecheck` y `npm run build`.
+- [ ] **AF-03 · Recorrido y PR.** AC-189 en el navegador integrado con dos administradores de sedes distintas y un `SUPERADMIN`; tema claro y oscuro (SPEC-10).
+  *Verificación:* capturas en el PR.
+  ⏳ 2026-12-15: recorrido en el navegador integrado con un Administrador Local de Ushuaia y notas cargadas por un Superadministrador: ve la del equipo de ambas sedes sin "Editar" ni "Archivar", no ve la personal del Superadministrador ni su etiqueta; crea una nota del equipo (etiquetas normalizadas), filtra por etiqueta y archiva. Se corrigió que el chip de la etiqueta filtrada desaparecía al archivar su última nota. Falta el modo oscuro, un administrador de Río Grande y el PR. `npm test` (300), `typecheck` y `build` en verde.
+
+## Bloque B — Verificación de USR-06 y USR-07 (Docs)
+
+- [ ] **B-01 · Recorrido.** Cada fila de spec §5.1 contra `develop` con un estudiante y un docente de cada sede (plan §5).
+  *Verificación:* archivo y línea de cada punto anotados acá. *Cubre:* AC-180.
+- [ ] **B-02 · Pedidos.** `CH-01…CH-03` según el resultado de B-01 y de Q-01 y Q-02, en el registro de coordinación.
+  *Verificación:* pedidos con fecha y destinatario.
+- [ ] **B-03 · Trazabilidad.** Spec §13 con los tests de SPEC-05 y SPEC-08 que cubren USR-06 y USR-07.
+  *Verificación:* cada fila con al menos un test o un pedido abierto.
+
+## Bloque C — Auditoría (backend `feat/auditoria`, USR-08)
+
+- [ ] **C-01 · Tests primero.** `tests/audit/test_movimientos.py` con AC-181…AC-187 (AC-188 si SPEC-13 está en la base).
+  *Verificación:* fallan por lo que falta.
+- [ ] **C-02 · Contrato.** `app/core/auditoria.py` con `TipoMovimiento`, `Movimiento` y `FuenteMovimientos` (plan §6.1).
+  *Verificación:* `pytest tests/core` en verde.
+- [ ] **C-03 · Fuentes del Perfil 1.** `movimientos_de_cuentas` y `config.movimientos`; las de sanciones y delegaciones si SPEC-13 está en la base (plan §6.2).
+  *Verificación:* AC-181 y AC-185 en verde. *Cubre:* RN-131, RN-133.
+- [ ] **C-04 · Servicio, cursor y alcance.** `audit/fuentes.py` y `audit/service.py` (plan §6.3).
+  *Verificación:* AC-182…AC-184 y AC-186 en verde. *Cubre:* RN-130, RN-132, RN-134, RN-135.
+- [ ] **C-05 · CSV, router y migración `0028_audit_parametro`.** `audit/csv.py`, `router.py` en `main.py` (`/api/v1/audit`), clave `auditoria.max_dias_consulta` en la semilla (plan §6.4).
+  *Verificación:* AC-187 en verde; `tests/config/test_semilla.py` en verde. *Cubre:* RN-136.
+- [ ] **C-06 · Cierre del backend C.** README; `docs/perfiles.md` §5 con el contrato `movimientos` para `CH-04…CH-06`; `pytest -q`; cobertura de `audit` ≥ 90 %; `EXPLAIN` de las consultas de cada fuente; PR.
+  *Verificación:* CI en verde; NFR-33 con 100 000 movimientos de prueba en el rango por defecto.
+
+## Bloque C-F — Auditoría (frontend `feat/auditoria`)
+
+- [ ] **CF-01 · API y lógica pura.** `features/audit/services` con `auditoria.test.ts` (plan §7.2).
+  *Verificación:* `npm test` en verde.
+- [ ] **CF-02 · Pantalla.** `AuditoriaPage`; `admin-dashboard` renombrada "Auditoría" (D-11).
+  *Verificación:* `npm run typecheck` y `npm run build`.
+- [ ] **CF-03 · Recorrido y PR.** AC-190 con un `ADMIN_LOCAL` y un `SUPERADMIN`: filtros, "Cargar más", CSV y aviso de fuentes pendientes.
+  *Verificación:* capturas en el PR.
+
+## Cierre
+
+- [ ] **Z-01 · Respuestas.** Ajustar valores o versionar el spec según Q-01…Q-06.
+- [ ] **Z-02 · Fuentes de otros perfiles.** Cuando `loans` y `spaces` expongan `movimientos` (`CH-04…CH-06`), verificar que aparecen en el panel sin cambios en `audit` (RN-134).
+- [ ] **Z-03 · Documentación.** Spec, plan y tareas en `IMPLEMENTADO`/`COMPLETADO` con la trazabilidad de §13 verificada contra `develop`; estado del Perfil 1 y bitácora.
