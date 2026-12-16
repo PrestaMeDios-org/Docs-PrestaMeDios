@@ -5,7 +5,7 @@
 | **ID** | SPEC-13 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
 | **Estado** | `APROBADO` — 2026-12-01 por el Perfil 1, con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de §11.2 (Q-07 y Q-08; ADR-030). Las preguntas de §11.1 (Q-01…Q-06) esperan a la referente (correo D6) y no bloquean: rigen los valores por defecto, configurables, hasta que responda |
-| **Versión** | 1.0.0 |
+| **Versión** | 1.0.2 |
 | **Requisitos cubiertos** | **USR-09** (llamados de atención, faltas y suspensión automática, ADR-022 d, e y f) · **GLO-01** (delegación temporal del rol de Superadministrador, ADR-022 g) · **GLO-03** (cantidades de las sanciones como parámetros) |
 | **Responde a** | C20 de SPEC-05 (quién registra el llamado de atención en una devolución demorada o un no retiro) · D-10 de SPEC-09 (la delegación va en un spec propio) · §6.4 de SPEC-06 (tipos `LLAMADO_ATENCION` y `SANCION`) · ADR-026 (en la demo, la delegación fue un cambio de rol manual) |
 | **Depende de** | SPEC-01 v1.0.0 y SPEC-02 v1.0.1 (estados de cuenta, `token_version`, jurisdicción), SPEC-09 v1.0.0 (`config`), `IMPLEMENTADO`. SPEC-06 v1.1.1: Fase B (`crear_notificacion`, en `develop`, backend PR #54) y **Fase C** (`por_correo`, sin implementar) para el aviso por correo de §5.6 |
@@ -232,12 +232,12 @@ SPEC-06 §6.4 anunció un único `SANCION`; acá se proponen dos para que la pla
 - **RN-113 (efecto).** Al delegar, en una transacción: se guarda la delegación con la `sede_original` del delegado, el delegado pasa a `rol = SUPERADMIN` y `sede = NULL`, y se incrementa su `token_version` (D-08). Desde ese momento **todos los módulos** lo tratan como Superadministrador sin cambios, porque leen `usuario.rol` de la base en cada pedido.
 - **RN-114 (fin).** La delegación termina al llegar `vence_en`, al revocarla o si el delegado deja de estar `ACTIVO`. Al terminar: `rol = ADMIN_LOCAL`, `sede = sede_original`, `token_version + 1`, y la delegación guarda `finalizada_en` y `motivo_fin` (`VENCIDA`, `REVOCADA`, `CUENTA_INACTIVA`). Se aplica en tres lugares, todos idempotentes y con la fila del usuario bloqueada: (a) `deps.py`, si el usuario del token tiene una delegación con `vence_en <= ahora`, la termina, confirma y responde `401 TOKEN_REVOCADO`; (b) `autenticar`, igual que el fin de una suspensión; (c) `procesar-sanciones` (§5.5).
 - **RN-115 (duración).** `vence_en` es obligatoria, futura y a lo sumo `delegacion.max_dias` días desde ahora (`422 DURACION_INVALIDA`). Se puede acortar (revocar) pero no extender: para extender se revoca y se delega de nuevo (D-10).
-- **RN-116 (límites del delegado).** Mientras dure, el delegado no puede: delegar ni revocar; cambiar el rol o la sede de nadie hacia o desde `SUPERADMIN`; cambiar el estado de un `SUPERADMIN`; editar los parámetros `delegacion.*`. Responde `403 PERMISO_INSUFICIENTE`. Todo lo demás lo hace como cualquier Superadministrador.
+- **RN-116 (límites del delegado).** Mientras dure, el delegado no puede: delegar ni revocar; cambiar el rol o la sede de nadie hacia o desde `SUPERADMIN`; cambiar el estado de un `SUPERADMIN`; editar cualquier dato de otra cuenta `SUPERADMIN` (correo, contraseña o datos personales: con el correo o la contraseña podría entrar con esa cuenta y quedarse con el rol al terminar la delegación); crear cuentas `SUPERADMIN` con el alta directa (UC-06); editar los parámetros `delegacion.*`. Responde `403 PERMISO_INSUFICIENTE`. Todo lo demás lo hace como cualquier Superadministrador.
 - **RN-117 (revocar).** Revoca el titular que delegó u otro `SUPERADMIN` titular. El delegado no puede revocarse a sí mismo (si quiere dejarlo, se lo pide al titular, D-11).
 - **RN-118 (protecciones existentes).** `ULTIMO_SUPERADMIN` cuenta sólo titulares: desactivar al último titular responde `409` aunque haya un delegado. `PATCH /users/{id}` responde `409 DELEGACION_ACTIVA` si se intenta cambiar el rol o la sede de un delegado: primero se revoca. Suspender o desactivar al delegado termina la delegación (RN-114).
 - **RN-119 (titular ausente).** Si el titular que delegó se desactiva, la delegación sigue hasta su vencimiento (el caso típico es que el titular no esté). Cualquier otro titular puede revocarla.
 
-### 6.2 Modelo (en la misma migración `0024` o en `0025`, D-12)
+### 6.2 Modelo (migración `0026_users_delegacion`, D-12)
 
 **`delegaciones_superadmin`**
 
@@ -321,7 +321,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | AC-158 | Al vencer, el primer pedido del delegado responde `401 TOKEN_REVOCADO` y la cuenta vuelve a `ADMIN_LOCAL` con su sede original | RN-114 a |
 | AC-159 | `procesar-sanciones` y el login vencen la delegación igual, una sola vez | RN-114 b y c |
 | AC-160 | El titular revoca: el delegado vuelve a su sede y la delegación queda `REVOCADA` con quién la revocó | RN-117 |
-| AC-161 | El delegado no puede delegar, revocar, nombrar `SUPERADMIN` ni suspender a un titular: `403` | RN-116 |
+| AC-161 | El delegado no puede delegar, revocar, nombrar `SUPERADMIN` (por edición o con el alta directa), editar el correo, la contraseña o los datos de otro `SUPERADMIN` ni suspender a un titular: `403` | RN-116 |
 | AC-162 | Desactivar al último titular responde `409 ULTIMO_SUPERADMIN` aunque haya un delegado | RN-118 |
 | AC-163 | Suspender al delegado termina la delegación (`CUENTA_INACTIVA`) y restaura rol y sede | RN-114, RN-118 |
 | AC-164 | Dos delegaciones simultáneas al mismo delegado o del mismo titular: una sola prospera; la otra, `409` | RN-112 |
@@ -400,7 +400,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | D-09 | ¿Cuántas delegaciones activas? | (a) Una por titular y una por delegado · (b) Varias | **(a)**: es lo que pide GLO-01 (vacaciones de un titular) |
 | D-10 | ¿Se puede extender una delegación? | (a) No: revocar y volver a delegar · (b) `PATCH vence_en` | **(a)**: menos superficie; el caso es raro |
 | D-11 | ¿El delegado puede renunciar? | (a) No: lo revoca un titular · (b) Sí | **(a)**: evita que un delegado deje sin Superadministrador presente a la sede |
-| D-12 | ¿Una migración o dos? | (a) `0024` para la Fase A y `0025` para la B · (b) Todo en `0024` | **(a)**: cada fase con su PR y su migración reversible; `down_revision` se fija al abrir cada PR |
+| D-12 | ¿Una migración o dos? | (a) `0024` para la Fase A y `0025` para la B · (b) Todo en `0024` | **(a)** (la de la Fase B quedó en `0026`: la `0025` la tomó SPEC-06 Fase C): cada fase con su PR y su migración reversible; `down_revision` se fija al abrir cada PR |
 | D-13 | ¿Revocar sesiones al empezar y al terminar la delegación? | (a) Sí, `token_version + 1` · (b) No | **(a)**: el frontend recarga permisos y menús desde cero; el costo es volver a iniciar sesión dos veces |
 
 ---
@@ -432,5 +432,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.2 | 2026-12-15 | Perfil 1 (con asistencia de IA) | RN-116 y AC-161: el delegado tampoco edita los datos de otra cuenta `SUPERADMIN` ni crea cuentas `SUPERADMIN`. Sin esto podía cambiar el correo o la contraseña de un titular, o darse de alta otra cuenta, y conservar el rol al terminar la delegación (revisión del backend PR #59) |
+| 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0026_users_delegacion`, porque `0025_notifications_correo` (SPEC-06 Fase C, backend PR #56) entró antes a `develop` |
 | 1.0.0 | 2026-12-01 | Perfil 1 | **Aprobado** con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de Q-07 (60 días) y Q-08 (amarillo desde el primer llamado). ADR-030. Q-01…Q-06 siguen esperando a la referente con sus valores por defecto. Plan y tareas aprobados el mismo día |
 | 0.1.0 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Borrador inicial a partir de ADR-022 (d, e, f y g), USR-09 y GLO-01 del ERS, C20 de SPEC-05, D-10 de SPEC-09 y §6 de SPEC-06. Preguntas Q-01…Q-06 para la referente (correo D6) |
