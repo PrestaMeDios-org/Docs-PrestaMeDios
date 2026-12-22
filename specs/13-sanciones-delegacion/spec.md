@@ -5,7 +5,7 @@
 | **ID** | SPEC-13 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
 | **Estado** | `APROBADO` — v1.1.0 el 2026-12-22 por el Perfil 1, con las respuestas de la referente (§11.1) y D-14…D-16. Aprobación original: 2026-12-01 por el Perfil 1, con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de §11.2 (Q-07 y Q-08; ADR-030) |
-| **Versión** | 1.1.0 |
+| **Versión** | 1.1.1 |
 | **Requisitos cubiertos** | **USR-09** (llamados de atención, faltas y suspensión automática, ADR-022 d, e y f) · **GLO-01** (delegación temporal del rol de Superadministrador, ADR-022 g) · **GLO-03** (cantidades de las sanciones como parámetros) |
 | **Responde a** | C20 de SPEC-05 (quién registra el llamado de atención en una devolución demorada o un no retiro) · D-10 de SPEC-09 (la delegación va en un spec propio) · §6.4 de SPEC-06 (tipos `LLAMADO_ATENCION` y `SANCION`) · ADR-026 (en la demo, la delegación fue un cambio de rol manual) |
 | **Depende de** | SPEC-01 v1.0.0 y SPEC-02 v1.0.1 (estados de cuenta, `token_version`, jurisdicción), SPEC-09 v1.0.0 (`config`), `IMPLEMENTADO`. SPEC-06 v1.1.1: Fase B (`crear_notificacion`, en `develop`, backend PR #54) y **Fase C** (`por_correo`, sin implementar) para el aviso por correo de §5.6 |
@@ -301,7 +301,7 @@ SPEC-06 §6.4 anunció un único `SANCION`; acá se proponen dos para que la pla
 | `409` | `SIN_FALTA_VIGENTE` | Suspensión decidida sin falta vigente (RN-103) |
 | `409` | `LLAMADO_NO_ANULABLE` | El llamado ya está anulado o forma parte de una falta (RN-106) |
 | `404` | `FALTA_NO_ENCONTRADA` | La falta no existe o es de otro usuario (RN-138) |
-| `409` | `FALTA_NO_ANULABLE` | La falta ya está anulada, se usó en una suspensión o la formaron llamados (RN-138) |
+| `409` | `FALTA_NO_ANULABLE` | La falta ya está anulada, se usó en una suspensión, la formaron llamados o es de un año anterior: sólo se anula una falta directa vigente (RN-138, RN-102) |
 | `422` | `DELEGADO_INVALIDO` | El delegado no es `ADMIN_LOCAL` `ACTIVO` o ya tiene una delegación (RN-112) |
 | `409` | `DELEGACION_ACTIVA` | El titular ya delegó, o se intenta cambiar rol o sede de un delegado (RN-112, RN-118) |
 | `422` | `DURACION_INVALIDA` | `vence_en` pasada o más allá de `delegacion.max_dias` (RN-115) |
@@ -471,6 +471,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.1.1 | 2026-12-22 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: §7 aclara que `FALTA_NO_ANULABLE` cubre también una falta directa de un año anterior, porque RN-138 sólo permite anular una vigente |
 | 1.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | **Aprobado.** Respuestas de la referente: las faltas se reinician con el año calendario (RN-102, AC-153; se quita `sanciones.vigencia_faltas_dias`), falta directa por rotura o pérdida (RN-137, RN-138, D-15, D-16), suspensión de 30 días, delegación de hasta 90 y no retiro y demora como llamados (CS-03). Q-09 y Q-10 nuevas; Q-03 y Q-06 a precisar |
 | 1.0.2 | 2026-12-15 | Perfil 1 (con asistencia de IA) | RN-116 y AC-161: el delegado tampoco edita los datos de otra cuenta `SUPERADMIN` ni crea cuentas `SUPERADMIN`. Sin esto podía cambiar el correo o la contraseña de un titular, o darse de alta otra cuenta, y conservar el rol al terminar la delegación (revisión del backend PR #59) |
 | 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0026_users_delegacion`, porque `0025_notifications_correo` (SPEC-06 Fase C, backend PR #56) entró antes a `develop` |
