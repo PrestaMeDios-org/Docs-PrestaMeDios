@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Spec** | `specs/13-sanciones-delegacion/spec.md` (v1.0.0, `APROBADO` el 2026-12-01, ADR-030) |
-| **Estado del plan** | `APROBADO` — v1.0.0, 2026-12-01 por el Perfil 1. Sin iniciar |
+| **Spec** | `specs/13-sanciones-delegacion/spec.md` (v1.1.0, `APROBADO` el 2026-12-22; la v1.0.0 se aprobó el 2026-12-01, ADR-030) |
+| **Estado del plan** | `APROBADO` — v1.0.0, 2026-12-01 por el Perfil 1. La v1.1.0 (2026-12-22) traslada los cambios del spec v1.1.0, ya aprobado; pendiente de revisión del Perfil 1 junto con el código |
 | **Perfil** | 1 |
 | **Entrega** | Fase A (sanciones, USR-09) y Fase B (delegación, GLO-01), cada una con un PR de backend y uno de frontend (D-01, D-12). La B no depende de la A, salvo por la CLI `procesar-sanciones`, que crea la A |
 
@@ -51,15 +51,20 @@ Ninguna, ni en el backend ni en el frontend.
 ### 4.1 Modelo y migración `0024_users_sanciones`
 
 - `LlamadoAtencion` y `Falta` según spec §5.2, con `ON DELETE RESTRICT` hacia `usuarios` y los `CHECK` de coherencia (anulación completa o vacía; anulado ⇒ sin falta; motivo no vacío).
+- **v1.1.0:** `Falta` suma `motivo` (`NULL` si la formaron llamados; con motivo es una falta directa), `orden_id` (sin FK), `registrado_por_id`, `anulada_en`, `anulada_por_id` y `motivo_anulacion`, con tres `CHECK`: motivo `NULL` o no vacío; anulación completa o vacía; anulada ⇒ directa y sin usar. Se edita la `0024`, que no está en `develop`: una base que ya la aplicó baja a la `0023` y vuelve a subir (con la Fase B aplicada, baja también la `0026`).
 - `UsuarioHistorialEstado.origen: Mapped[str | None]` (`varchar(20)`, `CHECK (origen IS NULL OR origen = 'USR-09')`).
-- Índices: `llamados_atencion (usuario_id) WHERE falta_id IS NULL AND anulado_en IS NULL` (pendientes) y `faltas (usuario_id) WHERE usada_en_suspension_en IS NULL` (vigentes).
-- Siembra de `sanciones.llamados_por_falta` (3), `sanciones.faltas_para_suspension` (2), `sanciones.dias_suspension` (7) y `sanciones.vigencia_faltas_dias` (0) con tipo `ENTERO`, rango, unidad y descripción (spec §4). `downgrade` borra claves, índices, tablas y columna.
+- Índices: `llamados_atencion (usuario_id) WHERE falta_id IS NULL AND anulado_en IS NULL` (pendientes) y `faltas (usuario_id) WHERE usada_en_suspension_en IS NULL AND anulada_en IS NULL` (candidatas a vigentes: el año se filtra al leer).
+- Siembra de `sanciones.llamados_por_falta` (3), `sanciones.faltas_para_suspension` (2) y `sanciones.dias_suspension` (30) con tipo `ENTERO`, rango, unidad y descripción (spec §4). La v1.1.0 quita `sanciones.vigencia_faltas_dias` de la migración, de `config/seed.py` y del código (D-14). `downgrade` borra claves, índices, tablas y columna.
 
 ### 4.2 Servicio `users/sanciones.py`
 
 | Función | Qué hace | Reglas |
 | --- | --- | --- |
 | `registrar_llamado_de_atencion(db, usuario_id, *, motivo, orden_id, registrado_por_id)` | Pública (C20). `_bloquear` al usuario; valida que sea `ESTUDIANTE` (si no, `ValueError`, EC-70); inserta; si los pendientes llegan al parámetro, crea la falta, la asocia y, si las vigentes llegan al otro parámetro y la cuenta está `ACTIVO`, suspende (RN-104). Llama a `crear_notificacion` por cada evento. Sin `commit` | RN-101, RN-102, RN-104, RN-109, RN-110 |
+| `registrar_falta_directa(db, usuario_id, *, motivo, orden_id, registrado_por_id)` | Pública (v1.1.0), con el contrato de la anterior: sin `commit`, sin validar jurisdicción, `ValueError` si no es un estudiante sancionable. Devuelve `ResultadoFalta`. No toca los llamados pendientes | RN-137, RN-104, RN-109, RN-110 |
+| `_crear_falta(db, usuario, falta, *, actor_id, umbrales, ahora)` | Común a RN-101 y RN-137: inserta la falta, avisa `SANCION_FALTA` y, si las vigentes llegan al umbral con la cuenta `ACTIVO`, las marca usadas y suspende | RN-104 |
+| `registrar_falta(db, actor, usuario_id, datos)` | Endpoint: jurisdicción, `registrar_falta_directa` y confirma | RN-137 |
+| `anular_falta(db, actor, usuario_id, falta_id, motivo)` | Bloquea, valida (directa y vigente) y marca la anulación; `404 FALTA_NO_ENCONTRADA`, `409 FALTA_NO_ANULABLE` | RN-138 |
 | `registrar_llamado(db, actor, usuario_id, datos)` | Endpoint: valida jurisdicción con `_en_jurisdiccion` (fuera, `404`), llama a la anterior con `registrado_por_id=actor.id` y confirma | RN-100 |
 | `anular_llamado(db, actor, usuario_id, llamado_id, motivo)` | Bloquea, valida y marca la anulación | RN-106 |
 | `suspender_por_sancion(db, actor, usuario_id, motivo)` | Bloquea; exige falta vigente; usa `_suspender` | RN-103 |
@@ -68,12 +73,12 @@ Ninguna, ni en el backend ni en el frontend.
 | `semaforos_por_ids(db, ids)` | Pública: una consulta agregada por estado, pendientes y faltas vigentes | RN-107 |
 | `procesar_vencimientos_de_suspension(db, ahora)` | Igual que el bloque de `autenticar`, para todas las vencidas, con `FOR UPDATE SKIP LOCKED` | RN-105 |
 
-`service.py` reexporta `registrar_llamado_de_atencion` y `semaforos_por_ids` para que los otros módulos importen siempre de `users.service` (como `datos_publicos_por_ids`). La vigencia de una falta (RN-102) se calcula en la consulta con `vigencia_faltas_dias` y `ahora`, sin guardar un estado que haya que actualizar.
+`service.py` reexporta `registrar_llamado_de_atencion`, `registrar_falta_directa` y `semaforos_por_ids` para que los otros módulos importen siempre de `users.service` (como `datos_publicos_por_ids`). La vigencia de una falta (RN-102) se calcula al leer, sin guardar un estado que haya que actualizar: sin usar, sin anular y con `creada_en` dentro del año calendario de `ahora` en `ZONA_HORARIA_LAB` (`_anio_lab(ahora)` da los dos extremos y lo usan la consulta y la vista del historial). La falta se guarda con `creada_en = ahora`, el mismo instante con el que se cuenta, y no con el `now()` de la base, que es el inicio de la transacción: si no, una que cruza la medianoche del 31/12 contaría distinto al crearse y al leerse. `_ahora()` es el único reloj del módulo, para que los tests lo fijen.
 
 ### 4.3 Esquemas y router
 
-- `schemas.py`: `LlamadoCreate`, `AnulacionLlamado`, `SuspensionSancion` (con `_INPUT_CONFIG`), `LlamadoResponse`, `FaltaResponse`, `SuspensionResponse`, `DisciplinaResponse`, `ResultadoLlamadoResponse` y `Semaforo = Literal["verde", "amarillo", "rojo"]`. `UsuarioDetalle` y `UsuarioResumen` suman `estado_disciplinario: Semaforo | None` (`None` para quien no es estudiante).
-- `router.py` (prefijo `/users`): `GET /me/disciplina`, `GET /disciplina/semaforos` (`ids` con tope de 100, el mismo `le=100` del `limit` del directorio), `POST /{usuario_id}/llamados`, `PATCH /{usuario_id}/llamados/{llamado_id}/anulacion`, `POST /{usuario_id}/sanciones/suspender`, `GET /{usuario_id}/disciplina`. Errores nuevos con `AppError` (spec §7).
+- `schemas.py`: `LlamadoCreate`, `FaltaCreate`, `AnulacionLlamado`, `SuspensionSancion` (con `_INPUT_CONFIG`), `LlamadoResponse`, `FaltaPropia` (motivo, orden y anulación, sin quién; P6), `FaltaResponse` (suma `registrado_por_id` y `anulada_por_id`), `ResultadoFaltaResponse`, `SuspensionResponse`, `DisciplinaResponse`, `ResultadoLlamadoResponse` y `Semaforo = Literal["verde", "amarillo", "rojo"]`. `UsuarioDetalle` y `UsuarioResumen` suman `estado_disciplinario: Semaforo | None` (`None` para quien no es estudiante).
+- `router.py` (prefijo `/users`): `GET /me/disciplina`, `GET /disciplina/semaforos` (`ids` con tope de 100, el mismo `le=100` del `limit` del directorio), `POST /{usuario_id}/llamados`, `PATCH /{usuario_id}/llamados/{llamado_id}/anulacion`, `POST /{usuario_id}/faltas`, `PATCH /{usuario_id}/faltas/{falta_id}/anulacion`, `POST /{usuario_id}/sanciones/suspender`, `GET /{usuario_id}/disciplina`. Errores nuevos con `AppError` (spec §7).
 - El directorio calcula el semáforo de la página con `semaforos_por_ids` (una consulta más por página, no una por usuario).
 
 ### 4.4 CLI y despliegue
@@ -83,7 +88,7 @@ Ninguna, ni en el backend ni en el frontend.
 
 ### 4.5 Tests (`tests/users/test_sanciones.py`)
 
-AC-138…AC-153, anotados con `# AC-NN`. La concurrencia (AC-145) con dos sesiones y `asyncio.gather`, como `tests/inventory/test_gestion.py` y `tests/config/test_sedes.py`. AC-152 llama a la función pública dentro de una transacción y hace `rollback`. AC-154 lo cubre `tests/test_migraciones.py`. Las notificaciones se verifican leyendo la tabla `notificaciones`, sin importar nada privado de `notifications`.
+AC-138…AC-153, AC-191…AC-196 y EC-81…EC-83, anotados con `# AC-NN`. El cambio de año (AC-153, EC-81, EC-82) se prueba fijando `sanciones._ahora`. La concurrencia (AC-145, AC-193) con dos sesiones y `asyncio.gather`, como `tests/inventory/test_gestion.py` y `tests/config/test_sedes.py`. AC-152 y AC-195 llaman a la función pública dentro de una transacción y hace `rollback`. AC-154 lo cubre `tests/test_migraciones.py`. Las notificaciones se verifican leyendo la tabla `notificaciones`, sin importar nada privado de `notifications`.
 
 ## 5. Fase B — Delegación (backend `feat/delegacion`)
 
@@ -91,7 +96,7 @@ AC-138…AC-153, anotados con `# AC-NN`. La concurrencia (AC-145) con dos sesion
 
 - `DelegacionSuperadmin` según spec §6.2, con índices únicos parciales `WHERE finalizada_en IS NULL` sobre `delegado_id` y `delegante_id`, y `CHECK` de coherencia de `finalizada_en`, `motivo_fin` y `finalizada_por_id`.
 - `usuarios.delegacion_vence_en` con `CHECK (delegacion_vence_en IS NULL OR rol = 'SUPERADMIN')`.
-- Siembra de `delegacion.max_dias` (60).
+- Siembra de `delegacion.max_dias` (90 desde la v1.1.0; antes, 60).
 
 ### 5.2 Servicio `users/delegacion.py`
 
@@ -130,10 +135,10 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 | Archivo | Cambio |
 | --- | --- |
 | `features/users/types/index.ts` | DTO espejo de los esquemas de §4.3 |
-| `features/users/services/usersApi.ts` | Llamadas a los seis endpoints |
-| `features/users/services/disciplina.ts` (+ test) | Textos y colores del semáforo; qué aviso mostrar según `ResultadoLlamado` |
+| `features/users/services/usersApi.ts` | Llamadas a los ocho endpoints (v1.1.0: registrar y anular una falta directa) |
+| `features/users/services/disciplina.ts` (+ test) | Textos y colores del semáforo; qué aviso mostrar según `ResultadoLlamado` y `ResultadoFalta` (AC-197); texto de cada falta (vigente, usada, anulada o de un año anterior) y si se puede anular |
 | `features/users/components/Semaforo.tsx` | Indicador con `aria-label` ("Estado disciplinario: amarillo"), colores de `useC()` |
-| `features/users/components/DisciplinaPanel.tsx` | Historial, "Registrar llamado de atención", "Anular" y "Suspender" (sólo con falta vigente) |
+| `features/users/components/DisciplinaPanel.tsx` | Historial, "Registrar llamado de atención", "Registrar rotura o pérdida" (avisa que es una falta directa), "Anular" en los llamados pendientes y las faltas directas vigentes, y "Suspender" (sólo con falta vigente) |
 | `features/users/pages/UsersPage.tsx` | Columna del semáforo y el panel en el detalle |
 | `features/users/pages/ProfilePage.tsx` | "Mi historial disciplinario" para estudiantes |
 
@@ -141,7 +146,7 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 
 | Archivo | Cambio |
 | --- | --- |
-| `features/users/services/delegacion.ts` (+ test) | Atajos de duración (1 día, 1 semana, fecha) en la zona del laboratorio (`src/lib/fechas.ts`) y validación contra `max_dias` |
+| `features/users/services/delegacion.ts` (+ test) | Atajos de duración (1 día, 1 semana, fecha) en la zona del laboratorio (`src/lib/fechas.ts`) y validación contra `max_dias` (`MAX_DIAS_POR_DEFECTO = 90` si no se pudo leer el parámetro) |
 | `features/users/components/DelegarDialog.tsx` y `DelegacionesList.tsx` | Delegar y revocar (sólo titulares) |
 | `features/auth/types.ts` y `AuthContext.tsx` | `delegacion` en el usuario de `/auth/me` |
 | `components/layout/MainLayout.tsx` | Franja del delegado. Es del Perfil 1 (layout compartido): el cambio se limita a montar `<FranjaDelegacion />` |
@@ -171,12 +176,14 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 | La escritura en `deps.py` agrega latencia o choca con otra transacción del pedido | Sólo ocurre una vez por delegación vencida; se hace con `_bloquear`, se confirma y se corta el pedido con `401` antes de entrar al endpoint |
 | Un módulo de otro perfil guarda el rol o la sede del actor y queda desactualizado al terminar la delegación | CS-06 (informativo); hoy ninguno lo hace (verificado con `git grep "actor.rol"` al abrir el PR 3) |
 | `0024` o `0026` chocan con migraciones de otros perfiles | `down_revision` se fija al abrir cada PR; `alembic heads` antes de mergear |
+| Una base de desarrollo quedó con la `0024` anterior (sin las columnas nuevas de `faltas`) | Bajar a la `0023` y volver a subir; avisarlo en el PR 1. Se pierden los llamados y las faltas de prueba |
 | La referente cambia una regla después de implementar | Las cantidades son parámetros; las reglas están aisladas en `sanciones.py` |
 
 ## 10. Historial
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | Cambios del spec v1.1.0: vigencia por año calendario, falta directa y su anulación, columnas nuevas de `faltas` en la `0024`, sin `sanciones.vigencia_faltas_dias`; suspensión de 30 días y delegación de 90 |
 | 1.0.2 | 2026-12-15 | Perfil 1 (con asistencia de IA) | `editar_por_admin` y `crear_por_admin` con los límites nuevos de RN-116 (spec v1.0.2) |
 | 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial: la migración de la Fase B es la `0026` |
 | 1.0.0 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Plan inicial sobre el spec v1.0.0; aprobado por el Perfil 1 el mismo día |

@@ -4,8 +4,8 @@
 | --- | --- |
 | **ID** | SPEC-13 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
-| **Estado** | `APROBADO` — 2026-12-01 por el Perfil 1, con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de §11.2 (Q-07 y Q-08; ADR-030). Las preguntas de §11.1 (Q-01…Q-06) esperan a la referente (correo D6) y no bloquean: rigen los valores por defecto, configurables, hasta que responda |
-| **Versión** | 1.0.2 |
+| **Estado** | `APROBADO` — v1.1.0 el 2026-12-22 por el Perfil 1, con las respuestas de la referente (§11.1) y D-14…D-16. Aprobación original: 2026-12-01 por el Perfil 1, con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de §11.2 (Q-07 y Q-08; ADR-030) |
+| **Versión** | 1.1.1 |
 | **Requisitos cubiertos** | **USR-09** (llamados de atención, faltas y suspensión automática, ADR-022 d, e y f) · **GLO-01** (delegación temporal del rol de Superadministrador, ADR-022 g) · **GLO-03** (cantidades de las sanciones como parámetros) |
 | **Responde a** | C20 de SPEC-05 (quién registra el llamado de atención en una devolución demorada o un no retiro) · D-10 de SPEC-09 (la delegación va en un spec propio) · §6.4 de SPEC-06 (tipos `LLAMADO_ATENCION` y `SANCION`) · ADR-026 (en la demo, la delegación fue un cambio de rol manual) |
 | **Depende de** | SPEC-01 v1.0.0 y SPEC-02 v1.0.1 (estados de cuenta, `token_version`, jurisdicción), SPEC-09 v1.0.0 (`config`), `IMPLEMENTADO`. SPEC-06 v1.1.1: Fase B (`crear_notificacion`, en `develop`, backend PR #54) y **Fase C** (`por_correo`, sin implementar) para el aviso por correo de §5.6 |
@@ -16,7 +16,7 @@
 
 > **Regla SDD:** spec `APROBADO`. Un cambio de alcance o de contrato se propone como versión nueva y vuelve a aprobarse. Si una respuesta de la referente cambia una regla (no sólo un valor por defecto), se hace una versión nueva.
 
-> **Numeración:** el 07 está reservado para `assistant` (Perfil 5) y el 10, el 11 y el 12 ya existen, así que este spec es el 13. Sigue la numeración del dominio de identidad (SPEC-01, 02, 03, 09 y 12): `AC-138…`, `RN-100…`, `EC-67…`, `NFR-29…`. Decisiones `D-01…` y preguntas `Q-01…` propias. La coordinación usa `CS-01…` para no chocar con `C` (SPEC-05), `C-N` (SPEC-06), `K` (SPEC-03), `H` (SPEC-09 y 12), `U` (SPEC-10) y `X` (SPEC-11). La migración es la `0024`, porque la `0023` está reservada para la Fase B de SPEC-12.
+> **Numeración:** el 07 está reservado para `assistant` (Perfil 5) y el 10, el 11 y el 12 ya existen, así que este spec es el 13. Sigue la numeración del dominio de identidad (SPEC-01, 02, 03, 09 y 12): `AC-138…`, `RN-100…`, `EC-67…`, `NFR-29…`. Decisiones `D-01…` y preguntas `Q-01…` propias. La coordinación usa `CS-01…` para no chocar con `C` (SPEC-05), `C-N` (SPEC-06), `K` (SPEC-03), `H` (SPEC-09 y 12), `U` (SPEC-10) y `X` (SPEC-11). La migración es la `0024`, porque la `0023` está reservada para la Fase B de SPEC-12. La v1.1.0 sigue después de SPEC-14: `RN-137` y `RN-138`, `AC-191…AC-197`, `EC-81…EC-83`.
 
 ---
 
@@ -24,7 +24,7 @@
 
 Dos reglas que pidió el Laboratorio en la entrevista del 16/10 (ADR-022) y que hoy no existen en el sistema:
 
-- **Fase A — Sanciones (USR-09).** El administrador registra **llamados de atención** con un motivo obligatorio. Cada `sanciones.llamados_por_falta` llamados (3) se convierten en una **falta**. Con una falta, el administrador decide si suspende; al llegar a `sanciones.faltas_para_suspension` faltas (2), la cuenta se **suspende sola** por `sanciones.dias_suspension` días (7, a confirmar). El administrador puede levantar la suspensión antes. Cada llamado, falta y suspensión se avisa al estudiante (campanita ya; correo con la Fase C de SPEC-06). La ficha muestra un **semáforo** (verde, amarillo, rojo) que el docente puede consultar sin ver los motivos. La suspensión reutiliza lo que ya existe (`SUSPENDIDO`, `suspendido_hasta`, fin automático al iniciar sesión, revocación con `token_version`).
+- **Fase A — Sanciones (USR-09).** El administrador registra **llamados de atención** con un motivo obligatorio. Cada `sanciones.llamados_por_falta` llamados (3) se convierten en una **falta**. Con una falta, el administrador decide si suspende; al llegar a `sanciones.faltas_para_suspension` faltas (2), la cuenta se **suspende sola** por `sanciones.dias_suspension` días (30). Romper o perder un equipo es una **falta directa**, sin pasar por los llamados. Las faltas no vencen por plazo: el contador arranca de cero cada **año calendario**. El administrador puede levantar la suspensión antes. Cada llamado, falta y suspensión se avisa al estudiante (campanita ya; correo con la Fase C de SPEC-06). La ficha muestra un **semáforo** (verde, amarillo, rojo) que el docente puede consultar sin ver los motivos. La suspensión reutiliza lo que ya existe (`SUSPENDIDO`, `suspendido_hasta`, fin automático al iniciar sesión, revocación con `token_version`).
 - **Fase B — Delegación temporal (GLO-01).** Un Superadministrador **titular** delega su rol en un Administrador Local hasta una fecha. Mientras dura, el delegado **es** `SUPERADMIN` en la base (rol y sede), así que todos los módulos lo tratan igual sin cambiar una línea. Al vencer o al revocarse, vuelve a su rol y su sede. La delegación queda en una tabla con historial; el delegado no puede delegar, ni tocar a otros Superadministradores, ni cambiar roles a `SUPERADMIN`.
 
 Cada fase es un PR de backend y uno de frontend. La A no depende de la B.
@@ -47,6 +47,7 @@ Cada fase es un PR de backend y uno de frontend. La A no depende de la B.
 | A8 | Semáforo disciplinario, consultable por el docente sin motivos (RN-107) | USR-09 | A |
 | A9 | Aviso de cada llamado, falta y suspensión con `crear_notificacion` (campanita) y por correo cuando exista la Fase C de SPEC-06 | USR-09, ADR-022 f | A |
 | A10 | Función pública `registrar_llamado_de_atencion` para `loans` (responde C20) | USR-09 | A |
+| A12 | Registrar una falta directa por rotura o pérdida de un equipo, y anularla si fue un error (RN-137, RN-138) | USR-09 | A |
 | A11 | Claves `sanciones.*` en `config` (GLO-03) | GLO-03 | A |
 | B1 | Delegar el rol de Superadministrador en un Administrador Local hasta una fecha | GLO-01 | B |
 | B2 | Revocar la delegación antes de que venza | GLO-01 | B |
@@ -58,7 +59,7 @@ Cada fase es un PR de backend y uno de frontend. La A no depende de la B.
 
 | Tema | Dónde va |
 | --- | --- |
-| Que `loans` registre llamados automáticamente por demora o no retiro | Perfil 3, con la función de A10 (CS-03). Si el no retiro cuenta como llamado lo responde la referente (Q-05) |
+| Que `loans` registre llamados automáticamente por demora o no retiro | Perfil 3, con la función de A10 (CS-03). La referente confirmó que los dos cuentan como llamado (Q-05) |
 | Plantillas y envío por correo de los avisos | Perfil 5: tipos nuevos en `notifications` (CS-01) y Fase C de SPEC-06 (CS-02) |
 | Panel docente donde se ve el semáforo de los alumnos (PRE-20) | Perfil 3 (CS-04); este spec publica la lectura |
 | Modo de sólo lectura para el suspendido | Sigue D-08 de SPEC-01: el suspendido no inicia sesión |
@@ -113,9 +114,10 @@ Se agregan en la migración `0024` con el mecanismo de `parametros_globales` (ti
 | --- | --- | --- | --- | --- |
 | `sanciones.llamados_por_falta` | `ENTERO` | 3 | 1–10 | ADR-022 d |
 | `sanciones.faltas_para_suspension` | `ENTERO` | 2 | 1–10 | ADR-022 d |
-| `sanciones.dias_suspension` | `ENTERO` | 7 | 1–180 | **Q-03** |
-| `sanciones.vigencia_faltas_dias` | `ENTERO` | 0 (no vencen) | 0–730 | **Q-02** |
-| `delegacion.max_dias` | `ENTERO` | 60 | 1–180 | **Q-07** (equipo) |
+| `sanciones.dias_suspension` | `ENTERO` | 30 | 1–180 | Q-03: "1 mes" |
+| `delegacion.max_dias` | `ENTERO` | 90 | 1–180 | Q-07: respuesta de la referente |
+
+La v1.1.0 **quita** `sanciones.vigencia_faltas_dias`: la ventana móvil en días no puede expresar el año calendario (RN-102, D-14). Se quita de la `0024`, que todavía no está en `develop`. Una base de desarrollo que ya aplicó la `0024` de los PR borradores tiene que bajar a la `0023` y volver a subir.
 
 Cambiar un parámetro no recalcula el pasado: rige para los llamados y las faltas que se registren después (RN-108).
 
@@ -127,9 +129,9 @@ Cambiar un parámetro no recalcula el pasado: rige para los llamados y las falta
 
 - **RN-100 (quién y a quién).** Registran llamados el `ADMIN_LOCAL` (usuarios de su sede) y el `SUPERADMIN`. El sujeto es un `ESTUDIANTE` en estado `ACTIVO` o `SUSPENDIDO` (Q-06: ¿también docentes?). Un usuario fuera de jurisdicción o de otro rol responde `404 USUARIO_NO_ENCONTRADO`, como el resto de `users` (P6). El motivo es obligatorio (1–500 caracteres).
 - **RN-101 (de llamados a falta).** Al registrar un llamado, si los llamados **pendientes** del usuario (no anulados y sin falta) llegan a `sanciones.llamados_por_falta`, en la misma transacción se crea una **falta** y esos llamados quedan asociados a ella. El contador de pendientes vuelve a cero (Q-01).
-- **RN-102 (faltas vigentes).** Una falta está vigente si no se usó para una suspensión automática (RN-104) y, con `sanciones.vigencia_faltas_dias > 0`, si se creó dentro de ese plazo (Q-02). Con `0`, no vencen.
+- **RN-102 (faltas vigentes).** Una falta está vigente si no se usó para una suspensión automática (RN-104), no está anulada (RN-138) y se creó en el **año calendario en curso**, en la zona horaria del laboratorio (`ZONA_HORARIA_LAB`, Q-02). El 1 de enero a las 00:00 el contador arranca de cero sin ningún proceso: se calcula al leer. Las faltas de años anteriores siguen en el historial, como no vigentes. Los llamados pendientes **no** se reinician con el año (Q-09, valor por defecto).
 - **RN-103 (suspensión decidida).** Con al menos una falta vigente, el administrador puede suspender con `POST /users/{id}/sanciones/suspender` y un motivo. La cuenta pasa a `SUSPENDIDO` hasta `ahora + sanciones.dias_suspension`, revoca sus sesiones (`token_version`, como hoy) y registra la transición en `usuarios_historial_estado` con el actor. Sin falta vigente responde `409 SIN_FALTA_VIGENTE`: la suspensión manual sin falta sigue existiendo en `PATCH /users/{id}/estado` (USR-04), sin aviso de sanción.
-- **RN-104 (suspensión automática).** Si la falta creada por RN-101 hace que las faltas vigentes lleguen a `sanciones.faltas_para_suspension`, en la misma transacción la cuenta pasa a `SUSPENDIDO` por `sanciones.dias_suspension` días, con motivo `"Suspensión automática por acumulación de faltas (USR-09)."` y el administrador que registró el último llamado como actor. Esas faltas quedan **usadas** por la suspensión y dejan de contar (Q-04). Si la cuenta ya estaba suspendida, el llamado y la falta se registran pero la suspensión no se extiende (D-05).
+- **RN-104 (suspensión automática).** Si una falta nueva, creada por RN-101 o por RN-137, hace que las faltas vigentes lleguen a `sanciones.faltas_para_suspension`, en la misma transacción la cuenta pasa a `SUSPENDIDO` por `sanciones.dias_suspension` días, con motivo `"Suspensión automática por acumulación de faltas (USR-09)."` y quien registró el último llamado o la falta directa como actor. Esas faltas quedan **usadas** por la suspensión y dejan de contar (Q-04). Si la cuenta ya estaba suspendida, el llamado y la falta se registran pero la suspensión no se extiende (D-05).
 - **RN-105 (levantar).** Levantar antes de tiempo es la transición existente `SUSPENDIDO → ACTIVO` de `PATCH /users/{id}/estado`, con motivo. No borra llamados, faltas ni suspensiones. El fin por vencimiento sigue siendo el de `autenticar` (SPEC-01 AC-18) y, además, lo aplica la tarea programada de §5.5 para que el semáforo no muestre rojo de más.
 - **RN-106 (anular).** Un llamado **pendiente** se puede anular con motivo (por quien tenga jurisdicción). Uno que ya forma parte de una falta no se anula: el administrador levanta la suspensión si corresponde (D-06). Anular no borra la fila: guarda `anulado_en`, `anulado_por_id` y `motivo_anulacion`.
 - **RN-107 (semáforo).** `verde`: sin llamados pendientes ni faltas vigentes. `amarillo`: algún llamado pendiente o alguna falta vigente, sin suspensión. `rojo`: cuenta `SUSPENDIDO`. El docente sólo ve el color de alumnos de su sede; nunca los motivos, las fechas ni las cantidades (P6). Los umbrales se resolvieron con Q-08 (amarillo desde el primer llamado pendiente) y lo que ve el docente con D-07.
@@ -137,6 +139,9 @@ Cambiar un parámetro no recalcula el pasado: rige para los llamados y las falta
 - **RN-109 (concurrencia).** Registrar un llamado, suspender, anular y la suspensión automática bloquean primero la fila del usuario (`_bloquear`, `FOR UPDATE`), así dos llamados simultáneos no crean dos faltas ni se saltean una.
 - **RN-110 (aviso).** Cada llamado, falta y suspensión llama a `crear_notificacion` dentro de la misma transacción (SPEC-06 RN-N10), con `por_correo=True` cuando exista la Fase C (CS-02). La campanita del suspendido sólo se ve al volver; por eso el correo es el canal principal (ADR-022 f). El texto nunca incluye DNI, correo ni teléfono, y el motivo sólo lo ve el destinatario.
 - **RN-111 (historial).** Las cuentas suspendidas o dadas de baja conservan su historial (USR-09). Las tablas nuevas no se borran en cascada con el usuario: `ON DELETE RESTRICT` (las cuentas nunca se borran físicamente).
+
+- **RN-137 (falta directa).** Romper o perder un equipo es una falta, sin llamados previos. La registra el `ADMIN_LOCAL` (usuarios de su sede) o el `SUPERADMIN` (Q-10), con motivo obligatorio (1–500 caracteres) y, si corresponde, la orden. Valen las mismas reglas de sujeto y jurisdicción de RN-100, el bloqueo de RN-109 y los avisos de RN-110 (`SANCION_FALTA`). No toca los llamados pendientes: siguen sumando para RN-101. Si con ella se llega a `sanciones.faltas_para_suspension`, rige RN-104 en la misma transacción.
+- **RN-138 (anular una falta directa).** Una falta directa vigente se puede anular con motivo, igual que un llamado (RN-106): guarda quién, cuándo y por qué, y deja de contar. No se anula una falta usada en una suspensión, una ya anulada ni una formada por llamados (`409 FALTA_NO_ANULABLE`, D-06).
 
 ### 5.2 Modelo y migración `0024_users_sanciones`
 
@@ -160,6 +165,10 @@ Cambiar un parámetro no recalcula el pasado: rige para los llamados y las falta
 | `id` | `bigint` identity, PK | |
 | `usuario_id` | FK `usuarios.id` | `NOT NULL`, `ON DELETE RESTRICT`, índice |
 | `usada_en_suspension_en` | `timestamptz` | `NULL` mientras cuenta para RN-104 |
+| `motivo` | `varchar(500)` | `NULL` si la formaron llamados (RN-101); obligatorio y no vacío en una falta directa, que se distingue por tenerlo (RN-137) |
+| `orden_id` | `integer` | Opcional, sin FK (D-03) |
+| `registrado_por_id` | FK `usuarios.id` | `ON DELETE SET NULL` |
+| `anulada_en`, `anulada_por_id`, `motivo_anulacion` | | Los tres juntos o ninguno; `CHECK (anulada_en IS NULL OR (motivo IS NOT NULL AND usada_en_suspension_en IS NULL))` |
 | `creada_en` | `timestamptz` | `DEFAULT now()` |
 
 Las suspensiones no tienen tabla propia: ya quedan en `usuarios_historial_estado` (estado, motivo, actor, fecha). Para distinguir una sanción de USR-09 de una suspensión administrativa se agrega `usuarios_historial_estado.origen` (`varchar(20)`, `NULL` o `'USR-09'`). La migración siembra las claves de §4 y es reversible (`downgrade` borra tablas, columna y claves).
@@ -170,6 +179,8 @@ Las suspensiones no tienen tabla propia: ya quedan en `usuarios_historial_estado
 | --- | --- | --- |
 | `POST /{usuario_id}/llamados` | `ADMIN_LOCAL`, `SUPERADMIN` | Registra un llamado (`{motivo, orden_id?}`). `201` con el llamado y el `estado_disciplinario` resultante (incluye `falta_creada` y `suspendido_hasta` si hubo RN-101 o RN-104) |
 | `PATCH /{usuario_id}/llamados/{llamado_id}/anulacion` | `ADMIN_LOCAL`, `SUPERADMIN` | Anula un llamado pendiente (`{motivo}`); `409 LLAMADO_NO_ANULABLE` si ya forma parte de una falta o está anulado |
+| `POST /{usuario_id}/faltas` | `ADMIN_LOCAL`, `SUPERADMIN` | Registra una falta directa (`{motivo, orden_id?}`, RN-137). `201` con la falta y el `estado_disciplinario` (incluye `suspendido_hasta` si hubo RN-104) |
+| `PATCH /{usuario_id}/faltas/{falta_id}/anulacion` | `ADMIN_LOCAL`, `SUPERADMIN` | Anula una falta directa (`{motivo}`, RN-138) |
 | `POST /{usuario_id}/sanciones/suspender` | `ADMIN_LOCAL`, `SUPERADMIN` | Suspensión decidida (RN-103), `{motivo}` |
 | `GET /{usuario_id}/disciplina` | `ADMIN_LOCAL`, `SUPERADMIN` | Historial completo: llamados (con anulados), faltas, suspensiones de origen USR-09 y semáforo |
 | `GET /me/disciplina` | Todos | El propio historial, sin `registrado_por_id` ni datos de terceros |
@@ -196,6 +207,17 @@ async def registrar_llamado_de_atencion(
     - No valida jurisdicción: quien llama ya operó sobre una orden de ese usuario.
     """
 
+async def registrar_falta_directa(
+    db: AsyncSession,
+    usuario_id: int,
+    *,
+    motivo: str,
+    orden_id: int | None = None,
+    registrado_por_id: int | None = None,
+) -> ResultadoFalta:
+    """Registra una falta por rotura o pérdida (RN-137), con el mismo contrato que
+    ``registrar_llamado_de_atencion``: sin ``commit`` y sin validar jurisdicción."""
+
 async def semaforos_por_ids(db: AsyncSession, ids: Iterable[int]) -> dict[int, Semaforo]:
     """Color disciplinario de cada estudiante (RN-107), sin motivos ni cantidades."""
 ```
@@ -216,7 +238,7 @@ SPEC-06 §6.4 anunció un único `SANCION`; acá se proponen dos para que la pla
 
 ### 5.7 Frontend (`features/users`)
 
-- Ficha del usuario (administradores): semáforo, botón "Registrar llamado de atención" (motivo obligatorio), lista de llamados con "Anular", faltas, suspensiones, y "Suspender" visible sólo con falta vigente. Si el registro dispara una falta o una suspensión, un aviso lo dice antes de cerrar el diálogo.
+- Ficha del usuario (administradores): semáforo, botón "Registrar llamado de atención" (motivo obligatorio), lista de llamados con "Anular", botón "Registrar rotura o pérdida" (avisa que es una falta directa), faltas con su motivo y "Anular" en las directas, suspensiones, y "Suspender" visible sólo con falta vigente. Si el registro dispara una falta o una suspensión, un aviso lo dice antes de cerrar el diálogo.
 - Directorio: columna con el semáforo.
 - Perfil propio del estudiante: "Mi historial disciplinario".
 - Docente: el semáforo como tooltip en el panel docente (lo monta el Perfil 3, CS-04).
@@ -278,6 +300,8 @@ SPEC-06 §6.4 anunció un único `SANCION`; acá se proponen dos para que la pla
 | --- | --- | --- |
 | `409` | `SIN_FALTA_VIGENTE` | Suspensión decidida sin falta vigente (RN-103) |
 | `409` | `LLAMADO_NO_ANULABLE` | El llamado ya está anulado o forma parte de una falta (RN-106) |
+| `404` | `FALTA_NO_ENCONTRADA` | La falta no existe o es de otro usuario (RN-138) |
+| `409` | `FALTA_NO_ANULABLE` | La falta ya está anulada, se usó en una suspensión, la formaron llamados o es de un año anterior: sólo se anula una falta directa vigente (RN-138, RN-102) |
 | `422` | `DELEGADO_INVALIDO` | El delegado no es `ADMIN_LOCAL` `ACTIVO` o ya tiene una delegación (RN-112) |
 | `409` | `DELEGACION_ACTIVA` | El titular ya delegó, o se intenta cambiar rol o sede de un delegado (RN-112, RN-118) |
 | `422` | `DURACION_INVALIDA` | `vence_en` pasada o más allá de `delegacion.max_dias` (RN-115) |
@@ -308,8 +332,14 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | AC-150 | Un docente pide semáforos de alumnos de su sede y de otra: recibe sólo los de su sede, sin motivos ni cantidades | RN-107, P6 |
 | AC-151 | `GET /me/disciplina` devuelve el propio historial sin datos del administrador | P6 |
 | AC-152 | `registrar_llamado_de_atencion` no hace `commit`: si el llamador hace `rollback`, no queda ni el llamado, ni la falta, ni la notificación | §5.4, SPEC-06 RN-N10 |
-| AC-153 | Con `vigencia_faltas_dias = 30`, una falta de hace 31 días no cuenta para la suspensión automática | RN-102 |
+| AC-153 | Una falta creada el 31/12 a las 23:59 (hora del laboratorio) no cuenta el 01/01 a las 00:00 para la suspensión automática, la decidida ni el semáforo; una del 01/01 del mismo año cuenta en diciembre | RN-102 |
 | AC-154 | Migración `0024`: upgrade → downgrade → upgrade y esquema igual a los modelos (`tests/test_migraciones.py`) | §5.2 |
+| AC-191 | `POST /users/{id}/faltas` crea una falta vigente sin tocar los llamados pendientes y notifica `SANCION_FALTA`; sin motivo, `422`; fuera de jurisdicción o a un no estudiante, `404` | RN-137 |
+| AC-192 | Con una falta vigente (por llamados o directa), una falta directa suspende la cuenta en la misma transacción | RN-104, RN-137 |
+| AC-193 | Una falta directa y el llamado que completa otra, simultáneos, producen dos faltas y una sola suspensión | RN-109 |
+| AC-194 | Anular una falta directa vigente guarda quién y por qué y deja de contar; una usada, anulada o formada por llamados: `409 FALTA_NO_ANULABLE` | RN-138 |
+| AC-195 | `registrar_falta_directa` no hace `commit`: con `rollback` no queda la falta, la suspensión ni el aviso | §5.4 |
+| AC-196 | El historial muestra las faltas de años anteriores con `vigente: false` y el motivo de las directas; `GET /me/disciplina` no expone quién las registró | RN-102, P6 |
 
 ### 8.2 Fase B — `tests/users/test_delegacion.py`
 
@@ -333,6 +363,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | --- | --- |
 | AC-166 | Registrar un llamado desde la ficha muestra el aviso de falta o de suspensión cuando corresponde |
 | AC-167 | El directorio y la ficha muestran el semáforo; "Suspender" sólo aparece con falta vigente |
+| AC-197 | "Registrar rotura o pérdida" avisa que es una falta directa y muestra la suspensión si la hubo |
 | AC-168 | El delegado ve la franja con la fecha de fin; al vencer, vuelve al login |
 
 ---
@@ -348,6 +379,9 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | EC-71 | El delegado tiene una pestaña abierta cuando vence | El próximo pedido da `401 TOKEN_REVOCADO` y la pestaña vuelve al login |
 | EC-72 | El titular se va de vacaciones y lo desactivan | La delegación sigue hasta `vence_en` (RN-119) |
 | EC-73 | Un delegado intenta editar `delegacion.max_dias` | `403` (RN-116) |
+| EC-81 | Un estudiante suspendido en diciembre por 30 días | La suspensión sigue hasta `suspendido_hasta`: el cambio de año reinicia las faltas, no las suspensiones |
+| EC-82 | Dos llamados pendientes de diciembre y uno en enero | Forman una falta del año nuevo (Q-09, valor por defecto) |
+| EC-83 | Falta directa a una cuenta ya suspendida | Se registra y queda vigente, sin extender la suspensión (D-05) |
 | EC-74 | Cambia el reloj o la zona horaria del servidor | `vence_en` y `suspendido_hasta` son `timestamptz` y se comparan con `now()` de PostgreSQL o `datetime.now(UTC)` |
 
 ---
@@ -365,22 +399,24 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 
 ## 11. Preguntas y decisiones
 
-### 11.1 Preguntas para la referente (correo D6, a enviar antes del 04/12)
+### 11.1 Preguntas para la referente (correo D6)
 
-| ID | Pregunta | Valor por defecto mientras tanto | Origen |
+| ID | Pregunta | Respuesta o valor por defecto | Origen |
 | --- | --- | --- | --- |
 | Q-01 | Al convertirse tres llamados en falta, ¿el contador de llamados vuelve a cero? | Sí (RN-101) | `MEMORY.md` §6, pregunta 2 |
-| Q-02 | ¿Las faltas vencen (por ejemplo, por cuatrimestre)? | No vencen (`vigencia_faltas_dias = 0`) | Pregunta 2 |
-| Q-03 | ¿Cuántos días dura la suspensión por defecto? | 7 | Pregunta 2 |
+| Q-02 | ¿Las faltas vencen (por ejemplo, por cuatrimestre)? | **Respondida:** no vencen; se reinician con el año calendario (RN-102) | Pregunta 2 |
+| Q-03 | ¿Cuántos días dura la suspensión por defecto? | **Respondida:** 1 mes. **Falta precisar** si son 30 días o un mes calendario; por defecto, 30 días | Pregunta 2 |
 | Q-04 | Tras una suspensión automática, ¿las faltas que la causaron dejan de contar? | Sí (RN-104) | Nueva |
-| Q-05 | ¿El no retiro cuenta como llamado, igual que la devolución demorada? | Lo decide `loans` con la respuesta (CS-03) | C20 y pregunta 7 de SPEC-05 §15.2 |
-| Q-06 | ¿Las sanciones valen también para docentes? | Sólo estudiantes (texto de USR-09) | Nueva |
+| Q-05 | ¿El no retiro cuenta como llamado, igual que la devolución demorada? | **Respondida:** sí, los dos son llamado de atención (CS-03) | C20 y pregunta 7 de SPEC-05 §15.2 |
+| Q-06 | ¿Las sanciones valen también para docentes? | **Respuesta ambigua** ("Sí"): falta confirmar que incluye a los docentes. Por defecto, sólo estudiantes (texto de USR-09). Incluirlos cambia RN-100, RN-107 y AC-140 | Nueva |
+| Q-09 | Con el año nuevo, ¿se reinician también los llamados pendientes? | No: la respuesta sólo habló de faltas (EC-82) | Q-02 |
+| Q-10 | ¿Quién registra la rotura o la pérdida? | El administrador de la sede o el Superadministrador, como los llamados | Respuesta sobre roturas |
 
 ### 11.2 Preguntas para el equipo
 
 | ID | Pregunta | Propuesta |
 | --- | --- | --- |
-| Q-07 | ¿Cuántos días puede durar como máximo una delegación? | **Resuelta el 2026-12-01:** 60 (vacaciones de verano), configurable en `delegacion.max_dias` |
+| Q-07 | ¿Cuántos días puede durar como máximo una delegación? | **Resuelta:** 90, por la respuesta de la referente (el equipo había propuesto 60 el 2026-12-01); configurable en `delegacion.max_dias` |
 | Q-08 | ¿Los umbrales del semáforo (RN-107) son los correctos? ¿Amarillo desde el primer llamado o recién con una falta? | **Resuelta el 2026-12-01:** amarillo desde el primer llamado pendiente |
 
 ### 11.3 Decisiones
@@ -402,6 +438,9 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | D-11 | ¿El delegado puede renunciar? | (a) No: lo revoca un titular · (b) Sí | **(a)**: evita que un delegado deje sin Superadministrador presente a la sede |
 | D-12 | ¿Una migración o dos? | (a) `0024` para la Fase A y `0025` para la B · (b) Todo en `0024` | **(a)** (la de la Fase B quedó en `0026`: la `0025` la tomó SPEC-06 Fase C): cada fase con su PR y su migración reversible; `down_revision` se fija al abrir cada PR |
 | D-13 | ¿Revocar sesiones al empezar y al terminar la delegación? | (a) Sí, `token_version + 1` · (b) No | **(a)**: el frontend recarga permisos y menús desde cero; el costo es volver a iniciar sesión dos veces |
+| D-14 | ¿Cómo se expresa el reinicio anual? | (a) Regla fija de año calendario, sin parámetro · (b) Mantener `vigencia_faltas_dias` y sumar un parámetro de modo | **(a)**: es la única regla que pidió la referente y un parámetro en días la contradice |
+| D-15 | ¿Dónde se guarda la falta directa? | (a) En `faltas`, con `motivo` · (b) Como tres llamados automáticos · (c) Tabla propia | **(a)**: cuenta igual que las otras para RN-104; (b) falsea el historial |
+| D-16 | ¿Se anula una falta directa? | (a) Sí, mientras no se usó en una suspensión · (b) No | **(a)**: un error de carga dejaría al estudiante a un paso de la suspensión todo el año |
 
 ---
 
@@ -411,7 +450,7 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 | --- | --- | --- | --- |
 | CS-01 | Perfil 5 (`notifications`) | Agregar `LLAMADO_ATENCION`, `SANCION_FALTA` y `SANCION_SUSPENSION` (o un único `SANCION`, a decidir) con sus plantillas y claves de §5.6, más `DELEGACION_INICIADA` y `DELEGACION_FINALIZADA` (`NORMAL`, claves `vence_en`) si se aceptan. Responde §6.4 de SPEC-06 | El merge de la Fase A (los tipos tienen que existir) |
 | CS-02 | Perfil 5 (`notifications`) | Fase C de SPEC-06 (`por_correo`, `enviar-correos`): los avisos de sanciones son el primer uso con un destinatario que no puede entrar | Que USR-09 quede completo |
-| CS-03 | Perfil 3 (`loans`) | Responde C20 con D-04: llamar a `registrar_llamado_de_atencion(db, usuario_id, motivo=…, orden_id=…, registrado_por_id=…)` al registrar una devolución demorada (y el no retiro si Q-05 lo confirma). En "Gestión de Entregas", el botón "Registrar llamado" puede llamar directo a `POST /users/{id}/llamados` | No bloquea la Fase A |
+| CS-03 | Perfil 3 (`loans`) | Responde C20 con D-04: llamar a `registrar_llamado_de_atencion(db, usuario_id, motivo=…, orden_id=…, registrado_por_id=…)` al registrar una devolución demorada (RN-L21) y un no retiro (RN-L23), confirmados en Q-05. Tres cuidados: (1) el no retiro automático (PRE-08) todavía no existe en `loans`, así que ese llamado llega con esa fase; (2) la función lanza `ValueError` si la cuenta no es de un estudiante activo o suspendido (EC-70), y los docentes también piden equipos: `loans` la llama sólo para estudiantes, si no la devolución de un docente fallaría; (3) se propone un llamado por orden y por causa, no por línea, para que devolver tarde tres equipos de un mismo pedido no sea una falta. Una demora o un no retiro causados por un cierre del laboratorio no cuentan (SPEC-15 RN-146). Rotura o pérdida al recibir el equipo: `registrar_falta_directa` o `POST /users/{id}/faltas`. En "Gestión de Entregas", el botón "Registrar llamado" puede llamar directo a `POST /users/{id}/llamados` | No bloquea la Fase A |
 | CS-04 | Perfil 3 (`loans`, PRE-20) | Mostrar el semáforo en el panel docente con `GET /users/disciplina/semaforos` o `semaforos_por_ids` | No bloquea |
 | CS-05 | Perfil 1 (despliegue, SPEC-11 X1) | Línea de `procesar-sanciones` en `deploy/crontab` | Fase A en producción |
 | CS-06 | Todos | Informativo: durante una delegación, un `ADMIN_LOCAL` es `SUPERADMIN` en la base; ningún módulo tiene que hacer nada. Si alguno guarda el rol o la sede del actor en sus propias tablas, que lo avise | — |
@@ -422,9 +461,9 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 
 | Requisito | Reglas | Endpoints o funciones | Tests |
 | --- | --- | --- | --- |
-| USR-09 | RN-100…RN-111 | `POST /users/{id}/llamados`, `…/anulacion`, `…/sanciones/suspender`, `GET …/disciplina`, `GET /me/disciplina`, `GET /disciplina/semaforos`, `registrar_llamado_de_atencion`, `procesar-sanciones` | AC-138…AC-154, AC-166, AC-167 |
+| USR-09 | RN-100…RN-111, RN-137, RN-138 | `POST /users/{id}/llamados`, `…/anulacion`, `…/sanciones/suspender`, `GET …/disciplina`, `GET /me/disciplina`, `GET /disciplina/semaforos`, `registrar_llamado_de_atencion`, `POST /users/{id}/faltas`, `…/faltas/{id}/anulacion`, `registrar_falta_directa`, `procesar-sanciones` | AC-138…AC-154, AC-166, AC-167, AC-191…AC-197 |
 | GLO-01 (delegación) | RN-112…RN-119 | `POST /users/delegaciones`, `…/revocacion`, `GET /users/delegaciones`, `/auth/me`, `deps.py` | AC-155…AC-165, AC-168 |
-| GLO-03 | RN-108 | Claves `sanciones.*` y `delegacion.max_dias` | AC-141, AC-153, AC-157 |
+| GLO-03 | RN-108 | Claves `sanciones.*` y `delegacion.max_dias` | AC-141, AC-157 |
 
 ---
 
@@ -432,6 +471,8 @@ Se reutilizan `USUARIO_NO_ENCONTRADO`, `PERMISO_INSUFICIENTE`, `TOKEN_REVOCADO`,
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.1.1 | 2026-12-22 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: §7 aclara que `FALTA_NO_ANULABLE` cubre también una falta directa de un año anterior, porque RN-138 sólo permite anular una vigente |
+| 1.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | **Aprobado.** Respuestas de la referente: las faltas se reinician con el año calendario (RN-102, AC-153; se quita `sanciones.vigencia_faltas_dias`), falta directa por rotura o pérdida (RN-137, RN-138, D-15, D-16), suspensión de 30 días, delegación de hasta 90 y no retiro y demora como llamados (CS-03). Q-09 y Q-10 nuevas; Q-03 y Q-06 a precisar |
 | 1.0.2 | 2026-12-15 | Perfil 1 (con asistencia de IA) | RN-116 y AC-161: el delegado tampoco edita los datos de otra cuenta `SUPERADMIN` ni crea cuentas `SUPERADMIN`. Sin esto podía cambiar el correo o la contraseña de un titular, o darse de alta otra cuenta, y conservar el rol al terminar la delegación (revisión del backend PR #59) |
 | 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0026_users_delegacion`, porque `0025_notifications_correo` (SPEC-06 Fase C, backend PR #56) entró antes a `develop` |
 | 1.0.0 | 2026-12-01 | Perfil 1 | **Aprobado** con las recomendaciones de §11.3 (D-01…D-13) y las propuestas de Q-07 (60 días) y Q-08 (amarillo desde el primer llamado). ADR-030. Q-01…Q-06 siguen esperando a la referente con sus valores por defecto. Plan y tareas aprobados el mismo día |
