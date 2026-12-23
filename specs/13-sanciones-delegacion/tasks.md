@@ -1,6 +1,6 @@
 # TASKS-13 — Llamados de atención, faltas y suspensión automática; delegación temporal del Superadministrador
 
-> **Spec:** `specs/13-sanciones-delegacion/spec.md` v1.0.0 (`APROBADO` el 2026-12-01, ADR-030) · **Plan:** `specs/13-sanciones-delegacion/plan.md` v1.0.0 (`APROBADO` el 2026-12-01) · **Estado:** `EN CURSO` — Fase A en PR borrador (backend PR #58, frontend PR #43, apilados sobre SPEC-12 Fase B); Fase B en PR borrador (backend PR #59, frontend PR #44, apilados sobre los de la Fase A)
+> **Spec:** `specs/13-sanciones-delegacion/spec.md` v1.1.0 (`APROBADO` el 2026-12-22; v1.0.0 el 2026-12-01, ADR-030) · **Plan:** `specs/13-sanciones-delegacion/plan.md` v1.1.0 · **Estado:** `EN CURSO` — Fase A en PR borrador (backend PR #58, frontend PR #43, apilados sobre SPEC-12 Fase B); Fase B en PR borrador (backend PR #59, frontend PR #44, apilados sobre los de la Fase A)
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A, A-F, B, B-F**; si CS-01 se demora, B y B-F primero (plan §2).
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -43,6 +43,36 @@
   *Verificación:* CI en verde; `alembic heads` con una sola cabeza después de rebasar sobre `develop`.
   ⏳ 2026-12-11: README actualizado; `pytest -q` completo en verde (1021 tests; `users/sanciones.py` al 99 %, `users/router.py` al 100 %). PR borrador #58 (2026-12-12), apilado sobre el backend PR #57 (SPEC-12 Fase B).
 
+## Bloque A2 — Cambios de la v1.1.0 (backend `feat/sanciones`, mismo PR #58)
+
+- [x] **A2-01 · Tests primero.** AC-153 reescrito para el año calendario; AC-191…AC-196 y EC-81…EC-83 en `tests/users/test_sanciones.py`.
+  *Verificación:* fallan por lo que falta, no por errores del test.
+  ✅ 2026-12-22: la primera corrida falló al importar `registrar_falta_directa`, que no existía. El cambio de año se prueba fijando `sanciones._ahora`.
+- [x] **A2-02 · Modelo, migración y parámetro.** Columnas, `CHECK` e índice de `faltas` en la `0024`; quitar `sanciones.vigencia_faltas_dias` de la migración, de `config/seed.py` y del código (plan §4.1).
+  *Verificación:* `tests/test_migraciones.py` y `tests/config/test_semilla.py` en verde; `grep -rn vigencia_faltas` sin resultados. *Cubre:* AC-154, D-14, D-15.
+  ✅ 2026-12-22: tres `CHECK` en `faltas` (motivo no vacío, anulación coherente, anulada sólo si es directa y sin usar) e índice de vigentes sin las anuladas.
+- [x] **A2-03 · Año calendario.** `_es_vigente` y `_falta_vigente` con el año en curso en `ZONA_HORARIA_LAB`, también en los semáforos.
+  *Verificación:* AC-153, EC-81 y EC-82 en verde. *Cubre:* RN-102.
+  ✅ 2026-12-22.
+- [x] **A2-04 · Falta directa.** `registrar_falta_directa` (reexportada en `users/service.py`), `POST /users/{id}/faltas` y la lógica de RN-104 compartida con los llamados.
+  *Verificación:* AC-191…AC-193, AC-195 y EC-83 en verde. *Cubre:* RN-137, RN-104, RN-109.
+  ✅ 2026-12-22: `_crear_falta` concentra el aviso y RN-104 para los llamados y las faltas directas; `creada_en` se guarda con el mismo instante con el que se cuenta.
+- [x] **A2-05 · Anular una falta directa.** `PATCH /users/{id}/faltas/{falta_id}/anulacion` e historial con motivo y anulación.
+  *Verificación:* AC-194 y AC-196 en verde. *Cubre:* RN-138, P6.
+  ✅ 2026-12-22: una falta directa de un año anterior también responde `409 FALTA_NO_ANULABLE`, porque RN-138 habla de una falta *vigente*; lo aclara la v1.1.1 del spec (§7).
+- [ ] **A2-06 · Cierre.** README; `pytest -q` completo; descripción del PR #58 con la trazabilidad nueva y el aviso de bajar a la `0023`.
+  *Verificación:* suite completa y CI en verde.
+  ⏳ 2026-12-22: README actualizado y `pytest -q` completo en verde (1055 tests). Commit `b92118d` pusheado. Falta actualizar la descripción del PR.
+
+## Bloque A2-F — Cambios de la v1.1.0 (frontend `feat/sanciones`, mismo PR #43)
+
+- [x] **A2F-01 · Falta directa en la ficha.** DTO, `usersApi.ts`, `disciplina.ts` con su test y `DisciplinaPanel.tsx` (plan §6.1).
+  *Verificación:* `npm run typecheck`, `npm test` y `npm run build`. *Cubre:* AC-197, spec §5.7.
+  ✅ 2026-12-22: `typecheck`, `build` y `npm test` (293) en verde. El historial propio muestra el motivo de la falta, sin quién la registró.
+- [ ] **A2F-02 · Recorrido manual de AC-197.** Registrar una rotura, ver el aviso, anularla, y registrar dos para ver la suspensión.
+  *Verificación:* capturas en el PR.
+  ⏳ 2026-12-22: recorrido hecho en el navegador integrado con un administrador local (rotura → anulación → dos faltas → suspensión hasta el 21/01/2027; la falta de 2025 figura "De un año anterior"), sin errores en consola. Faltan las capturas en el PR.
+
 ## Bloque A-F — Sanciones (frontend `feat/sanciones`)
 
 - [x] **AF-01 · Tipos, API y lógica pura.** DTO, `usersApi.ts` y `services/disciplina.ts` con su test (plan §6.1).
@@ -76,6 +106,9 @@
   ✅ 2026-12-12: `delegacion` va también en las respuestas con token (login, renovar, cambiar contraseña, cerrar sesiones), para que la franja no desaparezca al renovar. `pytest -q` completo en verde (1054 tests; `users/delegacion.py` al 93 %, `core/deps.py` y `users/router.py` al 100 %). CS-06: el `git grep` sólo encuentra lecturas por pedido (`loans/service.py:73` y `:1010`, `notifications/service.py:72`); ningún módulo guarda una copia del rol o la sede del actor.
 - [x] **B-08 · Límites nuevos de RN-116 (spec v1.0.2).** En la revisión del backend PR #59 apareció que el delegado podía cambiar el correo o la contraseña de un titular con `PATCH /users/{id}`, o crear un `SUPERADMIN` con `POST /users`, y quedarse con el rol. `editar_por_admin` y `crear_por_admin` responden `403`.
   *Verificación:* tests nuevos de AC-161 en `tests/users/test_delegacion.py`, en rojo antes del cambio y en verde después; `pytest -q` completo. *Cubre:* RN-116.
+- [x] **B-09 · Integrar la v1.1.0.** `delegacion.max_dias` en 90 y merge de `feat/sanciones` con el bloque A2.
+  *Verificación:* `pytest -q` completo; `alembic heads` con una sola cabeza.
+  ✅ 2026-12-22: `delegacion.max_dias` en 90 (`59dd83c`) y merge `6917b83`, con un único conflicto en `config/seed.py`; `pytest -q` completo en verde (1094 tests), con `test_alembic_tiene_una_sola_cabeza`.
 - [ ] **B-07 · Cierre del backend B.** README; `pytest -q` completo; PR hacia `develop`.
   *Verificación:* CI en verde.
 
@@ -88,6 +121,9 @@
 - [x] **BF-03 · Franja del delegado.** `delegacion` en `AuthContext.tsx` y `<FranjaDelegacion />` en `MainLayout.tsx`.
   *Verificación:* AC-168 en el recorrido manual (delegar por una hora, ver la franja, adelantar el vencimiento y volver al login).
   ✅ 2026-12-12: la franja va en el `aviso` de `MainLayout`, junto al del teléfono. Recorrido en el navegador integrado: un titular delega desde la ficha de un Administrador Local (atajos y fecha, vence a las 23:59 del laboratorio), el delegado ve la franja y "Ambas sedes", y el titular revoca desde la pestaña Delegaciones. Falta adelantar el vencimiento a mano y ver la vuelta al login (lo cubre AC-158 en el backend). `npm test` (291), `typecheck` y `build` en verde.
+- [x] **BF-05 · Integrar la v1.1.0.** `MAX_DIAS_POR_DEFECTO` en 90 y merge de `feat/sanciones` con el bloque A2-F.
+  *Verificación:* `npm run typecheck`, `npm test` y `npm run build`.
+  ✅ 2026-12-22: `MAX_DIAS_POR_DEFECTO` en 90 (`d7da1dd`) y merge `c7c5467`, sin conflictos; `typecheck`, `build` y `npm test` (300) en verde.
 - [ ] **BF-04 · Cierre del frontend B.** PR hacia `develop` con capturas.
   *Verificación:* CI en verde.
 

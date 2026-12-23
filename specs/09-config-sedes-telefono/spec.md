@@ -4,8 +4,8 @@
 | --- | --- |
 | **ID** | SPEC-09 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
-| **Estado** | `IMPLEMENTADO` — 2026-11-18, todo en `develop`: Fase A (backend PR #35, frontend PR #26) y Fase B (backend PR #38, frontend PR #27). Trazabilidad en §12. Aprobado el 2026-11-11 por el Perfil 1, con las recomendaciones de §10 (D-01…D-12). `loans` ya adoptó el horario por sede (H2, backend PR #47, 2026-11-25); faltan `spaces` (H1) y el portal (H3), y con ellos DT-33 |
-| **Versión** | 1.0.1 |
+| **Estado** | v1.1.0 `APROBADO` el 2026-12-22 por el Perfil 1, sin implementar (RN-85, RN-139 y D-13). v1.0.1: `IMPLEMENTADO` — 2026-11-18, todo en `develop`: Fase A (backend PR #35, frontend PR #26) y Fase B (backend PR #38, frontend PR #27). Trazabilidad en §12. Aprobado el 2026-11-11 por el Perfil 1, con las recomendaciones de §10 (D-01…D-12). `loans` ya adoptó el horario por sede (H2, backend PR #47, 2026-11-25); faltan `spaces` (H1) y el portal (H3), y con ellos DT-33 |
+| **Versión** | 1.1.0 |
 | **Requisitos cubiertos** | Fase A: GLO-03 (horario de cada sede y correo de contacto del laboratorio) y el dato que necesita GLO-02 ("según el horario de atención de esa sede"); ADR-022 (a) y (c) · Fase B: USR-05 (teléfono obligatorio), ADR-022 (b), D-16 de SPEC-03 |
 | **Responde a** | K10 de SPEC-03; C19 (la parte del horario) y C1 de SPEC-05; C-N05 de SPEC-06; pedido (b) al Perfil 4 del 2026-11-02 (`MEMORY.md` §5) |
 | **Depende de** | SPEC-01 v1.0.0 (`config`, `users`) y SPEC-03 v1.1.0 (D-16), `IMPLEMENTADO`, en `develop` |
@@ -58,7 +58,7 @@ La **delegación temporal del rol de Superadministrador** (ADR-022 g) queda para
 | Borrar `horario.apertura` y `horario.cierre` | Migración posterior del Perfil 1, cuando ningún módulo las lea (RN-81, DT nueva al aprobar) |
 | `NOT NULL` en `usuarios.telefono` | Migración posterior, cuando no queden cuentas sin teléfono (RN-87, DT nueva al aprobar) |
 | Días de atención por sede (qué días abre cada laboratorio) | D-09: fuera de esta versión; los días de cierre se cargan como bloqueos (GLO-04) y se le pregunta a la referente (§10.1) |
-| Que un `ADMIN_LOCAL` edite los parámetros de su sede | D-08: sigue editando sólo el `SUPERADMIN` (D-05 de SPEC-01) |
+| Que un `ADMIN_LOCAL` edite otros parámetros que no sean el horario de su sede | D-08 (v1.1.0): el resto lo sigue editando sólo el `SUPERADMIN` (D-05 de SPEC-01) |
 | Delegación temporal del rol de Superadministrador (GLO-01, ADR-022 g) | Spec propio del Perfil 1 (D-10) |
 | Llamados de atención, faltas y suspensión (USR-09, ADR-022 d–f) y sus parámetros | Spec propio del Perfil 1, después de la Fase B de SPEC-06 y de las respuestas de la referente (`MEMORY.md` §6) |
 | Verificar el teléfono (por SMS o llamada) o normalizarlo a un formato internacional | Trabajo futuro (P10). Se mantiene el formato que ya valida `users` |
@@ -97,7 +97,7 @@ La **delegación temporal del rol de Superadministrador** (ADR-022 g) queda para
 | Actor | Fase A | Fase B |
 | --- | --- | --- |
 | `SUPERADMIN` | Edita el horario y el correo de cada sede en el panel | Teléfono obligatorio al dar de alta cuentas; no lo puede borrar |
-| `ADMIN_LOCAL` | Ve los parámetros y su historial; no los edita (D-08) | Igual que el `SUPERADMIN`, sobre las cuentas de su sede |
+| `ADMIN_LOCAL` | Ve los parámetros y su historial; edita sólo el horario de su sede (RN-85, D-08) | Igual que el `SUPERADMIN`, sobre las cuentas de su sede |
 | `ESTUDIANTE`, `DOCENTE` | Leen el horario y el correo de las dos sedes (`GET /config/sedes`) | Teléfono obligatorio al registrarse; aviso si su cuenta no lo tiene |
 | Otros módulos (`spaces`, `loans`) | Llaman a `datos_de_sede` | — |
 | Operador (CLI) | — | `crear-superadmin` exige `--telefono` |
@@ -144,7 +144,8 @@ Ninguna lleva `unidad`, `valor_min` ni `valor_max`. Todas son `editable = true`.
 | RN-82 | **Lectura pública** (§4.4): `datos_de_sede` y `datos_de_sedes` hacen una sola consulta, no hacen `commit` ni `flush`, devuelven `correo_contacto = None` si el valor es `""`, y responden `500 PARAMETRO_NO_CONFIGURADO` si falta alguna clave (como `obtener_parametro`: indica una migración faltante) |
 | RN-83 | **Lectura por la API** (§4.5): cualquier usuario autenticado lee el horario y el correo de las dos sedes. No son datos personales (P6.4) y el estudiante necesita el correo de su sede para el aviso de anticipación |
 | RN-84 | **Vigencia.** Un cambio de horario rige para las solicitudes y validaciones nuevas; no modifica reservas ni préstamos ya aprobados (RN-21 de SPEC-01) |
-| RN-85 | **Quién edita.** Sólo el `SUPERADMIN`, como el resto del panel (D-05 de SPEC-01, D-08). Cada cambio queda en el historial del parámetro, con motivo opcional (RN-22 de SPEC-01) |
+| RN-85 | **Quién edita.** El `SUPERADMIN` edita todo. El `ADMIN_LOCAL` edita sólo `horario.<su sede>.apertura` y `horario.<su sede>.cierre` (v1.1.0, D-08); cualquier otra clave, incluidos el horario de la otra sede y los correos de contacto, responde `403 PERMISO_INSUFICIENTE`. La sede sale de la sesión y el permiso se controla en el servicio antes de leer la clave. Cada cambio queda en el historial del parámetro, con motivo opcional (RN-22 de SPEC-01) |
+| RN-139 | **Correo general (v1.1.0).** `contacto.general.email` es un `TEXTO` con la validación de RN-80, inicial `""`, que edita el `SUPERADMIN`. La agrega una migración nueva, la primera libre al abrir el PR (`0027` y `0028` son de SPEC-14). No cambia `GET /config/sedes`: se lee con `GET /parametros/{clave}` hasta que la referente diga dónde se muestra |
 
 ### 4.4 API pública de `config` (para `spaces` y `loans`)
 
@@ -252,7 +253,9 @@ Cada criterio de backend tiene al menos un test anotado `# AC-NN`, con `pytestma
 | AC-108 | `datos_de_sede` y `datos_de_sedes` devuelven `time` y `str \| None` (`None` con `""`), ejecutan **una** consulta (contada con `before_cursor_execute`), no confirman la transacción del llamador, y sin una de las claves → `500 PARAMETRO_NO_CONFIGURADO` | RN-82 |
 | AC-109 | Todo valor de `SedeEnum` tiene segmento y sus tres claves existen en `PARAMETROS_SEMILLA` | RN-78 |
 | AC-110 | `GET /api/v1/config/sedes` con cada rol → `200` con Ushuaia y Río Grande, en ese orden, y sólo los campos de `DatosSedeResponse`; sin token → `401` | RN-83 |
-| AC-111 | Un `ADMIN_LOCAL` que edita una clave de su sede → `403` | RN-85 |
+| AC-111 | Un `ADMIN_LOCAL` que edita `horario.<su sede>.cierre` → `200`, con su `actor_id` en el historial; el horario de la otra sede, `contacto.<su sede>.email`, `horario.apertura` u otra clave → `403`. Docente y estudiante → `403` | RN-85 |
+| AC-198 | Después de la migración existe `contacto.general.email` con `""`; el `SUPERADMIN` la edita con la validación de RN-80 y el `ADMIN_LOCAL` no (`403`) | RN-139 |
+| AC-199 | En el panel, el `ADMIN_LOCAL` ve "Editar" sólo en las dos claves de horario de su sede | RN-85 |
 | AC-112 | Migración `0017`: upgrade → downgrade → upgrade; el downgrade borra las seis claves y su historial, y devuelve las globales a editables con su descripción original | §4.2, P7.4 |
 
 ### 7.2 Fase B — `tests/users/test_telefono.py`
@@ -316,18 +319,19 @@ Cada criterio de backend tiene al menos un test anotado `# AC-NN`, con `pytestma
 | D-05 | ¿Con qué valor arranca el correo? | (a) `""`, que se lee como "sin configurar", y el aviso sale sin correo hasta que el `SUPERADMIN` lo cargue · (b) La dirección real, que se le pide antes a la referente y se siembra en la migración · (c) Una dirección de ejemplo | **(a)**. No bloquea la Fase A esperando la respuesta y no muestra datos inventados. (c) podría quedar a la vista de los estudiantes. La dirección se le pide igual a la referente (§10.1) |
 | D-06 | ¿Cómo se valida el correo? | (a) `TEXTO` con una validación extra para las claves `contacto.*.email` · (b) Un tipo nuevo `EMAIL` en `parametro_tipo_enum` | **(a)**. (b) necesita `ALTER TYPE … ADD VALUE` en PostgreSQL (no se revierte con un downgrade simple) y un caso más en el frontend, para dos claves |
 | D-07 | ¿Hace falta `GET /config/sedes`? | (a) Sí · (b) No: cada frontend lee las claves con `GET /parametros/{clave}` | **(a)**. El portal, el aviso de anticipación y los calendarios necesitan los mismos datos; con (b) cada perfil depende de los nombres de las claves y hace seis pedidos |
-| D-08 | ¿Quién edita los parámetros de una sede? | (a) Sólo el `SUPERADMIN` (D-05 de SPEC-01) · (b) También el `ADMIN_LOCAL` de esa sede | **(a)**. (b) necesita autorización por clave, que hoy no existe. Se revisa si la referente lo pide (§10.1) |
+| D-08 | ¿Quién edita los parámetros de una sede? | (a) Sólo el `SUPERADMIN` (D-05 de SPEC-01) · (b) También el `ADMIN_LOCAL`, sólo el horario de su sede | **(b)** desde la v1.1.0: lo pidió la referente (§10.1, pregunta 4). Hasta la v1.0.1 regía (a) |
 | D-09 | GLO-02 habla de "días y horarios" de cierre: ¿se configuran los días de atención? | (a) No en esta versión: los días de cierre se cargan como bloqueos (GLO-04) y se le pregunta a la referente · (b) Un parámetro de días de atención por sede | **(a)**. Hoy ningún módulo controla el día de la semana y `config` no tiene un tipo lista. Si la referente confirma que los laboratorios no abren algunos días, va en una versión siguiente |
 | D-10 | ¿La delegación temporal del Superadministrador (ADR-022 g) entra en este spec? | (a) No: spec propio · (b) Sí, como Fase C | **(a)**. Cambia `require_roles`, `resolver_alcance_sede` y el `token_version`, necesita su propia revisión de seguridad y no destraba a nadie. Este spec tiene que salir rápido porque lo esperan tres perfiles |
 | D-11 | ¿La CLI `crear-superadmin` exige el teléfono? | (a) Sí · (b) No: el Superadministrador inicial lo carga después en Mi perfil | **(a)**. Con (a) ninguna cuenta nueva queda sin teléfono, y la migración a `NOT NULL` (RN-87) sólo depende de las cuentas viejas |
 | D-12 | ¿Cómo se entrega? | (a) Fase A y Fase B en PRs separados, la A primero · (b) Todo junto | **(a)**. La A destraba a tres perfiles; la B no depende de nada y no tiene migración |
+| D-13 | ¿Dónde se guarda el correo general del laboratorio? | (a) Clave `contacto.general.email` · (b) Repetirlo en las dos sedes | **(a)**: la referente pidió uno por sede **más** uno general, y el panel no crea claves: hace falta una migración |
 
 ### 10.1 Preguntas para la referente
 
-1. ¿Cuál es el horario de atención real de cada laboratorio (Ushuaia y Río Grande)? (D-03). **Respuesta parcial (2026-11-11):** Ushuaia va a extender su horario y Río Grande lo mantiene; faltan las horas exactas y desde cuándo rige el de Ushuaia
-2. ¿Qué dirección de correo se muestra para cada sede cuando una solicitud no cumple la anticipación mínima? ¿Es una sola para el laboratorio? (D-04, D-05)
-3. ¿Hay días de la semana en que algún laboratorio no abre (por ejemplo, sábados)? (D-09)
-4. ¿Los Administradores Locales tienen que poder cambiar el horario de su sede, o sólo la Superadministradora? (D-08)
+1. ¿Cuál es el horario de atención real de cada laboratorio (Ushuaia y Río Grande)? (D-03). **Respuesta parcial (2026-11-11):** Ushuaia va a extender su horario y Río Grande lo mantiene; faltaban las horas. **Respuesta (diciembre de 2026):** Ushuaia de 9 a 16 y Río Grande de 10 a 17. Falta desde cuándo rige
+2. ¿Qué dirección de correo se muestra para cada sede cuando una solicitud no cumple la anticipación mínima? ¿Es una sola para el laboratorio? (D-04, D-05) **Respuesta:** una por sede y una general. Falta dónde se muestra la general
+3. ¿Hay días de la semana en que algún laboratorio no abre (por ejemplo, sábados)? (D-09) **Respuesta:** sólo se atiende en días hábiles; va en SPEC-15
+4. ¿Los Administradores Locales tienen que poder cambiar el horario de su sede, o sólo la Superadministradora? (D-08) **Respuesta:** sí, el de su sede
 
 ---
 
@@ -366,6 +370,7 @@ Verificada el 2026-11-18 contra `develop` (backend `d5c38f7`, frontend `5d1278d`
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | **Aprobado.** Respuestas de la referente: el `ADMIN_LOCAL` edita el horario de su sede (RN-85, D-08, AC-111, AC-199) y se agrega el correo general (RN-139, D-13, AC-198). El horario y los correos se cargan en el panel, sin migración |
 | 1.0.1 | 2026-11-25 | Perfil 1 (con asistencia de IA) | Seguimiento, sin cambios de contrato: H2 hecho por el Perfil 3 (backend PR #47, revisado y aprobado por el Perfil 1); EC-51 ya no aplica a `loans`. Siguen H1 y H3 (DT-33) |
 | 1.0.0 | 2026-11-18 | Perfil 1 (con asistencia de IA) | **`IMPLEMENTADO`**, sin cambios de contrato. Cierre (C-01): §12 con los archivos de test de cada fila, los bordes sin test propio y el estado de H1…H3, verificada contra `develop` (backend `d5c38f7`, frontend `5d1278d`) |
 | 1.0.0 | 2026-11-11 | Perfil 1 | **Aprobado**, con las recomendaciones de §10 (D-01…D-12). Suma la respuesta parcial a la pregunta 1 de §10.1: Ushuaia extiende su horario y Río Grande lo mantiene, lo que confirma la necesidad de horarios distintos por sede (G-1). Plan y tareas en `plan.md` y `tasks.md` |

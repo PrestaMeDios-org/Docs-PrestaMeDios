@@ -2,10 +2,10 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Spec** | `specs/09-config-sedes-telefono/spec.md` (v1.0.0, `APROBADO` el 2026-11-11) |
-| **Estado del plan** | `COMPLETADO` el 2026-11-18 — v1.0.0, aprobado por el Perfil 1 el 2026-11-11. Queda la fila "Cuando H1…H3 estén en `develop`" de §7, que depende de los otros perfiles (DT-33) |
+| **Spec** | `specs/09-config-sedes-telefono/spec.md` (v1.1.0, `APROBADO` el 2026-12-22; v1.0.0, el 2026-11-11) |
+| **Estado del plan** | v1.1.0 `EN CURSO` desde el 2026-12-22: §9, horario editable por el `ADMIN_LOCAL` y correo general. v1.0.0 `COMPLETADO` el 2026-11-18, aprobado por el Perfil 1 el 2026-11-11. Queda la fila "Cuando H1…H3 estén en `develop`" de §7, que depende de los otros perfiles (DT-33) |
 | **Perfil** | 1 |
-| **Entrega** | Dos PRs de backend y dos de frontend: primero la Fase A y después la B (D-12) |
+| **Entrega** | Dos PRs de backend y dos de frontend: primero la Fase A y después la B (D-12). La v1.1.0 suma uno de cada uno (§9.1) |
 
 ---
 
@@ -199,10 +199,66 @@ Primera tarea de la fase, antes de cambiar los esquemas:
 
 ---
 
-## 9. Historial
+## 9. Versión 1.1.0 — Horario editable por el `ADMIN_LOCAL` y correo general
+
+Cubre RN-85 y D-08 (AC-111, AC-199), y RN-139 y D-13 (AC-198). §1 a §8 describen la v1.0.0 y no cambian.
+
+### 9.1 Ramas
+
+| Repo | Rama | Sale de | Motivo |
+| --- | --- | --- | --- |
+| Backend | `feat/config-horario-admin-local` | `feat/delegacion` (`6917b83`) | Los PR de SPEC-12 y SPEC-13 siguen abiertos y tocan `config/service.py`, `config/seed.py` y la cadena de migraciones |
+| Frontend | `feat/config-horario-admin-local` | `feat/delegacion` (`c7c5467`) | Mismo apilado; `configApi.ts` cambió en SPEC-13 |
+
+Los dos entran después de la pila de SPEC-13, y el de backend antes que el de frontend. Sin dependencias nuevas.
+
+### 9.2 Migración
+
+`0029_config_contacto_general.py`, con `down_revision = "0026_users_delegacion"`. Inserta `contacto.general.email` (`TEXTO`, `""`, editable, versión 1) con SQL con parámetros y una copia congelada en `CLAVES_NUEVAS`, como `0026`. El downgrade la borra, y su historial se borra por `ON DELETE CASCADE`.
+
+> **Dos cabezas con SPEC-14.** `0027_notes_init` (`feat/notas`) también cuelga de `0026`, y `0028_audit_parametro` cuelga de `0027`. Cada rama por separado tiene una sola cabeza, pero juntas quedan dos. **La segunda rama en entrar tiene que reencadenar su `down_revision`:** si SPEC-14 entra antes, `0029` pasa a colgar de su última migración; si entra antes esta, `0027` pasa a colgar de `0029_config_contacto_general`. Antes de mergear, `alembic heads` muestra una sola cabeza. Va a haber conflicto en `config/seed.py` y `test_semilla.py`, porque `0028` también suma una clave (`auditoria.max_dias_consulta`): quedan las dos, en el orden de la cadena.
+
+### 9.3 Backend
+
+| Archivo | Acción | Contenido |
+| --- | --- | --- |
+| `alembic/versions/0029_config_contacto_general.py` | Crear | §9.2 |
+| `app/modules/config/seed.py` | Modificar | La clave nueva, al final |
+| `app/modules/config/service.py` | Modificar | `_puede_editar(actor, clave)`: `SUPERADMIN` → todo, salvo `delegacion.*` si es delegado (SPEC-13 RN-116); `ADMIN_LOCAL` → las dos claves de horario de `actor.sede`; el resto → no. `actualizar` la llama antes de cualquier consulta, así que una clave inexistente también responde `403` a un `ADMIN_LOCAL` |
+| `app/modules/config/router.py` | Modificar | El `PUT` admite `ADMIN_LOCAL` y `SUPERADMIN`; docente y estudiante siguen en `403` por `require_roles` |
+| `tests/config/test_semilla.py` | Modificar | Suma `0029` a la reconstrucción |
+| `tests/config/test_parametros.py` | Modificar | `test_solo_superadmin_escribe` suponía que el `ADMIN_LOCAL` no edita nada: queda para el resto de las claves (AC-29) |
+| `tests/config/test_sedes.py` | Modificar | AC-111 y AC-198 |
+| `tests/config/test_migracion_0029.py` | Crear | AC-198 (parte de la migración) y ciclo upgrade → downgrade → upgrade (P7.4) |
+| `README.md` | Modificar | Quién edita qué, la clave nueva y la fila del `PUT` |
+
+La validación del correo no cambia: `_CORREO_CONTACTO_RE` ya reconoce `contacto.general.email`. `datos_de_sede`, `datos_de_sedes` y `GET /config/sedes` tampoco, porque leen por clave exacta.
+
+### 9.4 Frontend
+
+| Archivo | Acción | Contenido |
+| --- | --- | --- |
+| `src/features/config/services/permisos.ts` | Crear | `puedeEditarParametro(usuario, parametro)`, espejo de RN-85, con el mapa de sede a segmento |
+| `src/features/config/services/permisos.test.ts` | Crear | AC-199 |
+| `src/features/config/services/configApi.test.ts` | Modificar | `esCorreoContacto("contacto.general.email")` |
+| `src/features/config/pages/ParametersPage.tsx` | Modificar | "Editar" según `puedeEditarParametro`; el aviso superior le dice al `ADMIN_LOCAL` que puede cambiar el horario de su sede |
+| `README.md` | Modificar | Fila de `config` |
+
+El botón sólo refleja el permiso: lo controla el backend.
+
+### 9.5 Verificación
+
+- Backend: `pytest -q` completo, `alembic heads` y el ciclo de la migración (lo corre `tests/test_migraciones.py`).
+- Frontend: `npm run typecheck`, `npm run build` y `npm test`; recorrido en el navegador como `ADMIN_LOCAL` y como `SUPERADMIN`.
+- Después del merge: el `SUPERADMIN` o cada `ADMIN_LOCAL` carga el horario en el panel (Ushuaia de 9 a 16, Río Grande de 10 a 17) y el `SUPERADMIN`, los correos. No va en la migración (spec §13, v1.1.0).
+
+---
+
+## 10. Historial
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | §9: plan de SPEC-09 v1.1.0 (RN-85, RN-139, D-08, D-13). El historial pasa a §10 |
 | 1.0.0 | 2026-11-18 | Perfil 1 | **Completado.** Los dos PRs de backend y los dos de frontend están en `develop`; documentación de §7 al día en el PR de cierre a `Docs-PrestaMeDios` |
 | 1.0.0 | 2026-11-11 | Perfil 1 | **Aprobado**, sin cambios de contenido respecto de la v0.1.0 |
 | 0.1.0 | 2026-11-11 | Perfil 1 (con asistencia de IA) | Plan inicial sobre SPEC-09 v1.0.0 |
