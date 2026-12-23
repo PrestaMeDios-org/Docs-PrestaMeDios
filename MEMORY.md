@@ -12,11 +12,11 @@
 >
 > Al cerrar algo, se saca de aquí y se archiva allá (fila de coordinación a `docs/coordinacion.md` §2, deuda resuelta a `docs/bitacora.md` §2). Una fila por ítem y en una línea: los detalles van en el spec o en el archivo de detalle.
 
-> **Última actualización:** 2026-12-22 · Perfil 1 (respuestas de la referente, Docs PR \#73: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0). Antes, el 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
+> **Última actualización:** 2026-12-22 · Perfil 1 (SPEC-14 v1.0.0 y ADR-032, Docs PR \#70). Antes, ese mismo día · Perfil 1 (respuestas de la referente, Docs PR \#73: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0). Antes, el 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
 
 ---
 
-## 1\. Estado actual (al 2026-12-15; SPEC-05, 09, 13 y 15 al 2026-12-22)
+## 1\. Estado actual (al 2026-12-15; SPEC-05, 09, 13, 14 y 15 al 2026-12-22)
 
 | Ítem | Valor |
 | :---- | :---- |
@@ -27,13 +27,14 @@
 | Constitución | v1.1.0 vigente, **sin ratificación del equipo registrada**. Enmienda 1.1.1 propuesta (ADR-019, ADR-021) |
 | Entorno local | Python ≥ 3.11 (validado con 3.12 y 3.14) · PostgreSQL con `btree_gist` (validado con 16 y 18) · base de tests `prestamedios_test` |
 | Último conteo de tests | Backend: 963 en `develop` con SPEC-06 Fase C (2026-12-08) y 1054 en la rama de SPEC-13 Fase B (backend PR \#59, 2026-12-15). Frontend: 268 (2026-12-08) |
-| Numeración | `spec-07` reservado para `assistant` (Perfil 5, IA-01…IA-03). La migración `0025` es de SPEC-06 Fase C y la `0026` de SPEC-13 Fase B; la `0027` y la `0028` están reservadas para SPEC-14 (Docs PR \#70). SPEC-09 v1.1.0 y SPEC-15 toman la primera libre al abrir su PR |
+| Numeración | `spec-07` reservado para `assistant` (Perfil 5, IA-01…IA-03). La migración `0025` es de SPEC-06 Fase C y la `0026` de SPEC-13 Fase B; la `0027` (Fase A) y la `0028` (Fase C) son de SPEC-14. SPEC-09 v1.1.0 y SPEC-15 toman la primera libre al abrir su PR |
 
 ### Specs
 
 | Spec | Módulo · Perfil | Estado | Qué falta |
 | :---- | :---- | :---- | :---- |
 | SPEC-15 | `config` · P1 | `APROBADO` v1.0.0 (2026-12-22), sin implementar: calendario de feriados, asuetos y cierres por sede; los equipos se retiran y se devuelven sólo en días hábiles (GLO-03, PRE-06) | `plan.md` y `tasks.md`; implementación; CD-01 (`loans`) y CD-02 (`spaces`) |
+| SPEC-14 | `notes`, `audit` · P1 | `APROBADO` v1.0.0 (2026-12-15, ADR-032). Fase A, anotaciones (GLO-05, migración `0027`), en PR borradores apilados sobre SPEC-13 Fase B (backend PR \#60, frontend PR \#45). Fase B, verificar USR-06 y USR-07, sin empezar. Fase C, auditoría global (USR-08, migración `0028`), en desarrollo | Merge de la Fase A; Fases B y C; CH-01…CH-06 (`loans`, `spaces`); Q-01…Q-06 |
 | SPEC-13 | `users`, `config`, `core` · P1 | `APROBADO` v1.1.1 (2026-12-22, ADR-030), con las respuestas de la referente. Implementado en PR borradores apilados sobre SPEC-12 Fase B: Fase A, sanciones (USR-09, migración `0024`, backend PR \#58, frontend PR \#43); Fase B, delegación (GLO-01, migración `0026`, backend PR \#59, frontend PR \#44) | CI cuando los PR apunten a `develop`; revisión y merge; recorridos manuales; confirmar los puntos de §6, pregunta 2 |
 | SPEC-12 | sesión por pestaña · P1 | `APROBADO` v1.0.4 (ADR-028). Fase A (API sin caché) en `develop` (backend PR \#51, frontend PR \#35). Fase B (cierre de sesión en el servidor, migración `0023`) en revisión (backend PR \#57, frontend PR \#42) | Recorridos manuales de AC-135 y AC-136; merge de la Fase B |
 | SPEC-11 | despliegue y CI · P1 | `APROBADO` v1.0.0 (ADR-027). Bloques A a D en `develop` (backend PR \#41, \#42 y \#45; frontend PR \#30 y \#31) | Pruebas de `deploy/` con cuentas reales (CD-02…CD-06), instalación en el Laboratorio (bloque E), propuesta de D-05, P-01…P-05 |
@@ -47,7 +48,7 @@
 | SPEC-02 | integración de seguridad · P1 | `IMPLEMENTADO` v1.0.1 (2026-10-08) | — |
 | SPEC-01 | `core`, `users`, `config` · P1 | `IMPLEMENTADO` v1.0.0 (2026-10-07) | — |
 
-**Requisitos sin spec:** Perfil 1, USR-06…08 y GLO-05 · Perfil 3, PRE-08, PRE-11, PRE-16 y PRE-20 (Fases 4 y 5 de SPEC-05) · Perfil 5, IA-01…IA-03 (SPEC-07, `assistant` no iniciado).
+**Requisitos sin spec:** Perfil 3, PRE-08, PRE-11, PRE-16 y PRE-20 (Fases 4 y 5 de SPEC-05) · Perfil 5, IA-01…IA-03 (SPEC-07, `assistant` no iniciado).
 
 El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.md` §3.
 
@@ -59,6 +60,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 | ID | Fecha | Decisión | Estado |
 | :---- | :---- | :---- | :---- |
+| ADR-032 | 2026-12-15 | SPEC-14: anotaciones `PERSONAL` o `EQUIPO` (GLO-05), USR-06 y USR-07 sin duplicar "Mis solicitudes", y auditoría que une la función `movimientos` de cada módulo (USR-08) | Vigente |
 | ADR-031 | 2026-12-08 | SPEC-06 Fase C: correo de los avisos y alertas de vencimiento desde `notifications`, con funciones públicas de `users` (C-N08) y `loans` (C-N09) | Vigente; faltan C-N08 y C-N09 |
 | ADR-030 | 2026-12-01 | SPEC-13: sanciones (USR-09) y delegación temporal materializada del Superadministrador (GLO-01) | Vigente; valores actualizados por SPEC-13 v1.1.1 |
 | ADR-029 | 2026-11-27 | SPEC-06 v1.1.0 adopta la portada del comunicado (M-02 de SPEC-10) | Vigente; falta sumarla a NOV-02 en el ERS |
@@ -139,6 +141,9 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 | :---- | :---- | :---- | :---- |
 | 2026-12-22 | P1 → P3 | **SPEC-15 CD-01:** versión nueva de SPEC-05 para rechazar retiros y devoluciones en días no hábiles (`422 DIA_NO_HABIL`), al pedir, aprobar y ajustar. Espera las funciones de `config` | Abierto |
 | 2026-12-22 | P1 → P4 | **SPEC-15 CD-02:** evaluar si la disponibilidad de `spaces` usa el mismo calendario. No bloquea | Abierto |
+| 2026-12-15 | P1 → P3 | **SPEC-14 CH-01, CH-02, CH-04:** función `movimientos` de `loans` para la auditoría; cancelar una orden aprobada sin retirar y vista de equipos retirados, sólo si lo confirma la referente | Abierto |
+| 2026-12-15 | P1 → P4 | **SPEC-14 CH-03, CH-05, CH-06:** confirmar que "Mis reservas" muestra las pasadas; función `movimientos` de `spaces`; historial de transiciones de las reservas con actor | Abierto |
+| 2026-12-15 | P1 → todos | **SPEC-14 CH-07:** la pantalla "Historial de Solicitudes" pasa a llamarse "Auditoría" | Informativo |
 | 2026-12-08 | P5 → P1 | **C-N08**, **C-N10:** `emails_por_ids(db, ids)` en `users/service.py` para `enviar-correos` (SPEC-06 §6.4.5); sin ella el comando sale con código 2. Los tipos de SPEC-13 ya están en `notifications` | Abierto |
 | 2026-12-08 | P5 → P3 | **C-N09:** `lineas_entregadas_hasta(db, hasta)` en `loans/service.py` para `avisar-vencimientos` (SPEC-06 §6.4.5, D-N12) | Abierto |
 | 2026-12-05 | P5 → P3, P4 | `crear_notificacion` ya está en `develop`: llamarla desde `loans` (C-N01) y `spaces` (C-N02), dentro de la transacción (SPEC-06 §6.3) | Abierto |
@@ -174,6 +179,10 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
    - ¿El contador de llamados vuelve a cero al convertirse en falta? (sí; Q-01) ¿Las faltas que causaron una suspensión automática dejan de contar? (sí; Q-04)
 3. Horario y correo (SPEC-09 §10.1): ¿desde cuándo rigen los horarios informados? ¿Dónde se muestra el correo general del laboratorio?
 4. Días no hábiles (SPEC-15 Q-01): ¿los asuetos y licencias valen siempre para las dos sedes? (por defecto, se elige la sede en cada carga)
+5. Panel, historial y anotaciones (SPEC-14 §11.1). Entre paréntesis, lo que rige mientras tanto:
+   - ¿"Cancelar solicitudes en curso" incluye una orden aprobada que todavía no se retiró? (sólo pendientes; Q-01)
+   - ¿"Equipos utilizados" es la lista de órdenes o cada equipo retirado? (la lista de órdenes; Q-02)
+   - Si un administrador se va, ¿sus notas personales pasan a alguien? (no, quedan inaccesibles; Q-03)
 
 > Respondidas en diciembre de 2026 (Docs PR \#73): las faltas se reinician con el año calendario; la suspensión dura 1 mes; la demora y el no retiro son llamado de atención; romper o perder un equipo es falta directa; la delegación dura hasta 90 días (SPEC-13). Ushuaia atiende de 9 a 16 y Río Grande de 10 a 17; hay un correo por sede y uno general; el Administrador Local edita el horario de su sede (SPEC-09). Sólo se retira y se devuelve en días hábiles (SPEC-15).
 
@@ -187,6 +196,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 La bitácora completa está en `docs/bitacora.md` §1. Cada tarea relevante agrega allá una fila **arriba** (fecha, perfil, evento) y actualiza la línea "Última actualización" de este archivo. Últimos eventos:
 
+- 2026-12-22 · P1 · SPEC-14 v1.0.0 en `main` (Docs PR \#70), con ADR-032 y sus pedidos.
 - 2026-12-22 · P1 · Respuestas de la referente: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0 aprobados (Docs PR \#73).
 - 2026-12-15 · P1 · H2 de SPEC-12 cerrado: el paso de la caché va en `docs/operacion.md` §5.2 y §9.3.
 - 2026-12-15 · P1 · Revisión de los pedidos de §5 contra `develop`: 15 cerrados en `docs/coordinacion.md` §2.
