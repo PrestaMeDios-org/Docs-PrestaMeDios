@@ -1,10 +1,10 @@
 # Perfiles del equipo — Guía de trabajo con agentes de IA
 
-> **Versión:** 1.6.0 · **Fecha:** 2026-12-01 · **Mantiene:** Perfil 1
+> **Versión:** 1.6.1 · **Fecha:** 2026-12-22 · **Mantiene:** Perfil 1
 
 > **Subordinado a:** `docs/constitution.md` → `AGENTS.md`. Ante cualquier diferencia, prevalecen esos documentos. Este archivo **no** agrega reglas: indica qué le toca a cada perfil y cómo arrancar a trabajar con un agente de IA.
 
-> Estado del código verificado contra `develop` de ambos repositorios y los PR de los tres repositorios al 2026-12-01 (§4 y §5).
+> Estado del código verificado contra `develop` de ambos repositorios y los PR de los tres repositorios al 2026-12-01 (§4 y §5); el del Perfil 1 (§4), al 2026-12-22.
 
 ---
 
@@ -90,8 +90,9 @@
 | Estado | Detalle |
 | :---- | :---- |
 | Implementado | SPEC-01 y SPEC-02: registro, login JWT, cuatro roles, aislamiento de sede, directorio y aprobación de cuentas, edición de perfil, cambio obligatorio de contraseña, parámetros con historial. SPEC-03: `datos_publicos_por_ids` para otros módulos; recuperación de contraseña por email (USR-02) con el transporte de correo `app/core/email.py`; módulo `files` (foto de perfil USR-03 y PDF de aval PRE-05); renovación deslizante de la sesión con tope de 8 h y "Cerrar todas mis sesiones". SPEC-09: horario y correo de contacto por sede (GLO-03, ADR-022 a y c), con `datos_de_sede` y `GET /config/sedes` (backend PR #35, frontend PR #26), y teléfono obligatorio (USR-05, ADR-022 b; backend PR #38, frontend PR #27). Frontend de login, registro, recuperación de contraseña, perfil con foto, gestión de usuarios y parámetros. Tema claro/oscuro (GLO-06, parcial). SPEC-11: contenedores, CI en cada PR, código de producción (`ENTORNO`, `/health/db`, IP real, límite diario de correos) y `deploy/` (backend PR #41, #42 y #45; frontend PR #30 y #31). SPEC-12 Fase A: API sin caché y sesión del dueño del token (backend PR #51, frontend PR #35) |
-| Pendiente | USR-06 (panel de solicitudes propias) · USR-07 (historial de actividad) · USR-08 (auditoría global) · USR-09 (llamados de atención, faltas y suspensión automática) y delegación temporal del rol de Superadministrador (GLO-01): SPEC-13 v1.0.0 `APROBADO` el 2026-12-01 (ADR-030), plan y tareas aprobados · GLO-05 (notas privadas) · borrar las claves globales de horario cuando H1…H3 estén en `develop` (DT-33) y pasar `usuarios.telefono` a `NOT NULL` cuando no queden nulos (DT-34) · SPEC-11: probar `deploy/` con cuentas reales (túnel, R2, Healthchecks.io, tags y una VM; CD-02…CD-06), instalar en la computadora del laboratorio (bloque E, espera P-01…P-04) y proponer la protección de ramas (D-05) · SPEC-12: recorrido manual de AC-135 y Fase B (cierre de sesión en el servidor, migración `0023`) · entrega de `develop` a `staging` y `main` · plan por sprint en `docs/planificacion-mesa-febrero.md` |
-| Depende de otros perfiles | USR-06, USR-07 y USR-08 consumen datos de `loans` y `spaces`. Necesitan que esos módulos expongan funciones de lectura (ver §5) |
+| En curso | En PR, apilados en este orden: SPEC-12 Fase B, cierre de sesión en el servidor (migración `0023`, backend PR #57, frontend PR #42) · SPEC-13 v1.1.1, sanciones (USR-09, `0024`, backend PR #58, frontend PR #43) y delegación temporal del Superadministrador (GLO-01, `0026`, backend PR #59, frontend PR #44) · sobre la delegación, SPEC-14 Fase A, anotaciones (GLO-05, `0027`, backend PR #60, frontend PR #45) y SPEC-09 v1.1.0, horario editable por el `ADMIN_LOCAL` y correo general (`0029`, backend PR #63, frontend PR #46). Aparte: `emails_por_ids` para SPEC-06 (C-N08, backend PR #61) y tope de sesión de SPEC-03 v1.1.1 (backend PR #62) |
+| Pendiente | SPEC-14: Fase B, verificar USR-06 (panel de solicitudes) y USR-07 (historial de actividad), y Fase C, auditoría global (USR-08) · SPEC-15, días hábiles y cierres: plan, tareas e implementación · borrar las claves globales de horario cuando H1…H3 estén en `develop` (DT-33) y pasar `usuarios.telefono` a `NOT NULL` cuando no queden nulos (DT-34) · SPEC-11: probar `deploy/` con cuentas reales (túnel, R2, Healthchecks.io, tags y una VM; CD-02…CD-06), instalar en la computadora del laboratorio (bloque E, espera P-01…P-04) y proponer la protección de ramas (D-05) · SPEC-12: recorrido manual de AC-135 y AC-136 · entrega de `develop` a `staging` y `main` · plan por sprint en `docs/planificacion-mesa-febrero.md` |
+| Depende de otros perfiles | USR-06, USR-07 y USR-08 consumen datos de `loans` y `spaces`. Los pedidos están en SPEC-14 §12 (CH-01…CH-06) |
 
 **Prompt de arranque:**
 
@@ -243,6 +244,7 @@ estado BORRADOR, y no escribas código hasta que yo lo apruebe.
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.6.1 | 2026-12-22 | Estado del Perfil 1 (§4) al día: SPEC-09 v1.1.0, SPEC-12 Fase B, SPEC-13 y SPEC-14 Fase A en PR; SPEC-15 aprobado |
 | 1.6.0 | 2026-12-01 | Estado de los cinco perfiles al día con `develop` y los PR al 2026-12-01 (§4): SPEC-11 bloques A a D y SPEC-12 Fase A del Perfil 1; SPEC-04 completo; Fase 3 de `loans` con el backend en `develop`; SPEC-06 Fases A y B (pedido D-02 del Perfil 5). Interfaz de notificaciones publicada (§5). La cabecera vuelve a coincidir con el historial (decía 1.4.0) |
 | 1.5.0 | 2026-11-22 | SPEC-11 (despliegue y CI) aprobado (Perfil 1): pendiente del Perfil 1 al día (§4) |
 | 1.4.1 | 2026-11-24 | Perfil 3 al día: aval y frontend de las Fases 1 y 2 en `develop`; siguen el horario por sede y la Fase 3 |
