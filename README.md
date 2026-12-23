@@ -12,7 +12,7 @@ Documentación compartida del proyecto PrestaMeDios: ERS, Constitución, reglas 
 | `MEMORY.md` | Estado vigente, índice de decisiones (ADR), deuda técnica abierta y pedidos abiertos entre perfiles |
 | `docs/decisiones.md` · `docs/coordinacion.md` · `docs/bitacora.md` | Detalle de `MEMORY.md`: texto completo de los ADR, de los pedidos entre perfiles (abiertos y cerrados) y el historial del proyecto |
 | `specs/NN-<slug>/` | `spec.md`, `plan.md` y `tasks.md` de cada spec |
-| `workspace/` | Plantillas para la raíz del workspace: `CLAUDE.md`, `opencode.json` y `AGENTS.md` |
+| `workspace/` | Plantillas para la raíz del workspace: `CLAUDE.md`, `opencode.json`, `AGENTS.md` y las skills de Claude Code (`.claude/skills/`) |
 
 ## Armar el workspace
 
@@ -24,6 +24,7 @@ git clone https://github.com/PrestaMeDios-org/Docs-PrestaMeDios.git
 git clone https://github.com/PrestaMeDios-org/Backend-PrestaMeDios.git
 git clone https://github.com/PrestaMeDios-org/Frontend-PrestaMeDios.git
 cp Docs-PrestaMeDios/workspace/CLAUDE.md Docs-PrestaMeDios/workspace/opencode.json Docs-PrestaMeDios/workspace/AGENTS.md .
+mkdir -p .claude && cp -r Docs-PrestaMeDios/workspace/.claude/skills .claude/
 ```
 
 El último paso copia a la raíz los archivos que hacen que el agente, abierto ahí, cargue `Docs-PrestaMeDios/AGENTS.md` al iniciar, sin tener que ir a buscarlo:
@@ -33,12 +34,14 @@ El último paso copia a la raíz los archivos que hacen que el agente, abierto a
 | `CLAUDE.md` | Claude Code | Incluye `Docs-PrestaMeDios/AGENTS.md` con `@` |
 | `opencode.json` | OpenCode | Lo declara en `instructions` |
 | `AGENTS.md` | Copilot y otras | Puntero de respaldo: le pide al agente que lo lea |
+| `.claude/skills/` | Claude Code | Skills del equipo. Hoy: `/revisar-prs` (revisa los PR abiertos de los tres repos, comenta sin firma de IA, ordena el merge y mergea sólo con un sí explícito) |
 
 Si alguna plantilla cambia en este repo, volvé a copiarla. Abrí el agente siempre en la raíz: dentro de Backend o Frontend no ve la documentación.
 
 ```
 Proyecto-PrestaMeDios/
 ├── CLAUDE.md · opencode.json · AGENTS.md   ← copias locales (no versionadas)
+├── .claude/skills/                         ← copias locales (no versionadas)
 ├── Docs-PrestaMeDios/
 ├── Backend-PrestaMeDios/
 └── Frontend-PrestaMeDios/
