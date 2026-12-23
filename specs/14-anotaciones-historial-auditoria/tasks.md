@@ -31,6 +31,7 @@
 - [ ] **A-05 · Cierre del backend A.** README (módulo y endpoints); `pytest -q` completo; cobertura de `notes` ≥ 90 % (NFR-34); PR.
   *Verificación:* CI en verde.
   ⏳ 2026-12-15: README actualizado; `pytest -q` completo 1077 en verde (9 tests de `users` fallaron en la primera corrida por otra corrida simultánea sobre la misma base y pasaron solos); cobertura de `notes` 99 %. Falta el PR.
+  ✔ 2026-12-15 (segunda pasada): el filtro por una etiqueta inválida (`#`, más de 30 caracteres) respondía `500`; ahora `422 VALIDACION`. Tests nuevos de EC-75 (el delegado ve las dos sedes y al revocar vuelve a la suya), EC-76/RN-127 (el autor que deja de ser administrador) y del filtro inválido: 33 en `tests/notes`. `notes` registrado en `tests/conftest.py`; filas del README fuera del bloque de usuarios. `pytest -q` completo: 1088 en verde, cobertura de `notes` 99 %, una sola cabeza (`0027`). Sin commitear, encima de `1653ec3`.
 
 ## Bloque A-F — Notas (frontend `feat/notas`)
 
@@ -41,6 +42,7 @@
 - [ ] **AF-03 · Recorrido y PR.** AC-189 en el navegador integrado con dos administradores de sedes distintas y un `SUPERADMIN`; tema claro y oscuro (SPEC-10).
   *Verificación:* capturas en el PR.
   ⏳ 2026-12-15: recorrido en el navegador integrado con un Administrador Local de Ushuaia y notas cargadas por un Superadministrador: ve la del equipo de ambas sedes sin "Editar" ni "Archivar", no ve la personal del Superadministrador ni su etiqueta; crea una nota del equipo (etiquetas normalizadas), filtra por etiqueta y archiva. Se corrigió que el chip de la etiqueta filtrada desaparecía al archivar su última nota. Falta el modo oscuro, un administrador de Río Grande y el PR. `npm test` (300), `typecheck` y `build` en verde.
+  ✔ 2026-12-15 (segunda pasada, base aparte con cuatro administradores): el autor de Ushuaia crea una nota del equipo y una personal, filtra por etiqueta, busca, edita, archiva y desarchiva; con una edición cambiada en otra pestaña recibe el aviso del `409`, conserva su texto y guarda al segundo intento. Otro administrador de Ushuaia ve la del equipo sin "Editar" ni "Archivar" y no ve la personal; el de Río Grande no ve ninguna; el Superadministrador ve la del equipo con "Archivar" y sin "Editar", y crea una de "Ambas sedes" que el de Río Grande sí ve. Sin errores de consola salvo el `409` esperado. Falta el modo oscuro (el panel del navegador estaba oculto, sin capturas) y el PR.
 
 ## Bloque B — Verificación de USR-06 y USR-07 (Docs)
 
