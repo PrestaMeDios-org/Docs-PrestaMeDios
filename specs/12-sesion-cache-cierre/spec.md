@@ -5,7 +5,7 @@
 | **ID** | SPEC-12 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
 | **Estado** | `APROBADO` — 2026-11-24 por el Perfil 1, con las recomendaciones de §10 (D-01…D-08; ADR-028). v1.0.3 aprobada el 2026-12-11 (§5.2 y RN-99) |
-| **Versión** | 1.0.3 |
+| **Versión** | 1.0.4 |
 | **Requisitos cubiertos** | USR-01 ("determinando sus permisos y vistas en base a su rol"), Constitución P4 (seguridad por defecto) y P6 (privacidad: datos personales sólo a quien corresponde), ADR-015 (computadoras compartidas: cerrar la pestaña cierra la sesión) |
 | **Responde a** | Hallazgo del 2026-11-24, en la preparación de demos: una pestaña duplicada muestra la vista y los datos de otro usuario (§2.3) |
 | **Depende de** | SPEC-01 v1.0.0, SPEC-02 v1.0.1 y SPEC-03 v1.1.0 (B3, renovación de sesión), `IMPLEMENTADO`, en `develop` |
@@ -168,7 +168,7 @@ La migración es reversible (el downgrade borra la tabla) y el modelo se registr
 | --- | --- |
 | RN-97 | "Cerrar sesión" (menú de la cuenta y pantalla de cambio obligatorio de contraseña) guarda el token, borra `sessionStorage` y muestra el login sin esperar; después manda `POST /auth/logout` con ese token. Si el pedido falla (sin conexión, `401`), no se muestra error: la sesión local ya se cerró y el token vence solo |
 | RN-98 | Al cerrar sesión, la pestaña publica `{ tipo: "cierre", sid }` en el `BroadcastChannel` `prestamedios.sesion`. Toda pestaña cuyo token tenga ese `sid` cierra la sesión con el aviso "Cerraste esta sesión en otra pestaña. Iniciá sesión nuevamente." Si el navegador no tiene `BroadcastChannel`, la otra pestaña se entera en su próximo pedido (RN-96) |
-| RN-99 | Los cierres automáticos (vencimiento por inactividad, `401 TOKEN_*`) no llaman a `POST /auth/logout`: el token ya no vale. Publican en el canal sólo los que valen para toda la sesión: `401 TOKEN_SESION_CERRADA`, `TOKEN_REVOCADO` y `TOKEN_SESION_MAXIMA`. El vencimiento del token de la pestaña (por inactividad o `401 TOKEN_EXPIRADO`) y un token inválido no publican: una copia puede tener un token renovado y vigente con el mismo `sid` (EC-67, v1.0.3) |
+| RN-99 | Los cierres automáticos (vencimiento por inactividad, `401 TOKEN_*`) no llaman a `POST /auth/logout`: el token ya no vale. Publican en el canal sólo los que valen para toda la sesión: `401 TOKEN_SESION_CERRADA`, `TOKEN_REVOCADO` y `TOKEN_SESION_MAXIMA`. El vencimiento del token de la pestaña (por inactividad o `401 TOKEN_EXPIRADO`) y un token inválido no publican: una copia puede tener un token renovado y vigente con el mismo `sid` (EC-61, v1.0.3) |
 
 ---
 
@@ -223,13 +223,12 @@ Cada criterio de backend tiene al menos un test anotado `# AC-NN`, con `pytestma
 | ID | Escenario | Resultado |
 | --- | --- | --- |
 | EC-60 | Un proxy intermedio ignora `no-store` y entrega un `/auth/me` ajeno | RN-92 lo detecta al rehidratar; el resto de los pedidos los autoriza el servidor con el token (P4.2) |
-| EC-61 | Se duplica una pestaña, cada copia renueva su token por su lado y después se cierra sesión en una | Las dos comparten `sid`: la otra recibe el aviso por el canal y, si no, `401 TOKEN_SESION_CERRADA` en su próximo pedido (AC-128) |
+| EC-61 | Se duplica una pestaña, cada copia renueva su token por su lado y después se cierra sesión en una | Las dos comparten `sid`: la otra recibe el aviso por el canal y, si no, `401 TOKEN_SESION_CERRADA` en su próximo pedido (AC-128). Si en cambio una copia queda inactiva y su token vence mientras se trabaja en la otra, la inactiva vuelve al login sin publicar en el canal y la otra sigue con su token renovado (RN-99, v1.0.3) |
 | EC-62 | Dos copias cierran sesión casi a la vez | `ON CONFLICT DO NOTHING`: la segunda responde `204` o `401`; el frontend ignora el resultado (RN-97) |
 | EC-63 | Token emitido antes de la Fase B (sin `sid`) | Funciona hasta vencer o hasta renovarse (con lo que recibe `sid`); su logout es sólo local (RN-94). Pasados 30 minutos del despliegue no quedan tokens sin `sid` sin renovar |
 | EC-64 | Se cierra sesión sin conexión | La pestaña vuelve al login; las copias se enteran por el canal (es local, no usa red). El token vence solo |
 | EC-65 | Un administrador da de baja la cuenta mientras tiene sesiones cerradas en la tabla | Las filas se borran en cascada con el usuario, o vencen (RN-95) |
 | EC-66 | Una pestaña abierta con un token anterior a la Fase A (sin `no-store` en su caché) | La caché vieja sigue en el navegador hasta que se pide de nuevo: RN-91 hace que el frontend nuevo no la use. Para la demo, alcanza con recargar o vaciar la caché una vez |
-| EC-67 | Se duplica una pestaña, una copia queda inactiva y su token vence mientras se trabaja en la otra | La inactiva vuelve al login sin publicar en el canal; la otra sigue con su token renovado (RN-99) |
 
 ---
 
@@ -276,7 +275,7 @@ Ningún otro perfil tiene que cambiar código.
 | Requisito | Función o endpoint | Criterios | Bordes | Fase |
 | --- | --- | --- | --- | --- |
 | P6, USR-01 (no mostrar datos de otro usuario) | Middleware de `app/core/`, `apiRequest`, rehidratación de `AuthContext` | AC-123…AC-125, AC-134, AC-135 | EC-60, EC-66 | A |
-| ADR-015, USR-01 (cerrar sesión en una computadora compartida) | Claim `sid`, `sesiones_cerradas`, `POST /auth/logout`, `_sesion_autenticada`, `logout` de `AuthContext` | AC-126…AC-133, AC-136, AC-137 | EC-61…EC-65, EC-67 | B |
+| ADR-015, USR-01 (cerrar sesión en una computadora compartida) | Claim `sid`, `sesiones_cerradas`, `POST /auth/logout`, `_sesion_autenticada`, `logout` de `AuthContext` | AC-126…AC-133, AC-136, AC-137 | EC-61…EC-65 | B |
 
 ---
 
@@ -284,6 +283,7 @@ Ningún otro perfil tiene que cambiar código.
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.4 | 2026-12-15 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: el caso de borde de la v1.0.3 (copia inactiva cuyo token vence) se suma a EC-61. Como EC-67 ya lo usaba SPEC-13, la v1.0.3 lo había numerado mal |
 | 1.0.3 | 2026-12-11 | Perfil 1 (con asistencia de IA) | Correcciones de la revisión de los PRs de la Fase B (backend #57, frontend #42), aprobadas por el Perfil 1. Implementadas en el backend `bcc3fe1` y `6cf8aba` y en el frontend `fd40823`. (1) §5.2: `vence_en` suma `JWT_ACCESS_TOKEN_EXPIRE_MINUTES`, porque el tope de RN-66 se controla sólo al renovar y un token renovado cerca del tope vale hasta 30 minutos más; con el valor anterior, el borrado de RN-95 podía volver a habilitar una sesión cerrada. (2) RN-99: sólo publican en el canal los cierres que valen para toda la sesión; el vencimiento del token de una pestaña no cierra las copias que siguen renovando (EC-67, AC-137) |
 | 1.0.2 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0023_users_sesiones_cerradas`, porque `0022` la tomó `loans_ciclo_entrega` (SPEC-05 Fase 3, backend PR #49). AC-133 lo cubre `tests/test_migraciones.py` en vez de un `test_migracion_0022.py` propio: la migración no mueve datos (backend PR #52) |
 | 1.0.1 | 2026-11-26 | Perfil 1 (con asistencia de IA) | Editorial, sin cambio de contrato: la migración de la Fase B pasa a `0022_users_sesiones_cerradas`, porque `0021` la tomó `core_envios_correo` (SPEC-11), mergeada en `develop` después de redactar el spec |

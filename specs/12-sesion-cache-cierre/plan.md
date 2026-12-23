@@ -136,7 +136,7 @@ async def cerrar_sesion(db: AsyncSession, sesion: SesionActual) -> None:
 | `src/features/auth/AuthContext.tsx` | Modificar | `logout(aviso?, { servidor })`: guarda el token, limpia estado y `sessionStorage`, publica el cierre con su `sid` y, sólo en el cierre pedido por el usuario, llama a `cerrarSesionEnServidor` sin esperar e ignorando errores (RN-97, RN-99). Un efecto escucha el canal y cierra con el aviso de RN-98 si el `sid` coincide con el del token propio. `TOKEN_SESION_CERRADA` suma su mensaje en `onSessionExpired` |
 | `src/App.tsx`, `ChangePasswordForm.tsx` | Modificar | Los botones "Cerrar sesión" piden el cierre en el servidor |
 
-Los cierres por `onSessionExpired`, por inactividad y el de `ResetPasswordPage` (`App.tsx:127`) no llaman al servidor (RN-99). De esos, sólo publican en el canal `TOKEN_SESION_CERRADA`, `TOKEN_REVOCADO` y `TOKEN_SESION_MAXIMA`; el vencimiento por inactividad y `TOKEN_EXPIRADO` no (spec v1.0.3, EC-67).
+Los cierres por `onSessionExpired`, por inactividad y el de `ResetPasswordPage` (`App.tsx:127`) no llaman al servidor (RN-99). De esos, sólo publican en el canal `TOKEN_SESION_CERRADA`, `TOKEN_REVOCADO` y `TOKEN_SESION_MAXIMA`; el vencimiento por inactividad y `TOKEN_EXPIRADO` no (spec v1.0.3, EC-61).
 
 ---
 

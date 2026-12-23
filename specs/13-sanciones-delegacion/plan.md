@@ -107,7 +107,8 @@ AC-138…AC-153, anotados con `# AC-NN`. La concurrencia (AC-145) con dos sesion
 **Cambios en código existente de `users`** (todos del Perfil 1):
 
 - `cambiar_estado`: los dos chequeos de `ULTIMO_SUPERADMIN` cuentan sólo titulares (`delegacion_vence_en IS NULL`); un delegado no cambia el estado de un `SUPERADMIN` (RN-116); al pasar un delegado a `SUSPENDIDO` o `INACTIVO`, `terminar_delegacion(CUENTA_INACTIVA)` antes de cambiar el estado (RN-118).
-- `editar_por_admin`: `409 DELEGACION_ACTIVA` si el objetivo es delegado y cambian `rol` o `sede`; `403` si el actor es delegado y el cambio entra o sale de `SUPERADMIN` (RN-116, RN-118).
+- `editar_por_admin`: `409 DELEGACION_ACTIVA` si el objetivo es delegado y cambian `rol` o `sede`; `403` si el actor es delegado y el cambio entra o sale de `SUPERADMIN`, o si el objetivo es otra cuenta `SUPERADMIN` (spec v1.0.2: ningún dato, ni correo ni contraseña) (RN-116, RN-118).
+- `crear_por_admin`: `403` si el actor es delegado y la cuenta nueva es `SUPERADMIN` (spec v1.0.2, RN-116).
 - `config`: `actualizar` rechaza con `403` la edición de `delegacion.*` por un delegado (RN-116). Es el único cambio en `config`, también del Perfil 1.
 
 ### 5.3 `deps.py` y `autenticar`
@@ -176,5 +177,6 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.2 | 2026-12-15 | Perfil 1 (con asistencia de IA) | `editar_por_admin` y `crear_por_admin` con los límites nuevos de RN-116 (spec v1.0.2) |
 | 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial: la migración de la Fase B es la `0026` |
 | 1.0.0 | 2026-12-01 | Perfil 1 (con asistencia de IA) | Plan inicial sobre el spec v1.0.0; aprobado por el Perfil 1 el mismo día |

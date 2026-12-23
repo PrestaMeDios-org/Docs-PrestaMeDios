@@ -33,8 +33,8 @@
 
 | Spec | Módulo · Perfil | Estado | Qué falta |
 | :---- | :---- | :---- | :---- |
-| SPEC-13 | `users`, `config`, `core` · P1 | `APROBADO` v1.0.1 (ADR-030). Implementado en PR borradores apilados sobre SPEC-12 Fase B: Fase A, sanciones (USR-09, migración `0024`, backend PR \#58, frontend PR \#43); Fase B, delegación (GLO-01, migración `0026`, backend PR \#59, frontend PR \#44) | CI cuando los PR apunten a `develop`; revisión y merge; respuestas de la referente (Q-01…Q-06) |
-| SPEC-12 | sesión por pestaña · P1 | `APROBADO` v1.0.3 (ADR-028). Fase A (API sin caché) en `develop` (backend PR \#51, frontend PR \#35). Fase B (cierre de sesión en el servidor, migración `0023`) en revisión (backend PR \#57, frontend PR \#42) | Recorridos manuales de AC-135 y AC-136; merge de la Fase B |
+| SPEC-13 | `users`, `config`, `core` · P1 | `APROBADO` v1.0.2 (ADR-030). Implementado en PR borradores apilados sobre SPEC-12 Fase B: Fase A, sanciones (USR-09, migración `0024`, backend PR \#58, frontend PR \#43); Fase B, delegación (GLO-01, migración `0026`, backend PR \#59, frontend PR \#44) | CI cuando los PR apunten a `develop`; revisión y merge; respuestas de la referente (Q-01…Q-06) |
+| SPEC-12 | sesión por pestaña · P1 | `APROBADO` v1.0.4 (ADR-028). Fase A (API sin caché) en `develop` (backend PR \#51, frontend PR \#35). Fase B (cierre de sesión en el servidor, migración `0023`) en revisión (backend PR \#57, frontend PR \#42) | Recorridos manuales de AC-135 y AC-136; merge de la Fase B |
 | SPEC-11 | despliegue y CI · P1 | `APROBADO` v1.0.0 (ADR-027). Bloques A a D en `develop` (backend PR \#41, \#42 y \#45; frontend PR \#30 y \#31) | Pruebas de `deploy/` con cuentas reales (CD-02…CD-06), instalación en el Laboratorio (bloque E), propuesta de D-05, P-01…P-05 |
 | SPEC-10 | consistencia visual · P1 | `EN REVISIÓN` v0.25.3. Entregas 1 y 2 aprobadas y mergeadas (frontend PR \#28, \#36 y \#34) | Cierre del spec |
 | SPEC-09 | `config`, `users` · P1 | `IMPLEMENTADO` v1.0.1 (2026-11-18) | H1 (`spaces`) y H3 (portal) para cerrar DT-33; H2 (`loans`) hecho |
@@ -181,6 +181,7 @@ La bitácora completa está en `docs/bitacora.md` §1. Cada tarea relevante agre
 - 2026-12-15 · P1 · H2 de SPEC-12 cerrado: el paso de la caché va en `docs/operacion.md` §5.2 y §9.3.
 - 2026-12-15 · P1 · Revisión de los pedidos de §5 contra `develop`: 15 cerrados en `docs/coordinacion.md` §2.
 - 2026-12-15 · P1 · Reorganización de `MEMORY.md` en `docs/decisiones.md`, `docs/coordinacion.md` y `docs/bitacora.md`.
+- 2026-12-15 · P1 · SPEC-13 v1.0.2 (límites del delegado sobre cuentas `SUPERADMIN`) y SPEC-12 v1.0.4 (editorial).
 - 2026-12-15 · P1 · SPEC-13 implementado en PR borradores (backend PR \#58 y \#59, frontend PR \#43 y \#44).
 - 2026-12-11 · P1 · SPEC-12 v1.0.3, tras la revisión de la Fase B.
 - 2026-12-08 · P5 · SPEC-06 Fase C aprobada (v1.2.0) e implementada.
