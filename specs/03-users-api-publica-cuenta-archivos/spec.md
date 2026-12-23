@@ -4,8 +4,8 @@
 | --- | --- |
 | **ID** | SPEC-03 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios, Permisos, Configuración Global y Despliegue |
-| **Estado** | `IMPLEMENTADO` — 2026-11-10, todo en `develop`: Fase A (backend PR #18), B2 (backend PR #26, frontend PR #14), B1 (backend PR #27 y #29, frontend PR #15) y B3 (backend PR #31, frontend PR #17). Trazabilidad en §14. Contrato: v1.1.0, `APROBADO` el 2026-11-08 (D-20…D-22 y RN-77); la v1.0.0 se aprobó el 2026-11-03 con D-01…D-19 |
-| **Versión** | 1.1.0 |
+| **Estado** | `IMPLEMENTADO` — 2026-11-10, todo en `develop`: Fase A (backend PR #18), B2 (backend PR #26, frontend PR #14), B1 (backend PR #27 y #29, frontend PR #15) y B3 (backend PR #31, frontend PR #17). Trazabilidad en §14. Contrato: v1.1.1, `APROBADO` el 2026-12-22 (RN-69; su cambio de código todavía no está en `develop`); la v1.1.0 se aprobó el 2026-11-08 (D-20…D-22 y RN-77) y la v1.0.0 se aprobó el 2026-11-03 con D-01…D-19 |
+| **Versión** | 1.1.1 |
 | **Requisitos cubiertos** | Fase A: soporte de PRE-15, PRE-20 y RES-05 (datos del solicitante), C2 de SPEC-05 · Fase B: USR-02, USR-03 (foto), PRE-05 (almacenamiento del aval, C4 de SPEC-05), D-06 de SPEC-01, infraestructura de correo para los avisos de ADR-022 (f) |
 | **Depende de** | SPEC-01 v1.0.0 y SPEC-02 v1.0.1 (`IMPLEMENTADO`, en `develop`) |
 | **Contexto** | Tercera entrevista con la referente (16/10/2026), ADR-022 en `MEMORY.md`; impacto en este spec en §2.4. SPEC-05 v1.0.0 (`loans`, Fase 1 en `develop`) y SPEC-06 v1.0.0 (`notifications`, ADR-023) dependen de la Fase B (§2.1) |
@@ -381,7 +381,7 @@ La foto se sube por `/auth/me/foto` (un solo paso: sube, vincula y reemplaza). E
 | Método | Ruta | Roles | Éxito | Errores |
 | --- | --- | --- | --- | --- |
 | `POST` | `/api/v1/auth/renovar` | Sesión válida (también con cambio obligatorio pendiente) | `200 TokenResponse` | `401 TOKEN_*`, `401 TOKEN_SESION_MAXIMA` |
-| `POST` | `/api/v1/auth/me/sesiones/cerrar` | Todos | `200 TokenResponse` (token nuevo para la sesión actual) | `401` |
+| `POST` | `/api/v1/auth/me/sesiones/cerrar` | Todos | `200 TokenResponse` (token nuevo para la sesión actual) | `401 TOKEN_*`, `401 TOKEN_SESION_MAXIMA` |
 
 | ID | Regla |
 | --- | --- |
@@ -389,7 +389,7 @@ La foto se sube por `/auth/me/foto` (un solo paso: sube, vincula y reemplaza). E
 | RN-66 | Si ahora − `auth_time` supera `JWT_SESION_MAX_HORAS` (por defecto 8), responde `401 TOKEN_SESION_MAXIMA`; el código empieza con `TOKEN_`, así el frontend cierra la sesión como ante cualquier otro `401 TOKEN_*` (SPEC-02 §6.1) |
 | RN-67 | La renovación revalida contra la base (estado `ACTIVO` y `token_version`), igual que `get_current_user`. El token anterior no se revoca: vence solo |
 | RN-68 | Un token sin `auth_time` (emitido antes de esta versión) usa `iat` como inicio |
-| RN-69 | "Cerrar todas mis sesiones" incrementa `token_version` y devuelve un token nuevo para la pestaña actual |
+| RN-69 | "Cerrar todas mis sesiones" incrementa `token_version` y devuelve un token nuevo para la pestaña actual. También rige el tope de RN-66: pasado `JWT_SESION_MAX_HORAS` desde `auth_time` responde `401 TOKEN_SESION_MAXIMA`, sin emitir un token ni cerrar ninguna sesión |
 | RN-70 | El frontend renueva sólo si hubo actividad del usuario (teclado, mouse o navegación) en los últimos minutos y faltan menos de 5 para el vencimiento. Sin actividad, el token vence y se vuelve al login con aviso. El token sigue en `sessionStorage` (ADR-015) |
 
 ---
@@ -605,6 +605,7 @@ Verificada el 2026-11-10 contra `develop` (backend `e54ad16`, frontend `e1ae84e`
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.1.1 | 2026-12-22 | Perfil 1 (con asistencia de IA) | **Aprobado** por el Perfil 1 el mismo día. RN-69: "Cerrar todas mis sesiones" también respeta el tope de RN-66. Antes devolvía un token nuevo aunque el tope hubiera pasado, y repitiendo el pedido una sesión no vencía nunca. Suma `401 TOKEN_SESION_MAXIMA` a los errores del endpoint. Tests en `users/test_renovacion.py` (`TestCerrarSesiones`) |
 | 1.1.0 | 2026-11-10 | Perfil 1 (con asistencia de IA) | **`IMPLEMENTADO`**, sin cambios de contrato. Tareas de cierre (C-01…C-03): §14 con los archivos de test de cada fila y los bordes sin test propio, verificada contra `develop` (backend `e54ad16`, frontend `e1ae84e`). Las lecturas del spec hechas durante la implementación (por ejemplo, que `cerrar_sesiones` conserva `auth_time` y exige el cambio de contraseña resuelto) quedan en `tasks.md` (B3-02) |
 | 1.1.0 | 2026-11-08 | Perfil 1 (con asistencia de IA) | **Aprobado** por el Perfil 1 el mismo día, con D-20…D-22 tal como se recomiendan. Puesta al día con SPEC-05 v1.0.0 (Fase 1 de `loans` en `develop`) y SPEC-06 v1.0.0 (ADR-023), sin cambios en el contrato de la Fase A, que queda **implementada** (PR #18, §4.4). **Contrato:** `TipoCorreo.NOTIFICACION` para `notifications` (RN-77, D-21, AC-100), que reemplaza a los cuatro tipos reservados para sanciones. **Decisiones nuevas:** orden B2 → B1 → B3 (D-20) y migraciones `0014_files_init` y `0015_users_recuperacion` (D-22, EC-45, K11). **Correcciones:** EC-35 (con `autoflush=False` los cambios sin `flush` no se emiten, plan §9) y AC-67 (el tipo de excepción al agregar un atributo depende de la versión de Python, DT-30). **Al día:** §2.1 verificado contra `develop`, D-17 cerrada por ADR-023, K1–K3, K6, K8 y K10 actualizados, §1.2, RN-72, RN-73 y EC-49. La pregunta para la referente pasa a §12.2 |
 | 1.0.0 | 2026-11-03 | Perfil 1 | **Aprobado** con todas las recomendaciones de §12 (D-01…D-19). Sin cambios de contenido respecto de la v0.2.0 |
