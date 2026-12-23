@@ -16,7 +16,7 @@
 
 ---
 
-## 1\. Estado actual (al 2026-12-15; SPEC-09, 13 y 15 al 2026-12-22)
+## 1\. Estado actual (al 2026-12-15; SPEC-05, 09, 13 y 15 al 2026-12-22)
 
 | Ítem | Valor |
 | :---- | :---- |
@@ -41,7 +41,7 @@
 | SPEC-09 | `config`, `users` · P1 | v1.0.1 `IMPLEMENTADO` (2026-11-18). v1.1.0 `APROBADO` (2026-12-22), sin implementar: el `ADMIN_LOCAL` edita el horario de su sede (RN-85) y correo general del laboratorio (RN-139) | Implementar la v1.1.0; H1 (`spaces`) y H3 (portal) para cerrar DT-33; H2 (`loans`) hecho |
 | SPEC-08 | `spaces` · P4 | `APROBADO` v1.1.0 (retrospectivo; K1, RES-02 y GLO-04). Implementado con auth y alcance de sede | H1 de SPEC-09, notificaciones (C-N02), K1, conciliar `tasks.md` con el código, Fases 2, 4 y 5 en `BORRADOR` |
 | SPEC-06 | `notifications` · P5 | `APROBADO` v1.2.0. Fases A y B `IMPLEMENTADAS` en `develop` (comunicados y portal; campanita y `crear_notificacion`, backend PR \#54, frontend PR \#38). Fase C (correo y alertas, NOV-03, ADR-031, migración `0025`) aprobada e implementada el 2026-12-08 | C-N08 (P1) y C-N09 (P3) para que la Fase C envíe y avise; H3 de SPEC-09; que `loans` y `spaces` llamen a `crear_notificacion` (C-N01, C-N02) |
-| SPEC-05 | `loans` · P3 | `APROBADO` v1.0.3. Fases 1 y 2 (solicitar y validar, con aval de alta gama) en `develop`, backend y frontend; horario por sede (T1.13, backend PR \#47, frontend PR \#39). Fase 3 (mostrador): backend en `develop` (PR \#49, migración `0022`) | Pantalla "Gestión de Entregas"; notificaciones (T2.13, T3.10); renovación (T1.14); Fases 4 y 5 sin plan (PRE-08, PRE-11, PRE-16, PRE-20) |
+| SPEC-05 | `loans` · P3 | `APROBADO` v1.0.3. Fases 1 y 2 (solicitar y validar, con aval de alta gama) en `develop`, backend y frontend; horario por sede (T1.13, backend PR \#47, frontend PR \#39). Fase 3 (mostrador) en `develop`: backend PR \#49 (migración `0022`) y pantalla "Gestión de Entregas" (frontend PR \#40, 2026-12-15) | Recorrido manual del mostrador (`ADMIN_LOCAL` y `SUPERADMIN`); versión nueva por los días hábiles (CD-01 de SPEC-15); notificaciones (T2.13, T3.10); renovación (T1.14); Fases 4 y 5 sin plan (PRE-08, PRE-11, PRE-16, PRE-20) |
 | SPEC-04 | `inventory` · P2 | `IMPLEMENTADO` v1.3.2 (2026-12-01). Fases A, B y C en `develop` (backend PR \#14, \#24 y \#50; frontend PR \#9, \#13 y \#34). Trazabilidad en §13 | Inventario real por sede, datos de demo y manual de uso |
 | SPEC-03 | `users`, `core`, `files` · P1 | `IMPLEMENTADO` v1.1.0 (2026-11-10) | — (K1 y K6 son de otros perfiles, §5) |
 | SPEC-02 | integración de seguridad · P1 | `IMPLEMENTADO` v1.0.1 (2026-10-08) | — |

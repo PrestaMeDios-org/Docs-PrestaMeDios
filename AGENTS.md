@@ -64,9 +64,9 @@ Ramas de Backend y Frontend: `main` (entregas), `staging`, `develop` (integraci�
 
 | Perfil | Dominio | Módulo backend | Requisitos | Estado |
 | :---- | :---- | :---- | :---- | :---- |
-| **Perfil 1** | Identidad, Usuarios e Historiales, Permisos, Configuración Global y Despliegue | `core`, `users`, `config`, `files` | USR-01…09, GLO-01, GLO-03, GLO-05, GLO-06, despliegue (Docker, CI) | SPEC-01, 02, 03 y 09 implementados; SPEC-11, 12 y 13 aprobados, en implementación. Sin spec: USR-06…08 y GLO-05 |
+| **Perfil 1** | Identidad, Usuarios e Historiales, Permisos, Configuración Global y Despliegue | `core`, `users`, `config`, `files` | USR-01…09, GLO-01, GLO-03, GLO-05, GLO-06, despliegue (Docker, CI) | SPEC-01, 02, 03 y 09 (v1.0.1) implementados; SPEC-11, 12 y 13 aprobados, en implementación; SPEC-09 v1.1.0 y SPEC-15 aprobados, sin implementar. Sin spec: USR-06…08 y GLO-05 |
 | **Perfil 2** | Catálogo y Existencias | `inventory` | PRE-01, PRE-02, PRE-12, PRE-14, PRE-19 | SPEC-04 `IMPLEMENTADO` (v1.3.2) |
-| **Perfil 3** | Préstamos y Concurrencia | `loans` | PRE-03…11, PRE-13, PRE-15…18, PRE-20 | SPEC-05 `APROBADO`: Fases 1 y 2 en `develop`; Fase 3 con el backend en `develop`. Sin plan: PRE-08, PRE-11, PRE-16 y PRE-20 |
+| **Perfil 3** | Préstamos y Concurrencia | `loans` | PRE-03…11, PRE-13, PRE-15…18, PRE-20 | SPEC-05 `APROBADO`: Fases 1, 2 y 3 en `develop`, salvo las notificaciones. Sin plan: PRE-08, PRE-11, PRE-16 y PRE-20 |
 | **Perfil 4** | Espacios (infraestructura física) | `spaces` | RES-01…05, GLO-02, GLO-04 | SPEC-08 `APROBADO`, implementado; faltan H1 de SPEC-09 y C-N02 |
 | **Perfil 5** | Comunicaciones e IA | `notifications`, `assistant` | NOV-01…04, IA-01…03 | SPEC-06 `APROBADO`: Fases A y B en `develop`, Fase C implementada. Sin spec: SPEC-07 (`assistant`) |
 
