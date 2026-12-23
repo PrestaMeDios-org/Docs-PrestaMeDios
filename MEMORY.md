@@ -12,7 +12,7 @@
 >
 > Al cerrar algo, se saca de aquí y se archiva allá (fila de coordinación a `docs/coordinacion.md` §2, deuda resuelta a `docs/bitacora.md` §2). Una fila por ítem y en una línea: los detalles van en el spec o en el archivo de detalle.
 
-> **Última actualización:** 2026-12-22 · Perfil 1 (SPEC-14 v1.0.0 y ADR-032, Docs PR \#70). Antes, ese mismo día · Perfil 1 (respuestas de la referente, Docs PR \#73: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0). Antes, el 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
+> **Última actualización:** 2026-12-22 · Perfil 1 (SPEC-09 v1.1.0 en revisión; `docs/perfiles.md` §4 al día). Antes, ese mismo día · Perfil 1 (SPEC-14 v1.0.0 y ADR-032, Docs PR \#70). Antes, ese mismo día · Perfil 1 (respuestas de la referente, Docs PR \#73: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0). Antes, el 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
 
 ---
 
@@ -27,7 +27,7 @@
 | Constitución | v1.1.0 vigente, **sin ratificación del equipo registrada**. Enmienda 1.1.1 propuesta (ADR-019, ADR-021) |
 | Entorno local | Python ≥ 3.11 (validado con 3.12 y 3.14) · PostgreSQL con `btree_gist` (validado con 16 y 18) · base de tests `prestamedios_test` |
 | Último conteo de tests | Backend: 963 en `develop` con SPEC-06 Fase C (2026-12-08) y 1054 en la rama de SPEC-13 Fase B (backend PR \#59, 2026-12-15). Frontend: 268 (2026-12-08) |
-| Numeración | `spec-07` reservado para `assistant` (Perfil 5, IA-01…IA-03). La migración `0025` es de SPEC-06 Fase C y la `0026` de SPEC-13 Fase B; la `0027` (Fase A) y la `0028` (Fase C) son de SPEC-14. SPEC-09 v1.1.0 y SPEC-15 toman la primera libre al abrir su PR |
+| Numeración | `spec-07` reservado para `assistant` (Perfil 5, IA-01…IA-03). La migración `0025` es de SPEC-06 Fase C y la `0026` de SPEC-13 Fase B; la `0027` (Fase A) y la `0028` (Fase C), de SPEC-14, y la `0029`, de SPEC-09 v1.1.0. La `0027` y la `0029` cuelgan las dos de la `0026`: la que entre segunda reencadena su `down_revision`. SPEC-15 toma la primera libre al abrir su PR |
 
 ### Specs
 
@@ -39,7 +39,7 @@
 | SPEC-12 | sesión por pestaña · P1 | `APROBADO` v1.0.4 (ADR-028). Fase A (API sin caché) en `develop` (backend PR \#51, frontend PR \#35). Fase B (cierre de sesión en el servidor, migración `0023`) en revisión (backend PR \#57, frontend PR \#42) | Recorridos manuales de AC-135 y AC-136; merge de la Fase B |
 | SPEC-11 | despliegue y CI · P1 | `APROBADO` v1.0.0 (ADR-027). Bloques A a D en `develop` (backend PR \#41, \#42 y \#45; frontend PR \#30 y \#31) | Pruebas de `deploy/` con cuentas reales (CD-02…CD-06), instalación en el Laboratorio (bloque E), propuesta de D-05, P-01…P-05 |
 | SPEC-10 | consistencia visual · P1 | `EN REVISIÓN` v0.25.3. Entregas 1 y 2 aprobadas y mergeadas (frontend PR \#28, \#36 y \#34) | Cierre del spec |
-| SPEC-09 | `config`, `users` · P1 | v1.0.1 `IMPLEMENTADO` (2026-11-18). v1.1.0 `APROBADO` (2026-12-22), sin implementar: el `ADMIN_LOCAL` edita el horario de su sede (RN-85) y correo general del laboratorio (RN-139) | Implementar la v1.1.0; H1 (`spaces`) y H3 (portal) para cerrar DT-33; H2 (`loans`) hecho |
+| SPEC-09 | `config`, `users` · P1 | v1.0.1 `IMPLEMENTADO` (2026-11-18). v1.1.0 `APROBADO` (2026-12-22) e implementada en PR borradores apilados sobre SPEC-13 Fase B (migración `0029`, backend PR \#63, frontend PR \#46): el `ADMIN_LOCAL` edita el horario de su sede (RN-85) y correo general del laboratorio (RN-139) | Revisión y merge de la v1.1.0 y cargar horarios y correos en el panel; H1 (`spaces`) y H3 (portal) para cerrar DT-33; H2 (`loans`) hecho |
 | SPEC-08 | `spaces` · P4 | `APROBADO` v1.1.0 (retrospectivo; K1, RES-02 y GLO-04). Implementado con auth y alcance de sede | H1 de SPEC-09, notificaciones (C-N02), K1, conciliar `tasks.md` con el código, Fases 2, 4 y 5 en `BORRADOR` |
 | SPEC-06 | `notifications` · P5 | `APROBADO` v1.2.0. Fases A y B `IMPLEMENTADAS` en `develop` (comunicados y portal; campanita y `crear_notificacion`, backend PR \#54, frontend PR \#38). Fase C (correo y alertas, NOV-03, ADR-031, migración `0025`) aprobada e implementada el 2026-12-08 | C-N08 (P1) y C-N09 (P3) para que la Fase C envíe y avise; H3 de SPEC-09; que `loans` y `spaces` llamen a `crear_notificacion` (C-N01, C-N02) |
 | SPEC-05 | `loans` · P3 | `APROBADO` v1.0.3. Fases 1 y 2 (solicitar y validar, con aval de alta gama) en `develop`, backend y frontend; horario por sede (T1.13, backend PR \#47, frontend PR \#39). Fase 3 (mostrador) en `develop`: backend PR \#49 (migración `0022`) y pantalla "Gestión de Entregas" (frontend PR \#40, 2026-12-15) | Recorrido manual del mostrador (`ADMIN_LOCAL` y `SUPERADMIN`); versión nueva por los días hábiles (CD-01 de SPEC-15); notificaciones (T2.13, T3.10); renovación (T1.14); Fases 4 y 5 sin plan (PRE-08, PRE-11, PRE-16, PRE-20) |
@@ -196,6 +196,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 La bitácora completa está en `docs/bitacora.md` §1. Cada tarea relevante agrega allá una fila **arriba** (fecha, perfil, evento) y actualiza la línea "Última actualización" de este archivo. Últimos eventos:
 
+- 2026-12-22 · P1 · SPEC-09 v1.1.0 implementada, en PR borradores (backend PR \#63, frontend PR \#46).
 - 2026-12-22 · P1 · SPEC-14 v1.0.0 en `main` (Docs PR \#70), con ADR-032 y sus pedidos.
 - 2026-12-22 · P1 · Respuestas de la referente: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0 aprobados (Docs PR \#73).
 - 2026-12-15 · P1 · H2 de SPEC-12 cerrado: el paso de la caché va en `docs/operacion.md` §5.2 y §9.3.
