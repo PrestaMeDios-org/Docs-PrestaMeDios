@@ -9,7 +9,8 @@ Documentación compartida del proyecto PrestaMeDios: ERS, Constitución, reglas 
 | `docs/constitution.md` | Principios no negociables del proyecto |
 | `AGENTS.md` | Guía operativa para agentes de IA |
 | `docs/perfiles.md` | División del trabajo en 5 perfiles y prompts de arranque |
-| `MEMORY.md` | Estado, decisiones (ADR), deuda técnica y coordinación entre perfiles |
+| `MEMORY.md` | Estado vigente, índice de decisiones (ADR), deuda técnica abierta y pedidos abiertos entre perfiles |
+| `docs/decisiones.md` · `docs/coordinacion.md` · `docs/bitacora.md` | Detalle de `MEMORY.md`: texto completo de los ADR, de los pedidos entre perfiles (abiertos y cerrados) y el historial del proyecto |
 | `specs/NN-<slug>/` | `spec.md`, `plan.md` y `tasks.md` de cada spec |
 | `workspace/` | Plantillas para la raíz del workspace: `CLAUDE.md`, `opencode.json` y `AGENTS.md` |
 
