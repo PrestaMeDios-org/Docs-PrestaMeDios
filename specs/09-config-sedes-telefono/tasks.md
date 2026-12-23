@@ -1,6 +1,6 @@
 # TASKS-09 — Horario y correo de contacto por sede, y teléfono obligatorio
 
-> **Spec:** `specs/09-config-sedes-telefono/spec.md` v1.0.0 (`APROBADO` el 2026-11-11) · **Plan:** `specs/09-config-sedes-telefono/plan.md` v1.0.0 (`APROBADO` el 2026-11-11) · **Estado:** `COMPLETADO` (2026-11-18): Fase A en `develop` (backend PR #35, frontend PR #26) y Fase B en `develop` (backend PR #38, frontend PR #27); cerrado con C-01
+> **Spec:** `specs/09-config-sedes-telefono/spec.md` v1.1.0 (`APROBADO` el 2026-12-22) · **Plan:** `specs/09-config-sedes-telefono/plan.md` v1.1.0 · **Estado:** v1.1.0 `EN CURSO`: bloques D y D-F en revisión (backend PR #63, frontend PR #46); falta el E; v1.0.0 `COMPLETADO` (2026-11-18): Fase A en `develop` (backend PR #35, frontend PR #26) y Fase B en `develop` (backend PR #38, frontend PR #27); cerrado con C-01
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A antes que B (D-12).**
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -93,3 +93,39 @@
 - [x] **C-01 · Cierre de SPEC-09.** Corrida final sobre `develop` con las dos fases; trazabilidad completa en spec §12; spec en `IMPLEMENTADO`; `MEMORY.md` §1, `docs/perfiles.md` y `AGENTS.md` §3 al día.
   *Verificación:* PR a `Docs-PrestaMeDios`.
   ✔ 2026-11-18 (rama `docs/spec-09-cierre`). Backend `develop` `d5c38f7` (Python 3.14.8, PostgreSQL 18): una sola cabeza de Alembic (`0020_notifications_portada`) y `pytest -q` con **987 pasados**; cobertura de `app/modules/config` y `app/modules/users` del 97 % (`config/service.py` 99 %, `users/service.py` 99 %, `users/schemas.py` 99 %). Frontend `develop` `5d1278d`, con `npm ci`: typecheck y build sin errores, Vitest con 36 archivos y **266 tests**. AC-102…AC-119 tienen al menos un test anotado en el backend; §12 suma los archivos de test y justifica los bordes sin test propio (EC-51, EC-52, EC-57). Spec en `IMPLEMENTADO`, plan y tareas en `COMPLETADO`, `docs/perfiles.md` v1.4.0, `AGENTS.md` §3 y `MEMORY.md` al día. **Queda abierto, fuera de este spec:** que `spaces`, `loans` y el portal adopten el horario por sede (H1…H3); después, la migración que borra las claves globales (DT-33).
+
+---
+
+# Versión 1.1.0 — Horario editable por el `ADMIN_LOCAL` y correo general
+
+> Plan §9. Ramas `feat/config-horario-admin-local` en backend y frontend, apiladas sobre `feat/delegacion`. El backend se mergea primero.
+
+## Bloque D — Backend
+
+- [x] **D-01 · Tests primero.** AC-111 reescrito y AC-198 en `test_sedes.py`; `test_migracion_0029.py`; `test_semilla.py` con `0029`; `test_solo_superadmin_escribe` ajustado.
+  *Verificación:* fallan por lo que falta (`403` al `ADMIN_LOCAL` en su horario, clave o migración inexistente).
+  ✔ 2026-12-22: fallaban 5 tests, todos por lo que faltaba. `AC-29` conserva el caso del `ADMIN_LOCAL` con una clave que no es suya.
+- [x] **D-02 · Migración y semilla.** `0029_config_contacto_general.py` y `seed.py` (plan §9.2).
+  *Verificación:* `test_semilla.py`, `test_migracion_0029.py` y `tests/test_migraciones.py` en verde; `alembic heads` con una sola cabeza. *Cubre:* RN-139.
+  ✔ 2026-12-22: una sola cabeza, `0029_config_contacto_general`. El upgrade completo también corrió sobre una base nueva.
+- [x] **D-03 · Permiso en el servicio.** `_puede_editar` en `actualizar`, antes de leer la clave, y el router con `ADMIN_LOCAL`.
+  *Verificación:* AC-111 y AC-198 en verde; el test de EC-73 de SPEC-13 sigue en verde. *Cubre:* RN-85.
+  ✔ 2026-12-22: `_puede_editar` reúne RN-85 y el control de `delegacion.*` de SPEC-13 RN-116. A un `ADMIN_LOCAL`, una clave obsoleta o inexistente también le responde `403`.
+- [x] **D-04 · Cierre del backend.** README y `pytest -q` completo.
+  *Verificación:* suite en verde.
+  ✔ 2026-12-22: 1106 pasados (los 1106 recolectados), en seis grupos en paralelo, cada uno con su base. README al día.
+
+## Bloque D-F — Frontend
+
+- [x] **DF-01 · Permiso en el panel.** `permisos.ts` con su test, "Editar" por clave y aviso superior; `contacto.general.email` como los otros correos.
+  *Verificación:* `npm test` en verde. *Cubre:* AC-199.
+  ✔ 2026-12-22: `permisos.test.ts` (4 tests); la expresión de `esCorreoContacto` ya reconocía la clave general y suma su caso.
+- [x] **DF-02 · Cierre del frontend.** README, `npm run typecheck`, `npm run build`, `npm test` y recorrido en el navegador contra el backend de la rama.
+  *Verificación:* un `ADMIN_LOCAL` ve "Editar" sólo en las dos claves de su sede y guarda un cambio.
+  ✔ 2026-12-22: typecheck y build sin errores, 304 tests de Vitest. Recorrido con datos de prueba: el `ADMIN_LOCAL` de Río Grande ve "Editar" sólo en `horario.rio_grande.apertura` y `.cierre`, y guardó el cierre de `16:00` a `17:00` (versión 2, en el historial); el `SUPERADMIN` edita todo menos las obsoletas, `contacto.general.email` arranca en "Sin configurar", marca un correo inválido sin dejar guardar y normaliza a minúsculas.
+
+## Bloque E — Entrega y cierre
+
+- [ ] **E-01 · Commits y PR.** Con el OK del Perfil 1. Antes de mergear, `alembic heads` con una sola cabeza: si SPEC-14 entró antes, reencadenar `0029` (plan §9.2).
+  ⏳ 2026-12-22: PR borradores abiertos contra `feat/delegacion`: backend PR #63 y frontend PR #46. Falta mergearlos.
+- [ ] **E-02 · Cierre de la v1.1.0.** Con los dos PR en `develop`: estado y trazabilidad (§12) del spec, `MEMORY.md`, `AGENTS.md` §3 y `docs/perfiles.md`; cargar horarios y correos en el panel.
