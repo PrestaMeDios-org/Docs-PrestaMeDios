@@ -12,11 +12,11 @@
 >
 > Al cerrar algo, se saca de aquí y se archiva allá (fila de coordinación a `docs/coordinacion.md` §2, deuda resuelta a `docs/bitacora.md` §2). Una fila por ítem y en una línea: los detalles van en el spec o en el archivo de detalle.
 
-> **Última actualización:** 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
+> **Última actualización:** 2026-12-22 · Perfil 1 (respuestas de la referente, Docs PR \#73: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0). Antes, el 2026-12-15 · Perfil 1 (H2 de SPEC-12 cerrado: vaciar la caché del navegador del Laboratorio queda en `docs/operacion.md` §5.2). Antes, ese mismo día · Perfil 1 (revisión de los pedidos de §5 contra `develop`: 15 cerrados). Antes, ese mismo día · Perfil 1 (reorganización de `MEMORY.md`: ADR, coordinación y bitácora pasan a `docs/`, sin cambios de texto; el historial de esta línea quedó en `docs/bitacora.md` §4). Antes, ese mismo día · Perfil 1 (SPEC-13 implementado en PR borradores apilados sobre SPEC-12 Fase B).
 
 ---
 
-## 1\. Estado actual (al 2026-12-15)
+## 1\. Estado actual (al 2026-12-15; SPEC-09, 13 y 15 al 2026-12-22)
 
 | Ítem | Valor |
 | :---- | :---- |
@@ -27,17 +27,18 @@
 | Constitución | v1.1.0 vigente, **sin ratificación del equipo registrada**. Enmienda 1.1.1 propuesta (ADR-019, ADR-021) |
 | Entorno local | Python ≥ 3.11 (validado con 3.12 y 3.14) · PostgreSQL con `btree_gist` (validado con 16 y 18) · base de tests `prestamedios_test` |
 | Último conteo de tests | Backend: 963 en `develop` con SPEC-06 Fase C (2026-12-08) y 1054 en la rama de SPEC-13 Fase B (backend PR \#59, 2026-12-15). Frontend: 268 (2026-12-08) |
-| Numeración | `spec-07` reservado para `assistant` (Perfil 5, IA-01…IA-03). La migración `0025` es de SPEC-06 Fase C y la `0026` de SPEC-13 Fase B |
+| Numeración | `spec-07` reservado para `assistant` (Perfil 5, IA-01…IA-03). La migración `0025` es de SPEC-06 Fase C y la `0026` de SPEC-13 Fase B; la `0027` y la `0028` están reservadas para SPEC-14 (Docs PR \#70). SPEC-09 v1.1.0 y SPEC-15 toman la primera libre al abrir su PR |
 
 ### Specs
 
 | Spec | Módulo · Perfil | Estado | Qué falta |
 | :---- | :---- | :---- | :---- |
-| SPEC-13 | `users`, `config`, `core` · P1 | `APROBADO` v1.0.2 (ADR-030). Implementado en PR borradores apilados sobre SPEC-12 Fase B: Fase A, sanciones (USR-09, migración `0024`, backend PR \#58, frontend PR \#43); Fase B, delegación (GLO-01, migración `0026`, backend PR \#59, frontend PR \#44) | CI cuando los PR apunten a `develop`; revisión y merge; respuestas de la referente (Q-01…Q-06) |
+| SPEC-15 | `config` · P1 | `APROBADO` v1.0.0 (2026-12-22), sin implementar: calendario de feriados, asuetos y cierres por sede; los equipos se retiran y se devuelven sólo en días hábiles (GLO-03, PRE-06) | `plan.md` y `tasks.md`; implementación; CD-01 (`loans`) y CD-02 (`spaces`) |
+| SPEC-13 | `users`, `config`, `core` · P1 | `APROBADO` v1.1.1 (2026-12-22, ADR-030), con las respuestas de la referente. Implementado en PR borradores apilados sobre SPEC-12 Fase B: Fase A, sanciones (USR-09, migración `0024`, backend PR \#58, frontend PR \#43); Fase B, delegación (GLO-01, migración `0026`, backend PR \#59, frontend PR \#44) | CI cuando los PR apunten a `develop`; revisión y merge; recorridos manuales; confirmar los puntos de §6, pregunta 2 |
 | SPEC-12 | sesión por pestaña · P1 | `APROBADO` v1.0.4 (ADR-028). Fase A (API sin caché) en `develop` (backend PR \#51, frontend PR \#35). Fase B (cierre de sesión en el servidor, migración `0023`) en revisión (backend PR \#57, frontend PR \#42) | Recorridos manuales de AC-135 y AC-136; merge de la Fase B |
 | SPEC-11 | despliegue y CI · P1 | `APROBADO` v1.0.0 (ADR-027). Bloques A a D en `develop` (backend PR \#41, \#42 y \#45; frontend PR \#30 y \#31) | Pruebas de `deploy/` con cuentas reales (CD-02…CD-06), instalación en el Laboratorio (bloque E), propuesta de D-05, P-01…P-05 |
 | SPEC-10 | consistencia visual · P1 | `EN REVISIÓN` v0.25.3. Entregas 1 y 2 aprobadas y mergeadas (frontend PR \#28, \#36 y \#34) | Cierre del spec |
-| SPEC-09 | `config`, `users` · P1 | `IMPLEMENTADO` v1.0.1 (2026-11-18) | H1 (`spaces`) y H3 (portal) para cerrar DT-33; H2 (`loans`) hecho |
+| SPEC-09 | `config`, `users` · P1 | v1.0.1 `IMPLEMENTADO` (2026-11-18). v1.1.0 `APROBADO` (2026-12-22), sin implementar: el `ADMIN_LOCAL` edita el horario de su sede (RN-85) y correo general del laboratorio (RN-139) | Implementar la v1.1.0; H1 (`spaces`) y H3 (portal) para cerrar DT-33; H2 (`loans`) hecho |
 | SPEC-08 | `spaces` · P4 | `APROBADO` v1.1.0 (retrospectivo; K1, RES-02 y GLO-04). Implementado con auth y alcance de sede | H1 de SPEC-09, notificaciones (C-N02), K1, conciliar `tasks.md` con el código, Fases 2, 4 y 5 en `BORRADOR` |
 | SPEC-06 | `notifications` · P5 | `APROBADO` v1.2.0. Fases A y B `IMPLEMENTADAS` en `develop` (comunicados y portal; campanita y `crear_notificacion`, backend PR \#54, frontend PR \#38). Fase C (correo y alertas, NOV-03, ADR-031, migración `0025`) aprobada e implementada el 2026-12-08 | C-N08 (P1) y C-N09 (P3) para que la Fase C envíe y avise; H3 de SPEC-09; que `loans` y `spaces` llamen a `crear_notificacion` (C-N01, C-N02) |
 | SPEC-05 | `loans` · P3 | `APROBADO` v1.0.3. Fases 1 y 2 (solicitar y validar, con aval de alta gama) en `develop`, backend y frontend; horario por sede (T1.13, backend PR \#47, frontend PR \#39). Fase 3 (mostrador): backend en `develop` (PR \#49, migración `0022`) | Pantalla "Gestión de Entregas"; notificaciones (T2.13, T3.10); renovación (T1.14); Fases 4 y 5 sin plan (PRE-08, PRE-11, PRE-16, PRE-20) |
@@ -59,7 +60,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 | ID | Fecha | Decisión | Estado |
 | :---- | :---- | :---- | :---- |
 | ADR-031 | 2026-12-08 | SPEC-06 Fase C: correo de los avisos y alertas de vencimiento desde `notifications`, con funciones públicas de `users` (C-N08) y `loans` (C-N09) | Vigente; faltan C-N08 y C-N09 |
-| ADR-030 | 2026-12-01 | SPEC-13: sanciones (USR-09) y delegación temporal materializada del Superadministrador (GLO-01) | Vigente |
+| ADR-030 | 2026-12-01 | SPEC-13: sanciones (USR-09) y delegación temporal materializada del Superadministrador (GLO-01) | Vigente; valores actualizados por SPEC-13 v1.1.1 |
 | ADR-029 | 2026-11-27 | SPEC-06 v1.1.0 adopta la portada del comunicado (M-02 de SPEC-10) | Vigente; falta sumarla a NOV-02 en el ERS |
 | ADR-028 | 2026-11-24 | SPEC-12: API con `no-store`, `sid` en el token y cierre de sesión en el servidor | Vigente |
 | ADR-027 | 2026-11-22 | SPEC-11: corre en una computadora del Laboratorio con Docker Compose y Cloudflare Tunnel; lo opera el equipo | Aprobado |
@@ -97,14 +98,14 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 - **Administradores reales:** Natalia Ader (Superadministradora, ambas sedes), Victoria (Admin Local Ushuaia), Facundo (Admin Local Río Grande).  
 - **Aprobación:** el estudiante solicita **directo al administrador**; el docente sólo observa y comenta (PRE-20). Ninguna aprobación es automática.  
 - **Plazos reglamentarios:** préstamo general ≤ 4 días; notebooks ≤ 15 días (renovación presencial); préstamos especiales/alta gama requieren PDF de aval (PRE-05).  
-- **Horario operativo:** 09:00–16:00 (supervisión presencial obligatoria).  
+- **Horario operativo:** el de cada sede (ver "Horario por sede"), con supervisión presencial obligatoria. Los equipos se retiran y se devuelven sólo en **días hábiles**: ni fines de semana, ni feriados, ni asuetos, ni cierres imprevistos (SPEC-15, sin implementar).  
 - **Anticipación mínima:** toda solicitud de préstamo o reserva se envía con al menos 24 h de antelación (configurable, ADR-011).  
 - **Registro:** cualquier email válido; la cuenta queda "Pendiente en aprobación" hasta que un administrador con jurisdicción la valida. Un rechazo conserva la cuenta (ADR-010).  
 - **Lockers:** numerados 1–7 por sede.  
-- **Horario por sede (2026-10-16):** cada sede tiene su propio horario de atención (p. ej. Ushuaia 09:00–16:00, Río Grande 10:00–17:00). Desde SPEC-09, `config` guarda una clave por sede (`horario.<sede>.*`, ADR-025); las globales `horario.apertura`/`horario.cierre` quedan obsoletas hasta cerrar DT-33.
-- **Sanciones (ADR-022):** llamado de atención (faltas leves: retrasos, equipos devueltos helados) → al 3.º, una falta → con 1 falta el admin evalúa, con 2 suspensión automática por tiempo fijo, que el admin puede levantar antes. Cada llamado o sanción se avisa por email.
+- **Horario por sede (confirmado en diciembre de 2026):** Ushuaia de 9 a 16 y Río Grande de 10 a 17; se cargan desde el panel. Desde SPEC-09, `config` guarda una clave por sede (`horario.<sede>.*`, ADR-025); las globales `horario.apertura`/`horario.cierre` quedan obsoletas hasta cerrar DT-33.
+- **Sanciones (ADR-022, SPEC-13 v1.1.1):** la devolución demorada y el no retiro son llamado de atención → al 3.º, una falta. Romper o perder un equipo es una falta directa. Con 1 falta el admin evalúa; con 2, suspensión automática de 30 días, que el admin puede levantar antes. Las faltas se reinician con cada año calendario. Cada llamado o sanción se avisa por email.
 - **Renovación de notebooks:** presencial (se revisa el equipo en el mostrador) y mediante una nueva solicitud en la app, para dar oportunidad a otros solicitantes.
-- **Delegación de Superadministrador:** temporal, sólo a un Admin Local, con duración fijada al delegar y revocable antes.
+- **Delegación de Superadministrador:** temporal, sólo a un Admin Local, con duración fijada al delegar (hasta 90 días) y revocable antes.
 - **Alta gama:** la piden estudiantes y docentes (estos con regularidad); el aval es el PDF de la resolución del Consejo (CICSE/ICSE).
 - **Requisito futuro:** Isla de Digitalización de Archivos Físicos (VHS, S-VHS, Beta, Hi8).
 
@@ -136,10 +137,12 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 | Fecha | De → Para | Pedido | Estado |
 | :---- | :---- | :---- | :---- |
+| 2026-12-22 | P1 → P3 | **SPEC-15 CD-01:** versión nueva de SPEC-05 para rechazar retiros y devoluciones en días no hábiles (`422 DIA_NO_HABIL`), al pedir, aprobar y ajustar. Espera las funciones de `config` | Abierto |
+| 2026-12-22 | P1 → P4 | **SPEC-15 CD-02:** evaluar si la disponibilidad de `spaces` usa el mismo calendario. No bloquea | Abierto |
 | 2026-12-08 | P5 → P1 | **C-N08**, **C-N10:** `emails_por_ids(db, ids)` en `users/service.py` para `enviar-correos` (SPEC-06 §6.4.5); sin ella el comando sale con código 2. Los tipos de SPEC-13 ya están en `notifications` | Abierto |
 | 2026-12-08 | P5 → P3 | **C-N09:** `lineas_entregadas_hasta(db, hasta)` en `loans/service.py` para `avisar-vencimientos` (SPEC-06 §6.4.5, D-N12) | Abierto |
 | 2026-12-05 | P5 → P3, P4 | `crear_notificacion` ya está en `develop`: llamarla desde `loans` (C-N01) y `spaces` (C-N02), dentro de la transacción (SPEC-06 §6.3) | Abierto |
-| 2026-12-01 | P1 → P3 | **CS-03**, **CS-04** (SPEC-13, responde C20): llamar a `registrar_llamado_de_atencion` en la devolución demorada; semáforo en el panel docente (PRE-20). No bloquean | Abierto |
+| 2026-12-01 | P1 → P3 | **CS-03**, **CS-04** (SPEC-13 v1.1.1, responde C20): llamar a `registrar_llamado_de_atencion` por demora y por no retiro (confirmado por la referente), sólo para estudiantes y uno por orden y causa; semáforo en el panel docente (PRE-20). No bloquean | Abierto |
 | 2026-11-24 | P1 → P1 | **SPEC-12 H1:** el `nginx.conf` de producción no cachea `/api/` y respeta el `no-store` | Abierto |
 | 2026-11-24 | P3 → P1 | **Aval U2** de SPEC-10 a `loans`, con tres observaciones; la (3): reemplazar el `REGLAMENTO_USO` provisorio por el Reglamento antes de las pruebas en el Laboratorio | Dado; observaciones pendientes |
 | 2026-11-23 | P2 → P3 | Q1 cerrada (D-18); `reservas_afectadas` y `ordenes_afectadas`; avisar antes de cambiar las firmas de `historial_de_unidad` o `reservas_futuras_de_unidad` | Informativo |
@@ -147,7 +150,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 | 2026-11-22 | P1 → P3 | **X1** (SPEC-11): `procesar-vencimientos` a `deploy/crontab` con latido y frecuencia en SPEC-05 | Abierto |
 | 2026-11-22 | P1 → todos | **X3…X5** (SPEC-11): CI en rojo no se mergea y las migraciones necesitan `downgrade`; variables nuevas en `.env.example` y `deploy/.env.prod.example`; producción sólo con tags de `main` | Vigente |
 | 2026-11-12 y 2026-11-11 | P1 → P3, P4, P5 | **H1…H3** (SPEC-09): adoptar el horario por sede con `datos_de_sede` o `GET /api/v1/config/sedes` (dos filas en `docs/coordinacion.md`) | Abierto H1 (`spaces`) y H3 (portal); H2 hecho |
-| 2026-11-11 | P3 → P1 | Días de atención y calendario de cierres por sede en `config`, para `loans` (depende de la pregunta 4 de §6) | Abierto |
+| 2026-11-11 | P3 → P1 | Días de atención y calendario de cierres por sede en `config`, para `loans` | Respondido por SPEC-15; falta implementarlo |
 | 2026-11-07 | P3 → P2 | Funciones de la Fase 2 de SPEC-05 publicadas; falta cerrar Q1 en el plan de SPEC-05 | Abierto (P3) |
 | 2026-11-07 | P5 → P4 | **C-N02:** eventos de reservas y `crear_notificaciones` al rechazar superpuestas (RES-05) | Abierto |
 | 2026-11-02 | P1 → P4 | Entrevista del 16/10: solicitante en el calendario (admins), aviso de anticipación con el correo de la sede, motivo del día bloqueado, revertir bloqueos, horario por sede | Abierto |
@@ -163,10 +166,16 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 ## 6\. Preguntas abiertas para la referente (Natalia Ader)
 
 1. ¿La anticipación mínima de 24 h aplica también a los **docentes**? (ADR-011 asume que sí; la entrevista del 16/10 sólo lo confirmó para estudiantes, en préstamos y reservas de espacios)
-2. Sanciones (ADR-022): ¿el contador de llamados de atención vuelve a cero al convertirse en falta (cada 3 llamados, 1 falta)? ¿Las faltas vencen (por ejemplo, por cuatrimestre)? ¿Cuántos días dura la suspensión por defecto?
+2. Sanciones (SPEC-13 §11.1). Mientras tanto rigen los valores por defecto, entre paréntesis:
+   - ¿"1 mes" de suspensión son 30 días o un mes calendario? (30 días; Q-03)
+   - ¿Las sanciones incluyen a los docentes? (sólo estudiantes; Q-06, la respuesta fue ambigua)
+   - ¿Los llamados pendientes también se reinician con el año? (no; Q-09)
+   - ¿Quién registra una rotura o pérdida? (el administrador de la sede o el Superadministrador; Q-10)
+   - ¿El contador de llamados vuelve a cero al convertirse en falta? (sí; Q-01) ¿Las faltas que causaron una suspensión automática dejan de contar? (sí; Q-04)
+3. Horario y correo (SPEC-09 §10.1): ¿desde cuándo rigen los horarios informados? ¿Dónde se muestra el correo general del laboratorio?
+4. Días no hábiles (SPEC-15 Q-01): ¿los asuetos y licencias valen siempre para las dos sedes? (por defecto, se elige la sede en cada carga)
 
-3. Horario y correo de cada laboratorio (SPEC-09 §10.1, H4): ¿cuál es el horario real de cada sede? (respuesta parcial del 2026-11-11: Ushuaia lo va a extender y Río Grande lo mantiene; faltan las horas y desde cuándo) ¿Qué correo de contacto se muestra en cada sede cuando una solicitud no cumple la anticipación mínima? ¿Hay días en que algún laboratorio no abre? ¿Los Administradores Locales tienen que poder cambiar el horario de su sede?
-4. Préstamos de equipos y días de cierre (pregunta 1 de SPEC-05 §15.2; complementa la 3): ¿se pueden retirar o devolver equipos los **sábados, domingos y feriados**? ¿Cómo se informan los feriados y los cierres puntuales (paros, mantenimiento) para que el sistema no los ofrezca? Hoy el formulario de préstamos sólo avisa si se elige un fin de semana, y el administrador puede aprobar o ajustar el horario a un día cerrado
+> Respondidas en diciembre de 2026 (Docs PR \#73): las faltas se reinician con el año calendario; la suspensión dura 1 mes; la demora y el no retiro son llamado de atención; romper o perder un equipo es falta directa; la delegación dura hasta 90 días (SPEC-13). Ushuaia atiende de 9 a 16 y Río Grande de 10 a 17; hay un correo por sede y uno general; el Administrador Local edita el horario de su sede (SPEC-09). Sólo se retira y se devuelve en días hábiles (SPEC-15).
 
 > Resueltas el 2026-11-02 (entrevista del 16/10 y definiciones del equipo, ADR-022): no hay estudiantes sin DNI argentino (D-03 confirmada); el usuario suspendido no inicia sesión y ve "Tu cuenta está suspendida" (D-08 confirmada); la anticipación de 24 h aplica a las reservas de espacios de estudiantes.
 
@@ -178,6 +187,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 La bitácora completa está en `docs/bitacora.md` §1. Cada tarea relevante agrega allá una fila **arriba** (fecha, perfil, evento) y actualiza la línea "Última actualización" de este archivo. Últimos eventos:
 
+- 2026-12-22 · P1 · Respuestas de la referente: SPEC-13 v1.1.1, SPEC-09 v1.1.0 y SPEC-15 v1.0.0 aprobados (Docs PR \#73).
 - 2026-12-15 · P1 · H2 de SPEC-12 cerrado: el paso de la caché va en `docs/operacion.md` §5.2 y §9.3.
 - 2026-12-15 · P1 · Revisión de los pedidos de §5 contra `develop`: 15 cerrados en `docs/coordinacion.md` §2.
 - 2026-12-15 · P1 · Reorganización de `MEMORY.md` en `docs/decisiones.md`, `docs/coordinacion.md` y `docs/bitacora.md`.
