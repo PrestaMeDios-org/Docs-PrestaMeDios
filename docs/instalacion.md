@@ -232,6 +232,6 @@ Anotar el resultado en el registro de [`operacion.md`](operacion.md) §9.
 | El sitio da error 1033 de Cloudflare | `cloudflared` no está conectado | `docker compose -f compose.prod.yaml logs cloudflared`: revisar `TUNNEL_TOKEN` y la salida a Internet |
 | Error 502 en el sitio | `web` no llega a `api` | `docker compose -f compose.prod.yaml logs api web` |
 | Los correos no llegan o van a spam | Dominio sin verificar, o faltan SPF, DKIM o DMARC | Revisar §5.3 y las cabeceras de un correo recibido (`spf=pass`, `dkim=pass`) |
-| Llegan algunos correos y otros no | Se alcanzó `EMAIL_LIMITE_DIARIO` | Los avisos quedan pendientes y se reintentan al día siguiente; revisar el plan del proveedor |
+| Llegan algunos correos y otros no | Se alcanzó `EMAIL_LIMITE_DIARIO` (en los logs de `api` o `tareas`: `Correo no enviado … motivo=limite_diario`) | Los avisos quedan pendientes y salen solos cuando se renueva el cupo, al día siguiente. La recuperación de contraseña no se reintenta: hay que pedirla de nuevo. Revisar el plan del proveedor; más detalle en [`operacion.md`](operacion.md) §4 |
 | Healthchecks.io avisa que no llegó el latido de la copia | La copia falló | `docker compose -f compose.prod.yaml logs tareas`; [`operacion.md`](operacion.md) §4 |
 | La copia falla con "el disco está al …%" | Poco espacio | `df -h`, `docker system df`; borrar imágenes viejas con `docker image prune` |
