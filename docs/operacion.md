@@ -91,12 +91,12 @@ deploy/actualizar.sh v2026.12.2
 ```
 El script:
 1. hace una copia;
-2. pasa los dos repos al tag;
-3. compila las imágenes;
-4. corre las migraciones;
-5. reinicia y verifica `/health/db`.
+2. pasa los dos repos al tag y compila las imágenes como `:candidata`, sin tocar las `:prod` que están en servicio;
+3. corre las migraciones con la imagen candidata;
+4. pasa las candidatas a `:prod` y reinicia;
+5. verifica `/health/db`.
 
-Si falla el build o la migración, **vuelve los repos al tag anterior y no reinicia**: la versión en servicio sigue andando. Verificar después `https://<dominio>/health/db` desde afuera.
+Si falla algo en los pasos 1 a 3, **vuelve los repos al tag anterior y no reinicia**: la versión en servicio y sus imágenes `:prod` siguen intactas, así que un `dc up -d` posterior tampoco levanta código sin migrar. Si la migración llegó a aplicar cambios, restaurar la copia del paso 1 (§6.1). Si falla el paso 5, la versión nueva ya está puesta: revisar `dc logs api` y, si hace falta, volver atrás (§5.3). Verificar después `https://<dominio>/health/db` desde afuera.
 
 **Una sola vez, con la primera versión que incluye SPEC-12 Fase A** (las respuestas de `/api/` llevan `Cache-Control: no-store`; en la práctica, la instalación de febrero): vaciar la caché del navegador en las computadoras del laboratorio que ya hayan usado PrestaMeDios, por ejemplo en demos o en las pruebas de diciembre. Las versiones anteriores dejaban guardadas respuestas de la API, y una pestaña duplicada podía mostrar la vista de otro usuario (SPEC-12 EC-66, H2). En Chrome y Firefox: `Ctrl+Shift+Supr`, rango "Desde siempre", marcar sólo "Imágenes y archivos en caché" (así no se borran contraseñas ni cookies de otros sitios). Anotarlo en §9.2.
 
