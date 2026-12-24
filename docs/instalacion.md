@@ -2,7 +2,7 @@
 
 > Entregable "Requerimientos técnicos para la instalación" del ERS. Detalle técnico y decisiones: SPEC-11 (`specs/11-despliegue-ci/`), ADR-027 en `MEMORY.md`. El manual del equipo que opera el sistema es [`operacion.md`](operacion.md).
 >
-> **Estado (2026-11-22):** los archivos que nombra esta guía (`compose.prod.yaml` y `deploy/` del backend, `Dockerfile` y `nginx.conf` del frontend) están en los PRs de SPEC-11 (backend #41, #42 y #45; frontend #30 y #31). La guía vale desde el primer tag que los incluya.
+> **Estado (2026-12-24):** los archivos que nombra esta guía (`compose.prod.yaml` y `deploy/` del backend, `Dockerfile` y `nginx.conf` del frontend) están en `develop` desde el 2026-11-25 (backend PR #41, #42 y #45; frontend PR #30 y #31), con el arreglo de `actualizar.sh` e `instalar.sh` del 2026-11-28 (backend PR #48). Todavía no llegaron a `main` ni hay tags: la guía vale desde el primer tag que los incluya. Falta probarla con las cuentas reales (túnel, R2, Healthchecks.io) y en una VM limpia (SPEC-11 CD-02…CD-06).
 
 ---
 
