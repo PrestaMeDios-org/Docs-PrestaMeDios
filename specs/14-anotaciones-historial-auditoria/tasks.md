@@ -1,6 +1,6 @@
 # TASKS-14 — Anotaciones privadas, historial del usuario y auditoría global
 
-> **Spec:** `specs/14-anotaciones-historial-auditoria/spec.md` v1.0.0 (`APROBADO` el 2026-12-15, ADR-032) · **Plan:** `specs/14-anotaciones-historial-auditoria/plan.md` v1.0.0 (`APROBADO` el 2026-12-15) · **Estado:** `EN CURSO` — Fase A implementada en `feat/notas` (backend y frontend) el 2026-12-15, sin PR
+> **Spec:** `specs/14-anotaciones-historial-auditoria/spec.md` v1.0.0 (`APROBADO` el 2026-12-15, ADR-032) · **Plan:** `specs/14-anotaciones-historial-auditoria/plan.md` v1.0.0 (`APROBADO` el 2026-12-15) · **Estado:** `EN CURSO` — Fase A en PR borradores (backend PR #60, frontend PR #45); Fase C en PR borradores (backend PR #65, frontend PR #48), apilados sobre los de la Fase A
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque con código es un PR (plan §2). **Orden:** A y A-F; B en paralelo; después C y C-F.
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -55,27 +55,34 @@
 
 ## Bloque C — Auditoría (backend `feat/auditoria`, USR-08)
 
-- [ ] **C-01 · Tests primero.** `tests/audit/test_movimientos.py` con AC-181…AC-187 (AC-188 si SPEC-13 está en la base).
+- [x] **C-01 · Tests primero.** `tests/audit/test_movimientos.py` con AC-181…AC-187 (AC-188 si SPEC-13 está en la base).
   *Verificación:* fallan por lo que falta.
-- [ ] **C-02 · Contrato.** `app/core/auditoria.py` con `TipoMovimiento`, `Movimiento` y `FuenteMovimientos` (plan §6.1).
+  ✅ 2026-12-24: la primera corrida falló por `ModuleNotFoundError: app.core.auditoria`. AC-188 entra porque la rama sale de `feat/notas`, que ya tiene SPEC-13.
+- [x] **C-02 · Contrato.** `app/core/auditoria.py` con `TipoMovimiento`, `Movimiento` y `FuenteMovimientos` (plan §6.1).
   *Verificación:* `pytest tests/core` en verde.
-- [ ] **C-03 · Fuentes del Perfil 1.** `movimientos_de_cuentas` y `config.movimientos`; las de sanciones y delegaciones si SPEC-13 está en la base (plan §6.2).
+- [x] **C-03 · Fuentes del Perfil 1.** `movimientos_de_cuentas` y `config.movimientos`; las de sanciones y delegaciones si SPEC-13 está en la base (plan §6.2).
   *Verificación:* AC-181 y AC-185 en verde. *Cubre:* RN-131, RN-133.
-- [ ] **C-04 · Servicio, cursor y alcance.** `audit/fuentes.py` y `audit/service.py` (plan §6.3).
+  ✅ 2026-12-24: las tres de `users` van en `users/auditoria.py`. En `SANCION` y `DELEGACION`, `clave_orden` es `id * 10 + n`: salen de varias tablas o de una fila con dos fechas, y los ids se repiten. Más estricto que el spec: de una edición se nombran los campos, sin ningún valor; el motivo de un cambio de estado y el valor de un correo de contacto no se muestran.
+- [x] **C-04 · Servicio, cursor y alcance.** `audit/fuentes.py` y `audit/service.py` (plan §6.3).
   *Verificación:* AC-182…AC-184 y AC-186 en verde. *Cubre:* RN-130, RN-132, RN-134, RN-135.
-- [ ] **C-05 · CSV, router y migración `0028_audit_parametro`.** `audit/csv.py`, `router.py` en `main.py` (`/api/v1/audit`), clave `auditoria.max_dias_consulta` en la semilla (plan §6.4).
+  ✅ 2026-12-24. **Cambio respecto del plan §6.3:** descartar los repetidos con la misma fecha no alcanza si hay más empates que el tamaño de la página (se perdían movimientos o el cursor no avanzaba). El servicio pide más a la fuente en ese caso; el contrato no cambia (EC-79). `fuentes_pendientes` trae sólo los módulos que interesan al filtro de tipo.
+- [x] **C-05 · CSV, router y migración `0028_audit_parametro`.** `audit/csv.py`, `router.py` en `main.py` (`/api/v1/audit`), clave `auditoria.max_dias_consulta` en la semilla (plan §6.4).
   *Verificación:* AC-187 en verde; `tests/config/test_semilla.py` en verde. *Cubre:* RN-136.
+  ✅ 2026-12-24. **Cambios respecto del plan §6.3:** el CSV se arma completo antes de responder, sin `StreamingResponse`: si falla a mitad de camino responde un error y no un archivo cortado que parece completo. Se separa con `;`, que es lo que abre bien Excel en español, y los textos que empiezan como una fórmula se neutralizan. La `0028` cuelga de la `0027`.
 - [ ] **C-06 · Cierre del backend C.** README; `docs/perfiles.md` §5 con el contrato `movimientos` para `CH-04…CH-06`; `pytest -q`; cobertura de `audit` ≥ 90 %; `EXPLAIN` de las consultas de cada fuente; PR.
   *Verificación:* CI en verde; NFR-33 con 100 000 movimientos de prueba en el rango por defecto.
+  ⏳ 2026-12-24: README y `docs/perfiles.md` §5 listos. `pytest -q` completo: 1165 en verde (en cinco partes, PostgreSQL 18, Python 3.14); cobertura de `audit` 100 %; una sola cabeza (`0028`); `upgrade → downgrade → upgrade` correcto, también hasta `base`. NFR-33 con 100 000 movimientos (todos de `users` y `config`): 72 ms la página más lenta en 40 por rol, con 7 y con 90 días. `EXPLAIN`: recorre la tabla entera en 10 a 15 ms, así que no se agregó ningún índice. En PR borrador (backend PR #65); falta la CI, que corre cuando apunte a `develop`.
 
 ## Bloque C-F — Auditoría (frontend `feat/auditoria`)
 
-- [ ] **CF-01 · API y lógica pura.** `features/audit/services` con `auditoria.test.ts` (plan §7.2).
+- [x] **CF-01 · API y lógica pura.** `features/audit/services` con `auditoria.test.ts` (plan §7.2).
   *Verificación:* `npm test` en verde.
-- [ ] **CF-02 · Pantalla.** `AuditoriaPage`; `admin-dashboard` renombrada "Auditoría" (D-11).
+- [x] **CF-02 · Pantalla.** `AuditoriaPage`; `admin-dashboard` renombrada "Auditoría" (D-11).
   *Verificación:* `npm run typecheck` y `npm run build`.
+  ✅ 2026-12-24: la sede es la de la barra superior, como en el resto de las pantallas, y no un filtro aparte. La entrada del menú pasa a ADMINISTRACIÓN. Tocar a la persona afectada abre su ficha en "Gestión de Usuarios" (`UsersPage` recibe `abrirId`), con los permisos de la tabla.
 - [ ] **CF-03 · Recorrido y PR.** AC-190 con un `ADMIN_LOCAL` y un `SUPERADMIN`: filtros, "Cargar más", CSV y aviso de fuentes pendientes.
   *Verificación:* capturas en el PR.
+  ⏳ 2026-12-24: recorrido en el navegador integrado con una base descartable. `SUPERADMIN`: filtros por tipo y persona, "Cargar más" (50 → 100), CSV de la persona filtrada (46 filas, BOM), aviso de fuentes pendientes, rango de más de 90 días rechazado, enlace a la ficha y modo oscuro. `ADMIN_LOCAL`: sólo movimientos de Ushuaia, sin los tipos "Delegación" y "Parámetro". `npx vitest run` (308), `typecheck` y `build` en verde. En PR borrador (frontend PR #48); faltan las capturas.
 
 ## Cierre
 

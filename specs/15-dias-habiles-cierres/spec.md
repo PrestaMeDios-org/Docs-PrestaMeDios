@@ -4,8 +4,8 @@
 | --- | --- |
 | **ID** | SPEC-15 |
 | **Perfil responsable** | Perfil 1 (`config`). La regla en los préstamos la implementa el Perfil 3 (§9) |
-| **Estado** | `APROBADO` — 2026-12-22 por el Perfil 1, con las recomendaciones de §8 (D-01…D-05). Faltan `plan.md` y `tasks.md` |
-| **Versión** | 1.0.0 |
+| **Estado** | `APROBADO` — 2026-12-22 por el Perfil 1, con las recomendaciones de §8 (D-01…D-05); v1.0.1 el 2026-12-24, junto con `plan.md` y `tasks.md` |
+| **Versión** | 1.0.1 |
 | **Requisitos cubiertos** | **GLO-03** (días de atención como configuración) y el dato que necesita **PRE-06** (retiro y devolución en horario de atención). Extiende a los préstamos lo que GLO-04 ya hace en `spaces` |
 | **Responde a** | Pedido del Perfil 3 del 2026-11-11 ("Días de atención y cierres para préstamos"), pregunta 4 de `MEMORY.md` §6, pregunta 1 de SPEC-05 §15.2 y D-09 de SPEC-09 |
 | **Depende de** | SPEC-01 y SPEC-09 (`config`), `IMPLEMENTADO` |
@@ -53,7 +53,7 @@ El plazo máximo de préstamo sigue en días corridos (PRE-07) y la anticipació
 | `desde`, `hasta` | `date` | `NOT NULL`, `CHECK (hasta >= desde AND hasta - desde < 60)` |
 | `motivo` | `varchar(200)` | `NOT NULL`, no vacío |
 | `creado_por_id`, `creado_en` | FK `usuarios.id`, `timestamptz` | |
-| `anulado_por_id`, `anulado_en` | | Los dos juntos o ninguno |
+| `anulado_por_id`, `anulado_en` | FK `usuarios.id`, `timestamptz` | `CHECK (anulado_por_id IS NULL OR anulado_en IS NOT NULL)`. El servicio escribe siempre los dos; la base no lo exige porque las FK a `usuarios` son `ON DELETE SET NULL`: si se borra la cuenta que anuló, el registro sigue anulado sin saber por quién |
 
 Índice parcial por `(desde, hasta)` y único parcial `NULLS NOT DISTINCT` por `(tipo, sede, desde, hasta)`, los dos `WHERE anulado_en IS NULL`. La migración también siembra `atencion.fines_de_semana` y es reversible.
 
@@ -131,5 +131,6 @@ Para la referente (Q-01): ¿los asuetos y licencias valen siempre para las dos s
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.1 | 2026-12-24 | Perfil 1 | **Aprobado.** §3: el `CHECK` de la anulación admite `anulado_en` sin `anulado_por_id` (PD-05 del plan) |
 | 1.0.0 | 2026-12-22 | Perfil 1 | **Aprobado** con las decisiones de §8 |
 | 0.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | Borrador inicial a partir de las respuestas de la referente |
