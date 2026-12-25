@@ -52,6 +52,7 @@
 - [ ] **B-04 · Aviso al equipo.** Comunicar X3 (CI obligatoria de hecho, `downgrade` funcional) y proponer al dueño de la organización la protección de ramas de D-05 después de una semana en verde.
   *Verificación:* fila de `MEMORY.md` §5 de X3 actualizada con la fecha del aviso.
   ✔ 2026-11-22: X3 avisado en la descripción de #42, #31 y del Docs PR #46. Falta proponer D-05 (protección de ramas) al dueño de la organización después de una semana con la CI en verde en `develop`.
+  ✔ 2026-12-24 (API de GitHub, sólo lectura): la protección ya existe desde el 2026-10-22, antes de este spec. El ruleset "Protección de Ramas Base" del backend y del frontend, activo y sin excepciones, cubre `main`, `staging` y `develop`: no se pueden borrar ni forzar, y todo entra por PR con una aprobación (se pierde si hay commits nuevos) y las conversaciones resueltas. **Falta de D-05 sólo la CI obligatoria:** no hay ningún check requerido, así que GitHub deja mergear con la CI en rojo. Proponer al dueño de la organización sumar al ruleset los jobs de `ci.yml` de cada repo.
 
 ## Bloque C — Código de `core` (backend `feat/produccion`)
 
