@@ -1,6 +1,6 @@
 # TASKS-15 — Días hábiles, feriados y cierres del laboratorio
 
-> **Spec:** `specs/15-dias-habiles-cierres/spec.md` v1.0.0 (`APROBADO` el 2026-12-22) · **Plan:** `specs/15-dias-habiles-cierres/plan.md` v0.1.0 (`BORRADOR`) · **Estado:** `BORRADOR`, sin iniciar
+> **Spec:** `specs/15-dias-habiles-cierres/spec.md` v1.0.1 (`APROBADO` el 2026-12-24) · **Plan:** `specs/15-dias-habiles-cierres/plan.md` v1.0.0 (`APROBADO` el 2026-12-24) · **Estado:** `APROBADO` el 2026-12-24, sin iniciar
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque con código es un PR (plan §2). **Orden:** 0, A y A-F.
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -8,8 +8,9 @@
 
 ## Bloque 0 — Preparación
 
-- [ ] **T-00 · Aprobación.** Plan y tareas `APROBADO`, con PD-01…PD-06 confirmadas (plan §9).
+- [x] **T-00 · Aprobación.** Plan y tareas `APROBADO`, con PD-01…PD-06 confirmadas (plan §9).
   *Verificación:* estado y fecha en los dos archivos y en `MEMORY.md` §1.
+  ✅ 2026-12-24: aprobados por el Perfil 1; spec v1.0.1 por PD-05.
 - [ ] **T-01 · Pregunta.** Q-01 a la referente (¿asuetos y licencias valen para las dos sedes?). No bloquea.
   *Verificación:* fecha de envío anotada.
 - [ ] **T-02 · Línea base.** Rama según plan §2; número de migración confirmado; `pytest -q`, `alembic heads`, `npm run typecheck`, `npx vitest run`, `npm run build`.

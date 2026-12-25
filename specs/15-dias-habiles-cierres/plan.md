@@ -2,8 +2,8 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Spec** | `specs/15-dias-habiles-cierres/spec.md` (v1.0.0, `APROBADO` el 2026-12-22) |
-| **Estado del plan** | `BORRADOR` — v0.1.0, 2026-12-24. Falta la aprobación del Perfil 1 y confirmar §9 |
+| **Spec** | `specs/15-dias-habiles-cierres/spec.md` (v1.0.1, `APROBADO` el 2026-12-24) |
+| **Estado del plan** | `APROBADO` — v1.0.0, 2026-12-24, por el Perfil 1, con PD-01…PD-06 confirmadas (§9) |
 | **Perfil** | 1 |
 | **Entrega** | Un PR de backend y uno de frontend. La regla en los préstamos es del Perfil 3 (CD-01) y no forma parte de este plan |
 
@@ -119,9 +119,11 @@ Rutas en `config/router.py`, con los roles de spec §5. En `GET /dias-no-habiles
 
 ---
 
-## 9. Decisiones del plan, a confirmar con la aprobación
+## 9. Decisiones del plan
 
-Precisan lo que el spec deja abierto; ninguna cambia una regla.
+> **Confirmadas el 2026-12-24** por el Perfil 1.
+
+Precisan lo que el spec deja abierto. Ninguna cambia una regla de negocio; PD-05 ajusta el modelo de spec §3, que pasó a la v1.0.1.
 
 | ID | Decisión | Motivo |
 | --- | --- | --- |
@@ -129,7 +131,7 @@ Precisan lo que el spec deja abierto; ninguna cambia una regla.
 | PD-02 | En el alta, `sede` se manda siempre, aunque sea `null` | Si faltara y se tomara como "las dos", un olvido cerraría los dos laboratorios |
 | PD-03 | Se aceptan fechas pasadas | Un paro se suele cargar después; RN-146 lo necesita para no perjudicar al solicitante |
 | PD-04 | La carga anual no admite `CIERRE` | RN-143 habla de feriados y asuetos; los cierres se cargan de a uno |
-| PD-05 | `anulacion_coherente` no exige el "los dos juntos o ninguno" de spec §3 | Choca con `ON DELETE SET NULL`. La alternativa es `RESTRICT`: hoy ninguna cuenta se borra, sólo se da de baja |
+| PD-05 | `anulacion_coherente` no exige el "los dos juntos o ninguno" de spec §3 v1.0.0 | Choca con `ON DELETE SET NULL`. La alternativa es `RESTRICT`: hoy ninguna cuenta se borra, sólo se da de baja |
 | PD-06 | Los cambios del calendario no aparecen en la auditoría (USR-08) | El contrato de SPEC-14 no tiene un tipo para esto. La pantalla ya muestra quién cargó y quién anuló. Sumarlo pide una versión nueva de SPEC-14 |
 
 ---
@@ -158,4 +160,5 @@ Precisan lo que el spec deja abierto; ninguna cambia una regla.
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.0 | 2026-12-24 | Perfil 1 | **Aprobado** con PD-01…PD-06 |
 | 0.1.0 | 2026-12-24 | Perfil 1 (con asistencia de IA) | Borrador inicial sobre el spec v1.0.0 |
