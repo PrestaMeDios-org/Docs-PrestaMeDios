@@ -1,5 +1,8 @@
 # Secretos y logs
 .env
+.env.*
+!.env.example
+!.env.*.example
 *.log
 *.err
 
@@ -8,3 +11,15 @@
 .idea/
 .DS_Store
 Thumbs.db
+
+# Claves, certificados y copias de la base
+*.pem
+*.key
+*.p12
+*.pfx
+*.dump
+*.dump.age
+*.sql.gz
+
+# Borradores personales (mensajes, correos)
+borradores/
