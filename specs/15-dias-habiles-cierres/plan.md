@@ -74,7 +74,7 @@ Ninguna hace `commit` ni `flush`.
 | --- | --- | --- |
 | `registros(db, anio)` | Registros que tocan el año, de las dos sedes, con los anulados y los nombres de `datos_publicos_por_ids` | RN-147 |
 | `_exigir_alcance(actor, sede)` | `SUPERADMIN`: cualquiera, también sin sede. `ADMIN_LOCAL`: sólo la suya; otra o "las dos", `403 SEDE_FUERA_DE_ALCANCE` | RN-142 |
-| `crear(db, actor, datos)` | Alta de uno. `IntegrityError` del índice único → `409 REGISTRO_DUPLICADO` | RN-141 |
+| `crear(db, actor, datos)` | Alta de uno, con la misma inserción que el lote: si ya hay uno igual, `409 REGISTRO_DUPLICADO` | RN-141 |
 | `crear_lote(db, actor, datos)` | Una transacción. `INSERT … ON CONFLICT DO NOTHING … RETURNING` sobre el índice parcial: lo que no vuelve se informa como omitido, también si la misma línea se repite en el pedido o la carga otra persona a la vez | RN-143 |
 | `anular(db, actor, id)` | `SELECT … FOR UPDATE`; `404 REGISTRO_NO_ENCONTRADO`, alcance, `409 REGISTRO_YA_ANULADO`; guarda quién y cuándo | RN-144 |
 
