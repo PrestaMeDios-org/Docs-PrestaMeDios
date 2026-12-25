@@ -2,7 +2,7 @@
 
 > Entregable "Requerimientos técnicos para la instalación" del ERS. Detalle técnico y decisiones: SPEC-11 (`specs/11-despliegue-ci/`), ADR-027 en `MEMORY.md`. El manual del equipo que opera el sistema es [`operacion.md`](operacion.md).
 >
-> **Estado (2026-11-22):** los archivos que nombra esta guía (`compose.prod.yaml` y `deploy/` del backend, `Dockerfile` y `nginx.conf` del frontend) están en los PRs de SPEC-11 (backend #41, #42 y #45; frontend #30 y #31). La guía vale desde el primer tag que los incluya.
+> **Estado (2026-12-24):** los archivos que nombra esta guía (`compose.prod.yaml` y `deploy/` del backend, `Dockerfile` y `nginx.conf` del frontend) están en `develop` desde el 2026-11-25 (backend PR #41, #42 y #45; frontend PR #30 y #31), con el arreglo de `actualizar.sh` e `instalar.sh` del 2026-11-28 (backend PR #48). Todavía no llegaron a `main` ni hay tags: la guía vale desde el primer tag que los incluya. Falta probarla con las cuentas reales (túnel, R2, Healthchecks.io) y en una VM limpia (SPEC-11 CD-02…CD-06).
 
 ---
 
@@ -232,6 +232,6 @@ Anotar el resultado en el registro de [`operacion.md`](operacion.md) §9.
 | El sitio da error 1033 de Cloudflare | `cloudflared` no está conectado | `docker compose -f compose.prod.yaml logs cloudflared`: revisar `TUNNEL_TOKEN` y la salida a Internet |
 | Error 502 en el sitio | `web` no llega a `api` | `docker compose -f compose.prod.yaml logs api web` |
 | Los correos no llegan o van a spam | Dominio sin verificar, o faltan SPF, DKIM o DMARC | Revisar §5.3 y las cabeceras de un correo recibido (`spf=pass`, `dkim=pass`) |
-| Llegan algunos correos y otros no | Se alcanzó `EMAIL_LIMITE_DIARIO` | Los avisos quedan pendientes y se reintentan al día siguiente; revisar el plan del proveedor |
+| Llegan algunos correos y otros no | Se alcanzó `EMAIL_LIMITE_DIARIO` (en los logs de `api` o `tareas`: `Correo no enviado … motivo=limite_diario`) | Los avisos quedan pendientes y salen solos cuando se renueva el cupo, al día siguiente. La recuperación de contraseña no se reintenta: hay que pedirla de nuevo. Revisar el plan del proveedor; más detalle en [`operacion.md`](operacion.md) §4 |
 | Healthchecks.io avisa que no llegó el latido de la copia | La copia falló | `docker compose -f compose.prod.yaml logs tareas`; [`operacion.md`](operacion.md) §4 |
 | La copia falla con "el disco está al …%" | Poco espacio | `df -h`, `docker system df`; borrar imágenes viejas con `docker image prune` |

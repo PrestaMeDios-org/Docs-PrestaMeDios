@@ -65,7 +65,7 @@ Siempre hay **al menos dos operadores** con acceso a todo: la máquina, las cuen
 | **Healthchecks.io: falta el latido de `backup`** | `dc logs --tail 200 tareas` | Correrla a mano: `dc exec tareas /app/deploy/backup.sh`. Causas comunes: credenciales de R2 vencidas, disco lleno, base caída |
 | Healthchecks.io: falta el latido de `limpieza` | `dc logs --tail 200 tareas` | `dc exec tareas python -m app.modules.files.cli limpiar-huerfanos` |
 | La copia falla por disco | `df -h` y `docker system df` | `docker image prune -a` (borra imágenes sin usar) y revisar las copias en `/backups` |
-| Quejas de correos que no llegan | `dc logs api \| grep "Correo no enviado"` y el panel del proveedor | Si dice `motivo=limite_diario`, se alcanzó el límite: se reintenta al día siguiente. Si el uso crece, cambiar de plan o de proveedor |
+| Quejas de correos que no llegan | `dc logs api tareas \| grep "Correo no enviado"` y el panel del proveedor | `motivo=limite_diario`: se alcanzó el límite del día; `motivo=contador`: la base no respondió al consultar el cupo; `motivo=smtp`: falló el proveedor. **Recuperación de contraseña** (sale de `api`): no se reintenta, el usuario la pide de nuevo. **Avisos** (salen de `tareas`, con `enviar-correos` cada 10 minutos): por límite o contador quedan pendientes para las corridas siguientes; por `smtp` se intentan hasta 3 veces. Si `dc logs tareas` dice que falta `emails_por_ids`, la versión instalada no incluye el backend PR #61 y ningún aviso sale por correo. Si el uso crece, cambiar de plan o de proveedor |
 | Cloudflare avisa de un problema con el túnel | `dc logs --tail 100 cloudflared` | `dc restart cloudflared`. Si Cloudflare suspendió el túnel, pasar a la alternativa de SPEC-11 D-11 (Tailscale Funnel) |
 
 **Compromiso:** responder un aviso de caída dentro del mismo día hábil (§10).
@@ -91,12 +91,12 @@ deploy/actualizar.sh v2026.12.2
 ```
 El script:
 1. hace una copia;
-2. pasa los dos repos al tag;
-3. compila las imágenes;
-4. corre las migraciones;
-5. reinicia y verifica `/health/db`.
+2. pasa los dos repos al tag y compila las imágenes como `:candidata`, sin tocar las `:prod` que están en servicio;
+3. corre las migraciones con la imagen candidata;
+4. pasa las candidatas a `:prod` y reinicia;
+5. verifica `/health/db`.
 
-Si falla el build o la migración, **vuelve los repos al tag anterior y no reinicia**: la versión en servicio sigue andando. Verificar después `https://<dominio>/health/db` desde afuera.
+Si falla algo en los pasos 1 a 3, **vuelve los repos al tag anterior y no reinicia**: la versión en servicio y sus imágenes `:prod` siguen intactas, así que un `dc up -d` posterior tampoco levanta código sin migrar. Si la migración llegó a aplicar cambios, restaurar la copia del paso 1 (§6.1). Si falla el paso 5, la versión nueva ya está puesta: revisar `dc logs api` y, si hace falta, volver atrás (§5.3). Verificar después `https://<dominio>/health/db` desde afuera.
 
 **Una sola vez, con la primera versión que incluye SPEC-12 Fase A** (las respuestas de `/api/` llevan `Cache-Control: no-store`; en la práctica, la instalación de febrero): vaciar la caché del navegador en las computadoras del laboratorio que ya hayan usado PrestaMeDios, por ejemplo en demos o en las pruebas de diciembre. Las versiones anteriores dejaban guardadas respuestas de la API, y una pestaña duplicada podía mostrar la vista de otro usuario (SPEC-12 EC-66, H2). En Chrome y Firefox: `Ctrl+Shift+Supr`, rango "Desde siempre", marcar sólo "Imágenes y archivos en caché" (así no se borran contraseñas ni cookies de otros sitios). Anotarlo en §9.2.
 

@@ -1,6 +1,6 @@
 # TASKS-11 — Contenedores, integración continua y puesta en producción
 
-> **Spec:** `specs/11-despliegue-ci/spec.md` v1.0.0 (`APROBADO` el 2026-11-22) · **Plan:** `specs/11-despliegue-ci/plan.md` v1.0.0 (`APROBADO` el 2026-11-22) · **Estado:** `EN CURSO` desde el 2026-11-22. Bloques 0 y A hechos (backend PR #41, frontend PR #30, `feat/docker`); bloque B hecho salvo la propuesta de D-05 (backend PR #42, frontend PR #31, `feat/ci`, que dependen de los del bloque A). Bloques C y C-D: código de `core` hecho y probado; `deploy/` escrito y probado en local salvo lo que necesita cuentas externas, tags o una VM (backend PR #45, `feat/produccion`). Todos mergeados en `develop` el 2026-11-25 (backend PR #41, #42 y #45; frontend PR #30 y #31). Siguen las pruebas de CD-02…CD-06 con cuentas reales, el bloque E y la propuesta de D-05 (B-04).
+> **Spec:** `specs/11-despliegue-ci/spec.md` v1.0.0 (`APROBADO` el 2026-11-22) · **Plan:** `specs/11-despliegue-ci/plan.md` v1.0.0 (`APROBADO` el 2026-11-22) · **Estado:** `EN CURSO` desde el 2026-11-22. Bloques 0 y A hechos (backend PR #41, frontend PR #30, `feat/docker`); bloque B hecho salvo la propuesta de D-05 (backend PR #42, frontend PR #31, `feat/ci`, que dependen de los del bloque A). Bloques C y C-D: código de `core` hecho y probado; `deploy/` escrito y probado en local salvo lo que necesita cuentas externas, tags o una VM (backend PR #45, `feat/produccion`). Todos mergeados en `develop` el 2026-11-25 (backend PR #41, #42 y #45; frontend PR #30 y #31), y el 2026-11-28 el arreglo de `actualizar.sh` e `instalar.sh` (backend PR #48). Siguen las pruebas de CD-02…CD-06 con cuentas reales, tags y una VM, el bloque E y la propuesta de D-05 (B-04).
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A antes que B; C (código) después de A.**
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -91,9 +91,11 @@
 - [ ] **CD-05 · `actualizar.sh`.** Plan §6.2.
   *Verificación:* actualización de un tag a otro sin errores; con una migración rota en una rama de prueba, el script se detiene y la API anterior sigue respondiendo. *Cubre:* AC-P15.
   ✔ 2026-11-22: escrito; vuelve los repos al tag anterior si algo falla y no reinicia. **Sin probar:** necesita tags reales en ambos repos (se prueba con el primer tag de diciembre en la máquina de pruebas).
+  ✔ 2026-11-28 (backend PR #48): construye las imágenes como `:candidata` (`PMD_IMAGEN` en `compose.prod.yaml`), migra con ellas y sólo si todo sale bien las pasa a `:prod`; si falla o se corta antes, `:prod` sigue siendo la versión en servicio. Probado contra un `docker` simulado con dos tags; falta con Docker real y tags.
 - [ ] **CD-06 · `instalar.sh`.** Plan §6.2.
   *Verificación:* corre de punta a punta en una VM con Ubuntu Server 24.04 limpia.
   ✔ 2026-11-22: escrito (`bash -n` sin errores). **Sin probar:** necesita una VM con Ubuntu Server 24.04 limpia.
+  ✔ 2026-11-28 (backend PR #48): el mensaje final indica migrar antes de levantar la API (`build`, `up -d db`, `alembic upgrade head`, `up -d`), en el orden de `docs/instalacion.md` §9.
 
 ## Bloque D — Guías (Docs `docs/spec-11-guias`)
 
