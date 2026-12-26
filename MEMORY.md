@@ -21,7 +21,7 @@
 | Ítem | Valor |
 | :---- | :---- |
 | Próximo hito | Mesa de febrero de 2027: funcionalidad completa el 29/01, congelamiento de código el 07/02, cierre firme el 24/02 (`docs/planificacion-mesa-febrero.md`). El cronograma vive en ClickUp |
-| Cobertura del ERS | Última estimación, del 2026-11-10: 32 de 47 requisitos (22 desde la pantalla y 10 sólo con backend), en `docs/presentaciones/analisis-estado-y-produccion.md` §4.1. Está desactualizada. La cátedra pide al menos 80 %; la planificación apunta a 90 % |
+| Cobertura del ERS | Recuento del 2026-12-24: 35 de 47 (74 %) en `develop`; 39 de 47 (83 %) al mergear los PR abiertos del Perfil 1, en `docs/presentaciones/analisis-estado-y-produccion.md` §4.1. La cátedra pide al menos 80 %; la planificación apunta a 90 % |
 | Metodología | Scrum (ClickUp) \+ Spec-Driven Development |
 | Perfiles | Cinco, según `AGENTS.md` §3 y `docs/perfiles.md` (ADR-017, ADR-018) |
 | Constitución | v1.1.0 vigente, **sin ratificación del equipo registrada**. Enmienda 1.1.1 propuesta (ADR-019, ADR-021) |

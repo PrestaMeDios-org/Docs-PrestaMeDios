@@ -91,28 +91,28 @@ Leyenda: **✔** funciona desde la pantalla · **◐** funciona con salvedades �
 | USR-02 Recuperación de contraseña | ◐ | Falta probar con correo real |
 | USR-03 Datos de contacto y foto | ✔ | |
 | USR-04 Gestión de usuarios | ✔ | |
-| USR-05 Registro con validación manual | ◐ | Teléfono obligatorio en revisión (SPEC-09 Fase B, rama `feat/users-telefono`) |
-| USR-06 Panel de solicitudes | ✔ | Mis solicitudes (préstamos, frontend PR #24) y Mis reservas (espacios) |
-| USR-07 Historial de actividad | ◐ | Historial de espacios confirmados y usados (frontend PR #20) y órdenes pasadas en Mis solicitudes; falta una vista unificada |
-| USR-08 Logs de auditoría global | ✘ | Hay historiales parciales (parámetros, cuentas, órdenes) |
-| USR-09 Llamados de atención y suspensiones | ✘ | Depende de N2 |
+| USR-05 Registro con validación manual | ✔ | Teléfono obligatorio (SPEC-09, backend PR #38, frontend PR #27) |
+| USR-06 Panel de solicitudes | ◐ | Mis Solicitudes, con equipos y espacios. El docente no la tiene en el menú (SPEC-14 Fase B) |
+| USR-07 Historial de actividad | ◐ | Órdenes y reservas pasadas en Mis Solicitudes; el docente no la tiene en el menú |
+| USR-08 Logs de auditoría global | ✘ | En PR: SPEC-14 Fase C, sin los datos de `loans` y `spaces` |
+| USR-09 Llamados de atención y suspensiones | ✘ | En PR: SPEC-13 Fase A |
 | PRE-01 Catálogo con disponibilidad | ✔ | DT-31 y DT-32 resueltas (frontend PR #23) |
 | PRE-02 Búsqueda y filtros | ✔ | |
 | PRE-03 Carrito y orden de pedido | ✔ | Formulario de solicitud desde el carrito (frontend PR #24) |
 | PRE-04 Validación del formulario | ✔ | Errores por campo en el formulario de solicitud |
 | PRE-05 Alta gama con aval PDF | ✔ | Aval con `files` (backend PR #34); la admin lo descarga desde la bandeja |
-| PRE-06 Fechas y franjas horarias | ✔ | Con el horario global: falta leer el horario por sede (T1.13) |
+| PRE-06 Fechas y franjas horarias | ✔ | Con el horario de cada sede (backend PR #47, frontend PR #39) |
 | PRE-07 Límite de 4 días | ✔ |
 | PRE-08 Cancelación automática | ✘ | Necesita una tarea programada |
 | PRE-09 Solicitudes de docentes | ✔ |
 | PRE-10 Aprobación o rechazo | ✔ | Bandeja: aprobar eligiendo unidades libres, rechazar con motivo |
 | PRE-11 Renovación de notebooks | ✘ | Responde `501` |
-| PRE-12 Gestión de stock | ◐ | Falta el historial por unidad en pantalla |
-| PRE-13 Entrega y devolución | ✘ | Fase 3 de SPEC-05 |
+| PRE-12 Gestión de stock | ✔ | Historial por unidad en pantalla (backend PR #50, frontend PR #34) |
+| PRE-13 Entrega y devolución | ✔ | Gestión de Entregas (backend PR #49, frontend PR #40) |
 | PRE-14 Bloqueo por mantenimiento | ✔ | |
 | PRE-15 Bandeja centralizada | ✔ | Bandeja de Validaciones por jurisdicción |
 | PRE-16 Calendario maestro | ✘ | |
-| PRE-17 Cancelación forzada | ◐ | La admin cancela una orden aprobada con motivo; falta la alerta al usuario (NOV-04) y `reservas_afectadas` en `inventory` |
+| PRE-17 Cancelación forzada | ◐ | La admin cancela una orden aprobada con motivo; falta la alerta al usuario (C-N01) |
 | PRE-18 Modificar horario al aprobar | ✔ | Ajuste de horario en el modal de aprobación |
 | PRE-19 Alta de equipamiento | ✔ | |
 | PRE-20 Panel docente | ✘ | Bloqueado por N1 |
@@ -123,15 +123,17 @@ Leyenda: **✔** funciona desde la pantalla · **◐** funciona con salvedades �
 | RES-05 Aprobación o rechazo | ✔ | Muestra el nombre del solicitante sólo a la admin (K1, backend PR #32) |
 | NOV-01 Portal estático | ✔ | |
 | NOV-02 Comunicados por sede | ✔ | |
-| NOV-03 Alertas de devolución | ✘ | Fase C de SPEC-06 |
-| NOV-04 Campanita | ✘ | Hoy muestra datos fijos |
-| GLO-01 Sedes y jerarquía | ◐ | Falta la delegación temporal |
-| GLO-02 Horarios operativos | ◐ | El horario por sede ya existe en `config`, pero `spaces` y `loans` todavía leen el global |
-| GLO-03 Panel de parámetros | ◐ | Horario y correo de contacto por sede (SPEC-09 Fase A, PR #35 y #26); faltan las claves de sanciones (USR-09) |
+| NOV-03 Alertas de devolución | B | Comandos y correo en `develop` (SPEC-06 Fase C); faltan C-N08 (en PR) y C-N09 |
+| NOV-04 Campanita | B | La campanita lee avisos reales, pero ningún módulo los crea todavía en `develop` (C-N01, C-N02) |
+| GLO-01 Sedes y jerarquía | ◐ | Falta la delegación temporal (en PR: SPEC-13 Fase B) |
+| GLO-02 Horarios operativos | ◐ | `loans` lee el horario por sede; `spaces` todavía lee el global (H1) |
+| GLO-03 Panel de parámetros | ◐ | Horario y correo por sede; en PR, sanciones, días no hábiles y horario editable por la sede |
 | GLO-04 Calendario dinámico | ✔ | Bloqueos reversibles, con motivo al pasar el mouse (SPEC-08, PR #32 y #20) |
-| GLO-05 Anotaciones privadas | ✘ | |
+| GLO-05 Anotaciones privadas | ✘ | En PR: SPEC-14 Fase A |
 | GLO-06 Tema y menú | ✔ | |
 | IA-01…IA-03 Asistente | ✘ | SPEC-07 sin redactar |
+
+**Totales al 24/12, en `develop`:** ✔ 28 · ◐ 7 · B 2 · ✘ 10. "De punta a punta" (✔ + ◐) = 35 de 47 (74 %). Al mergear los PR abiertos del Perfil 1 se suman USR-08, USR-09, GLO-05 y NOV-04: 39 de 47 (83 %).
 
 **Totales al 12/11:** ✔ 26 · ◐ 8 · B 0 · ✘ 13. "De punta a punta" (✔ + ◐) = 34 de 47 (72 %). Al 10/11 eran ✔ 11 · ◐ 11 · B 10 · ✘ 15 (22 de 47).
 
