@@ -46,7 +46,7 @@
   *Verificación:* `npm run typecheck` y `npm run build`.
 - [ ] **AF-03 · Recorrido y PR.** `SUPERADMIN`: carga anual con vista previa, repetirla (todo omitido) y un cierre para las dos sedes. `ADMIN_LOCAL`: cierre de su sede y anulación; no ve la carga anual ni puede anular el de las dos sedes. Tema claro y oscuro.
   *Verificación:* capturas en el PR.
-  ⏳ 2026-12-24: recorrido hecho en el navegador integrado con una base descartable. `SUPERADMIN`: carga anual con una línea inválida, vista previa, repetirla (todo omitido), cierre para las dos sedes, anulación y tema oscuro. `ADMIN_LOCAL`: cierre de su sede y duplicado rechazado; no ve la carga anual, no puede elegir otra sede ni anular los de las dos. Falta anular con el `ADMIN_LOCAL` en el navegador (cubierto por AC-203) y las capturas en el PR (frontend #49, borrador).
+  ⏳ 2026-12-24: recorrido hecho en el navegador integrado con una base descartable. `SUPERADMIN`: carga anual con una línea inválida, vista previa, repetirla (todo omitido), cierre para las dos sedes, anulación y tema oscuro. `ADMIN_LOCAL`: cierre de su sede y duplicado rechazado; no ve la carga anual, no puede elegir otra sede ni anular los de las dos. También anuló el cierre de su sede. Faltan las capturas en el PR (frontend #49, borrador).
 
 ## Cierre
 

@@ -1,6 +1,6 @@
 # TASKS-13 — Llamados de atención, faltas y suspensión automática; delegación temporal del Superadministrador
 
-> **Spec:** `specs/13-sanciones-delegacion/spec.md` v1.1.0 (`APROBADO` el 2026-12-22; v1.0.0 el 2026-12-01, ADR-030) · **Plan:** `specs/13-sanciones-delegacion/plan.md` v1.1.0 · **Estado:** `EN CURSO` — Fase A en PR borrador (backend PR #58, frontend PR #43, apilados sobre SPEC-12 Fase B); Fase B en PR borrador (backend PR #59, frontend PR #44, apilados sobre los de la Fase A)
+> **Spec:** `specs/13-sanciones-delegacion/spec.md` v1.1.1 (`APROBADO` el 2026-12-22; v1.0.0 el 2026-12-01, ADR-030) · **Plan:** `specs/13-sanciones-delegacion/plan.md` v1.1.0 · **Estado:** `EN CURSO` — Fase A en PR borrador (backend PR #58, frontend PR #43, apilados sobre SPEC-12 Fase B); Fase B en PR borrador (backend PR #59, frontend PR #44, apilados sobre los de la Fase A)
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A, A-F, B, B-F**; si CS-01 se demora, B y B-F primero (plan §2).
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -8,7 +8,7 @@
 
 ## Bloque 0 — Preparación
 
-- [ ] **T-00 · Documentación de la aprobación.** ADR-030, estado del Perfil 1 en `AGENTS.md` §3 y `docs/perfiles.md` §4, pedidos CS-01…CS-04 en `MEMORY.md` §5 (plan §8).
+- [x] **T-00 · Documentación de la aprobación.** ADR-030, estado del Perfil 1 en `AGENTS.md` §3 y `docs/perfiles.md` §4, pedidos CS-01…CS-04 en `MEMORY.md` §5 (plan §8).
   *Verificación:* PR a `Docs-PrestaMeDios` sin conflictos con `main`.
 - [ ] **T-01 · Correo a la referente.** Q-01…Q-06 en el correo D6 (antes del vie 04/12; lo envía el Perfil 1).
   *Verificación:* fecha de envío anotada en `MEMORY.md` §6.
@@ -83,6 +83,7 @@
 - [x] **AF-03 · Perfil propio.** "Mi historial disciplinario" en `ProfilePage.tsx` para estudiantes.
   *Verificación:* recorrido manual con un estudiante con un llamado y una falta.
   ⏳ 2026-12-11: implementado y con `typecheck`, `npm test` (286) y `build` en verde; falta el recorrido con un estudiante.
+  ✅ 2026-12-24: un estudiante con un llamado y una falta por rotura los ve en "Mi historial disciplinario", con los contadores y sin el nombre de quien los registró.
 - [ ] **AF-04 · Cierre del frontend A.** Recorrido manual de AC-166 y AC-167 (administrador local: tres llamados → falta → suspender; superadministrador: levantar) en Chrome; PR hacia `develop`.
   *Verificación:* capturas en el PR.
 
@@ -126,6 +127,7 @@
   ✅ 2026-12-22: `MAX_DIAS_POR_DEFECTO` en 90 (`d7da1dd`) y merge `c7c5467`, sin conflictos; `typecheck`, `build` y `npm test` (300) en verde.
 - [ ] **BF-04 · Cierre del frontend B.** PR hacia `develop` con capturas.
   *Verificación:* CI en verde.
+  ⏳ 2026-12-24: recorridos de los límites y del vencimiento hechos en el navegador. El delegado no ve acciones sobre la titular ni puede asignar `SUPERADMIN`; al vencer, su pestaña vuelve al login y la delegación queda `VENCIDA`. Falta la CI contra `develop`.
 
 ## Cierre
 
