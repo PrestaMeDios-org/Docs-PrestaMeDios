@@ -142,7 +142,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 | 2026-12-22 | P1 → P3 | **SPEC-15 CD-01:** versión nueva de SPEC-05 para rechazar retiros y devoluciones en días no hábiles (`422 DIA_NO_HABIL`), al pedir, aprobar y ajustar. Espera las funciones de `config` | Abierto |
 | 2026-12-22 | P1 → P4 | **SPEC-15 CD-02:** evaluar si la disponibilidad de `spaces` usa el mismo calendario. No bloquea | Abierto |
 | 2026-12-15 | P1 → P3 | **SPEC-14 CH-01, CH-02, CH-04:** función `movimientos` de `loans` para la auditoría; cancelar una orden aprobada sin retirar y vista de equipos retirados, sólo si lo confirma la referente | Abierto |
-| 2026-12-15 | P1 → P4 | **SPEC-14 CH-03, CH-05, CH-06:** confirmar que "Mis reservas" muestra las pasadas; función `movimientos` de `spaces`; historial de transiciones de las reservas con actor | Abierto |
+| 2026-12-15 | P1 → P4 | **SPEC-14 CH-05, CH-06** (CH-03 cerrado): función `movimientos` de `spaces`; historial de transiciones de las reservas con actor | Abierto |
 | 2026-12-15 | P1 → todos | **SPEC-14 CH-07:** la pantalla "Historial de Solicitudes" pasa a llamarse "Auditoría" | Informativo |
 | 2026-12-08 | P5 → P1 | **C-N08**, **C-N10:** `emails_por_ids(db, ids)` en `users/service.py` para `enviar-correos` (SPEC-06 §6.4.5); sin ella el comando sale con código 2. Los tipos de SPEC-13 ya están en `notifications` | Abierto |
 | 2026-12-08 | P5 → P3 | **C-N09:** `lineas_entregadas_hasta(db, hasta)` en `loans/service.py` para `avisar-vencimientos` (SPEC-06 §6.4.5, D-N12) | Abierto |
