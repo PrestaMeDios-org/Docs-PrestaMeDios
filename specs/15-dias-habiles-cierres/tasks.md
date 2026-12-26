@@ -54,4 +54,22 @@
   *Verificación:* filas de `docs/coordinacion.md` actualizadas.
 - [ ] **Z-02 · Carga de 2027.** Feriados nacionales y provinciales y asuetos de la universidad, en el panel.
   *Verificación:* `GET /api/v1/config/dias-no-habiles` del año los devuelve.
+  ⏳ 2026-12-25: lista para la carga anual, probada contra el endpoint. Fechas tomadas de medios y de la justicia provincial, no del Boletín Oficial: confirmarlas antes de cargar. Faltan el 20/11 (traslado sin definir), los puentes turísticos y los asuetos de la universidad.
+
+  ```text
+  01/01 Año Nuevo
+  08/02 Carnaval
+  09/02 Carnaval
+  24/03 Día de la Memoria
+  26/03 Viernes Santo
+  02/04 Día del Veterano y de los Caídos en Malvinas
+  25/05 Revolución de Mayo
+  01/06 Día de la Provincia (Ley provincial 7)
+  21/06 Paso a la Inmortalidad de Güemes (trasladado del 17/06)
+  09/07 Día de la Independencia
+  16/08 Paso a la Inmortalidad de San Martín (trasladado del 17/08)
+  11/10 Respeto a la Diversidad Cultural (trasladado del 12/10)
+  25/11 Feriado provincial (Ley provincial 1389)
+  08/12 Inmaculada Concepción
+  ```
 - [ ] **Z-03 · Documentación.** Spec, plan y tareas en `IMPLEMENTADO`/`COMPLETADO` con la trazabilidad contra `develop`; `MEMORY.md` y bitácora. PRE-06 queda cubierto recién cuando `loans` cierre CD-01.
