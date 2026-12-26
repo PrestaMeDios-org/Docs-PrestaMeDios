@@ -34,7 +34,7 @@ El último paso copia a la raíz los archivos que hacen que el agente, abierto a
 | `CLAUDE.md` | Claude Code | Incluye `Docs-PrestaMeDios/AGENTS.md` con `@` |
 | `opencode.json` | OpenCode | Lo declara en `instructions` |
 | `AGENTS.md` | Copilot y otras | Puntero de respaldo: le pide al agente que lo lea |
-| `.claude/skills/` | Claude Code | Skills del equipo. Hoy: `/revisar-prs` (revisa los PR abiertos de los tres repos, comenta sin firma de IA, ordena el merge y mergea sólo con un sí explícito) |
+| `.claude/skills/` | Claude Code | Skills del equipo. Hoy: `/revisar-prs` (revisa los PR abiertos de los tres repos, comenta sin firma de IA, ordena el merge y mergea sólo con un sí explícito) y `/verify` (prueba un cambio con un agente que no lo escribió, intenta romperlo y deja la evidencia en el PR; obligatoria antes de mergear) |
 
 Si alguna plantilla cambia en este repo, volvé a copiarla. Abrí el agente siempre en la raíz: dentro de Backend o Frontend no ve la documentación.
 
