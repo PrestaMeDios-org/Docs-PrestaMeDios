@@ -62,7 +62,7 @@ La planificación vigente es el *Cronograma por requerimientos* del ERS (estado 
 | :-- | :-- | :-- | :-- |
 | Fin del desarrollo | semana 15 (12/11) | abierto en la semana 17; con este plan, semana 27 (07/02) | +12 semanas |
 | Circuito de préstamo completo | "cierre del cuatrimestre" (ERS, 4.ª entrevista) | backend de la Fase 3 mergeado el 30/11, sin su pantalla; Fases 4 y 5 sin plan | sin cerrar |
-| Cobertura del ERS | 80 % para el final | 34 de 47 de punta a punta (72 %) al 12/11; sin recontar desde entonces | −8 puntos |
+| Cobertura del ERS | 80 % para el final | 35 de 47 de punta a punta (74 %) en `develop` al 24/12; 39 de 47 (83 %) con los PR abiertos del Perfil 1 | −6 puntos |
 | Despliegue | pruebas en el Laboratorio desde diciembre | spec y código listos; máquina, red y dominio sin definir | en riesgo |
 | Seguimiento en ClickUp | fuente del cronograma desde el 19/11 | tres tareas con estado desactualizado a 9 días | sin hábito todavía |
 
