@@ -1,6 +1,6 @@
 # TASKS-12 — Sesión aislada por pestaña: API sin caché y cierre de sesión en el servidor
 
-> **Spec:** `specs/12-sesion-cache-cierre/spec.md` v1.0.2 (`APROBADO` el 2026-11-24) · **Plan:** `specs/12-sesion-cache-cierre/plan.md` v1.0.2 · **Estado:** `EN CURSO` — Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35), salvo el recorrido manual de AC-135 (AF-04); Fase B sin iniciar
+> **Spec:** `specs/12-sesion-cache-cierre/spec.md` v1.0.4 (`APROBADO` el 2026-11-24) · **Plan:** `specs/12-sesion-cache-cierre/plan.md` v1.0.2 · **Estado:** `EN CURSO` — Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35), salvo el recorrido manual de AC-135 (AF-04); Fase B en revisión (backend PR #57, frontend PR #42)
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A antes que B (D-06).**
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 

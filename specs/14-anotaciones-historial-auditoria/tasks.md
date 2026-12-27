@@ -1,6 +1,6 @@
 # TASKS-14 — Anotaciones privadas, historial del usuario y auditoría global
 
-> **Spec:** `specs/14-anotaciones-historial-auditoria/spec.md` v1.0.0 (`APROBADO` el 2026-12-15, ADR-032) · **Plan:** `specs/14-anotaciones-historial-auditoria/plan.md` v1.0.0 (`APROBADO` el 2026-12-15) · **Estado:** `EN CURSO` — Fase A en PR borradores (backend PR #60, frontend PR #45); Fase C en PR borradores (backend PR #65, frontend PR #48), apilados sobre los de la Fase A
+> **Spec:** `specs/14-anotaciones-historial-auditoria/spec.md` v1.0.1 (`APROBADO` el 2026-12-15, ADR-032) · **Plan:** `specs/14-anotaciones-historial-auditoria/plan.md` v1.0.0 (`APROBADO` el 2026-12-15) · **Estado:** `EN CURSO` — Fase A en PR borradores (backend PR #60, frontend PR #45); Fase B verificada el 2026-12-24, falta mergear la entrada del menú del docente; Fase C en PR borradores (backend PR #65, frontend PR #48), apilados sobre los de la Fase A
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque con código es un PR (plan §2). **Orden:** A y A-F; B en paralelo; después C y C-F.
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -8,8 +8,9 @@
 
 ## Bloque 0 — Preparación
 
-- [ ] **T-00 · Documentación de la aprobación.** ADR-032, estado del Perfil 1 en `AGENTS.md` §3 y `docs/perfiles.md` §4 (plan §9), después de que se mergee la reorganización de `MEMORY.md` en curso.
+- [x] **T-00 · Documentación de la aprobación.** ADR-032, estado del Perfil 1 en `AGENTS.md` §3 y `docs/perfiles.md` §4 (plan §9), después de que se mergee la reorganización de `MEMORY.md` en curso.
   *Verificación:* PR a `Docs-PrestaMeDios` sin conflictos con `main`.
+  ✅ ADR-032 y `docs/perfiles.md` §4 en `main` desde el 2026-12-22 (Docs PR #70); `AGENTS.md` §3 al día el 2026-12-24.
 - [ ] **T-01 · Preguntas.** Q-01…Q-03 al próximo correo a la referente; Q-04…Q-06 al equipo.
   *Verificación:* fecha de envío anotada.
 - [x] **T-02 · Línea base.** Rama desde `develop` (o desde `feat/delegacion` si SPEC-12 y SPEC-13 siguen sin mergear, plan §1); `pytest -q`, `alembic heads`; `npm run typecheck`, `npm run build`, `npm test`.
@@ -46,12 +47,25 @@
 
 ## Bloque B — Verificación de USR-06 y USR-07 (Docs)
 
-- [ ] **B-01 · Recorrido.** Cada fila de spec §5.1 contra `develop` con un estudiante y un docente de cada sede (plan §5).
+- [x] **B-01 · Recorrido.** Cada fila de spec §5.1 contra `develop` con un estudiante y un docente de cada sede (plan §5).
   *Verificación:* archivo y línea de cada punto anotados acá. *Cubre:* AC-180.
-- [ ] **B-02 · Pedidos.** `CH-01…CH-03` según el resultado de B-01 y de Q-01 y Q-02, en el registro de coordinación.
+  ✅ 2026-12-24, con un estudiante y un docente de cada sede, cada uno con seis órdenes y seis reservas en todos los estados, incluidas las pasadas. Se recorrió sobre la pila de PR del Perfil 1 integrada; `loans` y `spaces` son los de `develop` (backend `caa16d3`, frontend `a49ba4c`):
+
+  | Punto de spec §5.1 | Resultado | Dónde |
+  | --- | --- | --- |
+  | Peticiones por estado (USR-06) | Cumple | Pestañas "Equipamiento" y "Espacios" con filtros por estado: `src/features/loans/pages/MisSolicitudesPage.tsx:391-414`. Datos: `app/modules/loans/router.py:90`, `app/modules/spaces/router.py:91` |
+  | Fecha de devolución (USR-06) | Cumple | Retiro y devolución con día y hora, y aviso "Demorado": `MisSolicitudesPage.tsx:488-500` |
+  | Cancelar en curso (USR-06) | Cumple con el valor por defecto de Q-01 | Órdenes `pendiente` (`MisSolicitudesPage.tsx:504`) y reservas pendientes o aprobadas que no empezaron (`:540`). La orden aprobada sin retirar depende de Q-01 (`CH-01`) |
+  | Equipos utilizados (USR-07) | Cumple con el valor por defecto de Q-02 | Lista de órdenes, incluidas las pasadas. No distingue si el equipo ya se devolvió: la orden sigue "Aprobada" (`CH-02`, sólo si Q-02 lo pide) |
+  | Aulas reservadas (USR-07) | Cumple | Trae todas las reservas (`src/features/spaces/components/MisReservas.tsx:38`) y muestra las pasadas al final (`misSolicitudesVista.ts:34`). `CH-03` queda cerrado |
+
+  **Falla encontrada:** en `develop` el docente no tiene "Mis Solicitudes" en el menú (`src/components/layout/Sidebar.tsx:356`); sólo llega con el enlace que aparece al enviar una solicitud. Con la entrada agregada (rama `fix/menu-docente-solicitudes`), los docentes de las dos sedes recorrieron todo sin errores. Hasta que entre a `develop`, USR-06 y USR-07 quedan parciales para docentes.
+- [x] **B-02 · Pedidos.** `CH-01…CH-03` según el resultado de B-01 y de Q-01 y Q-02, en el registro de coordinación.
   *Verificación:* pedidos con fecha y destinatario.
-- [ ] **B-03 · Trazabilidad.** Spec §13 con los tests de SPEC-05 y SPEC-08 que cubren USR-06 y USR-07.
+  ✅ 2026-12-24: `CH-03` cerrado en `docs/coordinacion.md`. `CH-01` y `CH-02` ya estaban registrados (2026-12-15, Perfil 3) y esperan a Q-01 y Q-02.
+- [x] **B-03 · Trazabilidad.** Spec §13 con los tests de SPEC-05 y SPEC-08 que cubren USR-06 y USR-07.
   *Verificación:* cada fila con al menos un test o un pedido abierto.
+  ✅ 2026-12-24: spec §13 (v1.0.1, editorial).
 
 ## Bloque C — Auditoría (backend `feat/auditoria`, USR-08)
 

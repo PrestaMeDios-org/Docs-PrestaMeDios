@@ -5,7 +5,7 @@
 | **ID** | SPEC-14 |
 | **Perfil responsable** | Perfil 1 — Identidad, Usuarios e Historiales, Permisos, Configuración Global y Despliegue |
 | **Estado** | `APROBADO` — 2026-12-15 por el Perfil 1, con las recomendaciones de §11.3 (D-01…D-12; ADR-032). Las preguntas de §11.1 (Q-01…Q-03) esperan a la referente y las de §11.2 (Q-04…Q-06) al equipo; no bloquean: rigen los valores por defecto |
-| **Versión** | 1.0.0 |
+| **Versión** | 1.0.1 |
 | **Requisitos cubiertos** | **GLO-05** (anotaciones privadas e internas) · **USR-06** (panel de solicitudes) · **USR-07** (historial de actividad) · **USR-08** (logs de auditoría global) |
 | **Responde a** | ADR-018 (el Perfil 1 asume USR-06…09 y GLO-05) · §5 de `docs/perfiles.md` ("Historial y panel del usuario": `loans` y `spaces` exponen funciones de lectura) · pantallas `notes` ("Anotaciones") y `admin-dashboard` ("Historial de Solicitudes") del frontend, hoy vacías |
 | **Depende de** | SPEC-01 y SPEC-02 (roles, jurisdicción), SPEC-03 (`datos_publicos_por_ids`), SPEC-13 (sanciones y delegación, en revisión: backend PR #58 y #59) para dos fuentes de la auditoría. SPEC-05 (`loans`) y SPEC-08 (`spaces`) para USR-06 y USR-07 y para dos fuentes de la auditoría |
@@ -373,8 +373,8 @@ Se reutilizan `PERMISO_INSUFICIENTE`, `SEDE_FUERA_DE_ALCANCE` y `VALIDACION`.
 | Requisito | Reglas | Endpoints o funciones | Tests |
 | --- | --- | --- | --- |
 | GLO-05 | RN-120…RN-128 | `/api/v1/notes/notas`, `/api/v1/notes/etiquetas` | AC-169…AC-179, AC-189 |
-| USR-06 | RN-129 | `GET /loans/ordenes/mias`, `GET /spaces/reservas`, cancelaciones de SPEC-05 y SPEC-08 | AC-180 (y los de SPEC-05 y SPEC-08) |
-| USR-07 | RN-129 | Mismas listas; `CH-02`, `CH-03` | AC-180 |
+| USR-06 | RN-129 | `GET /loans/ordenes/mias`, `GET /spaces/reservas`, cancelaciones de SPEC-05 y SPEC-08 | AC-180 (`tasks.md`, B-01). `tests/loans/test_consulta.py` (lista propia, filtro por estado, orden), `tests/loans/test_rechazar_cancelar.py` (`test_el_dueño_cancela_su_orden_pendiente` y siguientes), `tests/spaces/test_espacios_reservas.py` (`test_privacidad_de_reservas`, `test_dueno_cancela`, `test_dueno_no_cancela_pasada`), `misSolicitudesVista.test.ts`. `CH-01` si Q-01 lo pide |
+| USR-07 | RN-129 | Mismas listas | AC-180 (`tasks.md`, B-01). Mismos tests; las reservas pasadas, por el recorrido (`CH-03` cerrado). `CH-02` si Q-02 lo pide |
 | USR-08 | RN-130…RN-136 | `GET /api/v1/audit/movimientos`, `…/movimientos.csv`, funciones `movimientos` de cada módulo | AC-181…AC-188, AC-190 |
 
 ---
@@ -383,5 +383,6 @@ Se reutilizan `PERMISO_INSUFICIENTE`, `SEDE_FUERA_DE_ALCANCE` y `VALIDACION`.
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.0.1 | 2026-12-24 | Perfil 1 (con asistencia de IA) | Editorial: trazabilidad de USR-06 y USR-07 en §13 con el resultado de la Fase B. No cambia reglas ni contratos |
 | 1.0.0 | 2026-12-15 | Perfil 1 | **Aprobado** con las recomendaciones de §11.3 (D-01…D-12; ADR-032). Q-01…Q-06 siguen abiertas con sus valores por defecto. Plan y tareas aprobados el mismo día |
 | 0.1.0 | 2026-12-15 | Perfil 1 (con asistencia de IA) | Borrador inicial a partir de GLO-05, USR-06, USR-07 y USR-08 del ERS (y sus casos de uso), ADR-018, §5 de `docs/perfiles.md` y el estado de `develop` al 15/12. Decisiones D-01…D-12 con recomendación; preguntas Q-01…Q-06 |
