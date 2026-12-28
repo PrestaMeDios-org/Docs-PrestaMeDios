@@ -1,6 +1,6 @@
 # TASKS-12 — Sesión aislada por pestaña: API sin caché y cierre de sesión en el servidor
 
-> **Spec:** `specs/12-sesion-cache-cierre/spec.md` v1.0.4 (`APROBADO` el 2026-11-24) · **Plan:** `specs/12-sesion-cache-cierre/plan.md` v1.0.2 · **Estado:** `EN CURSO` — Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35), salvo el recorrido manual de AC-135 (AF-04); Fase B en revisión (backend PR #57, frontend PR #42)
+> **Spec:** `specs/12-sesion-cache-cierre/spec.md` v1.0.4 (`APROBADO` el 2026-11-24) · **Plan:** `specs/12-sesion-cache-cierre/plan.md` v1.0.2 · **Estado:** `EN CURSO` — Fase A en `develop` desde el 2026-11-28 (backend PR #51, frontend PR #35); Fase B en revisión (backend PR #57, frontend PR #42)
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A antes que B (D-06).**
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -39,10 +39,11 @@
 - [x] **AF-03 · Rehidratación verificada.** En `AuthContext.tsx`, descartar un `/auth/me` cuyo `id` no sea el `sub` del token, con el aviso de RN-92.
   *Verificación:* test de la comparación en `sesion.test.ts`; `npm run typecheck` y `npm run build`. *Cubre:* RN-92, AC-134.
   ✔ 2026-11-26: si el `id` no coincide, `logout` con el aviso de RN-92; si el token cambió mientras llegaba la respuesta, se ignora. Línea base: typecheck limpio y 532 tests; después: typecheck y build limpios, 541 tests (73 archivos).
-- [ ] **AF-04 · Recorrido manual y PR.** Spec §2.3 en Chrome y Firefox con el backend de la Fase A: la copia muestra siempre al dueño de su token; en Network, `/auth/me` nunca sale de caché.
+- [x] **AF-04 · Recorrido manual y PR.** Spec §2.3 en Chrome y Firefox con el backend de la Fase A: la copia muestra siempre al dueño de su token; en Network, `/auth/me` nunca sale de caché.
   *Verificación:* recorrido anotado en el PR. *Cubre:* AC-135.
   ⏳ 2026-11-26: verificado en el navegador integrado: la sesión válida de un estudiante se rehidrata bien (RN-92 no la descarta), sin errores en consola. Falta el recorrido con "Duplicar pestaña" en Chrome y Firefox, que el navegador integrado no permite.
   ⏳ 2026-11-28: frontend PR #35 mergeado en `develop`. El recorrido con "Duplicar pestaña" en Chrome y Firefox sigue pendiente; antes de probar, vaciar una vez la caché del navegador.
+  ✅ 2026-12-23: AC-135 en Chrome 159 y Firefox 161, los dos puntos OK ([comentario en el frontend PR #42](https://github.com/PrestaMeDios-org/Frontend-PrestaMeDios/pull/42#issuecomment-7984825420)).
 
 ## Bloque B — Cierre de sesión en el servidor (backend `feat/auth-logout`)
 
@@ -67,9 +68,10 @@
 - [x] **BF-02 · Logout en el servidor.** `cerrarSesionEnServidor(token)` en `authApi.ts`; `logout` de `AuthContext.tsx` con el orden de RN-97 y la distinción de RN-99; escucha del canal; mensaje de `TOKEN_SESION_CERRADA`; botones de `App.tsx` y `ChangePasswordForm.tsx`.
   *Verificación:* tests de AC-137; `npm run typecheck` y `npm run build`. *Cubre:* RN-97…RN-99.
   ✅ 2026-12-10: la lógica va en funciones puras de `sesion.ts` (`crearCanalSesion`, `cierraEstaSesion`, `propagarCierre`) con sus tests; `apiRequest` suma `avisarSesionInvalida: false` para que el `401` del logout no vuelva a cerrar la pestaña. `npm test` (280), `typecheck` y `build` en verde.
-- [ ] **BF-03 · Recorrido manual y PR.** AC-136 en Chrome y Firefox: cerrar sesión en una copia lleva a la otra al login sin recargar; la sesión del mismo usuario en otro navegador sigue abierta; un pedido con el token viejo responde `401 TOKEN_SESION_CERRADA`.
+- [x] **BF-03 · Recorrido manual y PR.** AC-136 en Chrome y Firefox: cerrar sesión en una copia lleva a la otra al login sin recargar; la sesión del mismo usuario en otro navegador sigue abierta; un pedido con el token viejo responde `401 TOKEN_SESION_CERRADA`.
   *Verificación:* recorrido anotado en el PR. *Cubre:* AC-136.
   ⏳ 2026-12-10: frontend PR #42 abierto (`apiRequest` con `avisarSesionInvalida`, que no estaba en el plan); 2026-12-11, corrección de RN-99 de la v1.0.3 (`fd40823`). CI en verde; falta el recorrido de AC-136 en Chrome y Firefox y la revisión.
+  ✅ 2026-12-23: AC-136 en Chrome 159 y Firefox 161 OK, y el token viejo responde `401 TOKEN_SESION_CERRADA` ([comentario en el frontend PR #42](https://github.com/PrestaMeDios-org/Frontend-PrestaMeDios/pull/42#issuecomment-7984825420)). Falta sólo la revisión y el merge.
 
 ## Cierre
 
