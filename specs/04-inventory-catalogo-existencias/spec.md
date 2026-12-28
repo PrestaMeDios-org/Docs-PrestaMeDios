@@ -1,6 +1,6 @@
 # SPEC-04 — Catálogo y existencias (`inventory`)
 
-> **Estado:** Fase A `IMPLEMENTADO` (2026-10-23) · Fase B `IMPLEMENTADO` (aprobada el 2026-11-07, en `develop` desde el 2026-11-08; cierre de los pendientes en B-22: backend PR #46 y frontend PR #33, mergeados el 2026-11-24) · Fase C **`IMPLEMENTADO`** (v1.3.0 y addendum v1.3.1 aprobados el 2026-11-25; backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28) · **Spec completo `IMPLEMENTADO`** (2026-12-01; trazabilidad requisito → endpoint → test en §13) · **Versión:** 1.3.2 · **Perfil:** 2 (Catálogo y existencias)
+> **Estado:** Fase A `IMPLEMENTADO` (2026-10-23) · Fase B `IMPLEMENTADO` (aprobada el 2026-11-07, en `develop` desde el 2026-11-08; cierre de los pendientes en B-22: backend PR #46 y frontend PR #33, mergeados el 2026-11-24) · Fase C **`IMPLEMENTADO`** (v1.3.0 y addendum v1.3.1 aprobados el 2026-11-25; backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28) · **Spec completo `IMPLEMENTADO`** (2026-12-01; trazabilidad requisito → endpoint → test en §13) · Fase D **`BORRADOR`** (v1.4.0, cantidad de lockers por sede: §7.1, §8.5 y §9.4; **no se programa hasta su aprobación**) · **Versión:** 1.4.0 · **Perfil:** 2 (Catálogo y existencias)
 > **Requisitos:** PRE-01, PRE-02, PRE-12, PRE-14, PRE-19 · **Deuda que cierra:** DT-22, DT-23 (y la parte de `inventory` de DT-20)
 > **Precedencia:** `docs/constitution.md` → `AGENTS.md` → `docs/perfiles.md` → este spec → `MEMORY.md`.
 > **Depende de:** SPEC-01 y SPEC-02 (`core`, `config`), SPEC-05 v1.0.2 (`loans.ocupacion_de_unidades`, en `develop` desde el backend PR \#21; `historial_de_unidad` y `reservas_futuras_de_unidad`, en `develop` desde el backend PR \#23, 2026-11-08).
@@ -10,13 +10,14 @@
 
 ## 1. Alcance
 
-El trabajo se entrega en tres fases (D-10):
+El trabajo se entrega en fases (D-10; la D se suma en la v1.4.0):
 
 | Fase | Contenido | Requisitos | Estado |
 | :---- | :---- | :---- | :---- |
 | **A** | Catálogo conectado a la API, stock, estados de unidades, altas, ediciones y bajas lógicas, `CHECK` de locker, `service.py` para `loans` | PRE-01 (parcial), PRE-02, PRE-12 (parcial), PRE-14, PRE-19, DT-20, DT-22, DT-23 | Implementada (2026-10-23) |
 | **B** | §6.1 (`datos_equipamiento_por_ids`, ya mergeado), §6.2 (C14, C17), RN-I13 (C18), aclaración de RN-I4 (C16), disponibilidad por fechas y mini-calendario en un detalle del equipo (§5.4), botón "Agregar al pedido" (C11) | PRE-01 completo, PRE-03 (lado del catálogo), PRE-14 | Implementada (backend PR \#24, frontend PR \#13 y \#23). Pendientes de cierre (INV-28 completo, INV-31 y READMEs) hechos en B-22 (backend PR #46 y frontend PR #33, mergeados en `develop` el 2026-11-24) |
 | **C** | Historial de usuarios por unidad (§5.5) y `reservas_afectadas` al pasar una unidad a mantenimiento o baja (§5.3) | PRE-12 completo, PRE-17 (aviso) | **`IMPLEMENTADO`** (v1.3.0 y v1.3.1, backend PR \#50 y frontend PR \#34, mergeados en `develop` el 2026-11-28): las funciones de `loans` están en `develop` (backend PR \#23) y los contratos de §5.3 y §5.5 ya siguen sus firmas reales (tarea C-01) |
+| **D** | Cantidad de lockers configurable por sede, en lugar del 1–7 fijo | PRE-12, GLO-03 | **`BORRADOR`** (v1.4.0) |
 
 **Fuera** (otros perfiles; ver §10):
 
@@ -62,6 +63,8 @@ Se reutiliza sin cambios: `get_current_user`, `require_roles(ADMIN_LOCAL, SUPERA
 - **RN-I14 (unidad libre en una fecha, D-11).** Para la disponibilidad por fechas se usa **el mismo criterio que `loans` al crear una orden** (RN-L10 de SPEC-05): una unidad cuenta si es asignable hoy (`unidades_asignables`: `disponible`, de la sede, de un ítem activo) y no tiene una línea `reservado` o `entregado` cuyo período se solape con ese día. Las unidades `prestado`, `mantenimiento` y `baja` no cuentan para ninguna fecha. Así el calendario nunca muestra libre un día que `POST /ordenes` rechazaría por falta de unidades.
 - **RN-I15 (día libre).** Un día es el intervalo `[00:00, 24:00)` en la zona del laboratorio (`ZONA_HORARIA_LAB`). Una unidad está libre ese día si **ningún** período ocupado se solapa con él (criterio conservador: una devolución a las 12:00 ocupa el día entero). El calendario es orientativo; la garantía es la validación de `POST /ordenes` y el `EXCLUDE` de `loans` (P7.2).
 - **RN-I16 (dependencia de `loans`).** `inventory` usa funciones públicas de `loans` sólo desde `inventory/disponibilidad.py` (y en la Fase C desde el router, para historial y reservas). `inventory/service.py` **nunca** importa `loans`, porque `loans/service.py` ya importa `inventory/service.py` y se formaría un ciclo. `inventory` no importa modelos de `loans`.
+- **RN-I17 (lockers por sede, v1.4.0, `BORRADOR`).** Los lockers de cada sede se numeran de 1 a N. N es el parámetro `inventario.<sede>.lockers` de `config` (P8, GLO-03), arranca en 7 y lo cambia el Superadministrador desde el Panel de Parámetros. Asignar a una unidad un locker mayor que el N de **su** sede responde `422 LOCKER_FUERA_DE_RANGO`, con el máximo y la sede en el mensaje. El locker sigue siendo opcional.
+- **RN-I18 (bajar la cantidad, v1.4.0, `BORRADOR`).** Bajar N no mueve ni borra nada: las unidades que ya estaban en un locker mayor lo conservan y se siguen viendo. El control de RN-I17 se aplica sólo cuando el locker **cambia**, así que esas unidades se pueden editar (serie, código) sin tocar su locker.
 
 ## 5. Contratos (prefijo `/api/v1/inventory`, todos con sesión)
 
@@ -94,7 +97,7 @@ El ordenamiento de columnas se hace en el cliente (P10).
 | `POST /equipamiento/{id}/unidades` | Admins | 201, 401, 403, 404, 409 | — |
 | `PATCH /equipamiento/{id}` | Admins | 200, 401, 403, 404, 409, 422 | Edita nombre, marca, modelo, categoría, descripción, `max_dias_prestamo`, `alta_gama`, `es_notebook`, URLs, `reglas_cuidado`. `codigo` es inmutable. **Fase B:** aplica RN-I13 |
 | `PATCH /equipamiento/{id}/estado` | Admins | 200, 401, 403, 404, 409 | Body `{activo: bool}` (RN-I5). Con unidades `prestado` → `409 EQUIPAMIENTO_CON_PRESTAMOS` |
-| `PATCH /unidades/{id}` | Admins | 200, 401, 403, 404, 409, 422 | Edita `numero_serie`, `codigo_inventario`, `locker` (1–7). La sede no se modifica |
+| `PATCH /unidades/{id}` | Admins | 200, 401, 403, 404, 409, 422 | Edita `numero_serie`, `codigo_inventario`, `locker` (1–7; con la Fase D, de 1 al N de la sede, RN-I17). La sede no se modifica |
 | `PATCH /unidades/{id}/estado` | Admins | 200, 401, 403, 404, 409, 422 | Matriz de abajo, RN-I8. **Fase C:** la respuesta suma `reservas_afectadas` |
 
 Matriz de transiciones del admin (`PATCH /unidades/{id}/estado`):
@@ -223,6 +226,22 @@ Uso previsto por `loans` en una devolución con daño: `liberar_unidad` (`presta
 
 **Fase C:** sin tablas, columnas ni migraciones. El historial de cambios de estado de unidades no se persiste (D-08); el historial de PRE-12 es el de usuarios, que vive en `loans`.
 
+### 7.1 Fase D (v1.4.0, `BORRADOR`)
+
+Una migración, con la primera numeración libre al abrir el PR (`0031` si antes entran las `0027` a `0030` de los PR abiertos del Perfil 1):
+
+- Siembra dos parámetros en `parametros_globales`, uno por sede, con el patrón de claves de SPEC-09 (RN-78):
+
+| Clave | Tipo | Valor inicial | Mínimo | Máximo |
+| :---- | :---- | :---- | :---- | :---- |
+| `inventario.ushuaia.lockers` | `ENTERO` | 7 | 1 | 99 |
+| `inventario.rio_grande.lockers` | `ENTERO` | 7 | 1 | 99 |
+
+- El `CHECK locker_rango` pasa de `BETWEEN 1 AND 7` a `locker IS NULL OR locker >= 1`. El máximo lo controla el servicio, porque un `CHECK` no puede leer otra tabla.
+- `downgrade`: vuelve al `CHECK` 1–7 y borra las dos claves. Si hay unidades en un locker mayor que 7, falla y nombra los ids, como la `0010`.
+
+No hay tablas ni endpoints nuevos: la edición, el historial de cambios y el control de versión son los de `PUT /api/v1/config/parametros/{clave}`. Ningún dato cargado cambia.
+
 ## 8. Frontend (`src/features/inventory/`)
 
 ### 8.1 Fase A (implementada)
@@ -252,6 +271,13 @@ PRE-14 conserva las unidades dadas de baja "para no perder su historial", así q
 - **Resumen.** La cabecera de las unidades ("6 unidades · 5 disponibles · 1 fuera de servicio") no cambia.
 - **Sugerencia al administrador.** Cuando un equipo queda sin unidades en uso, la fila desplegada agrega: "Todas las unidades están fuera de servicio. Si el equipo no vuelve a usarse, dalo de baja con el botón de la papelera para sacarlo del catálogo." Es sólo texto: dar de baja el equipo sigue siendo la acción de RN-I5, con su confirmación.
 - **Fuera de alcance.** La vista por locker (M-03 de SPEC-10, MOMENTÁNEA) queda como está.
+
+### 8.5 Fase D: lockers por sede (v1.4.0, `BORRADOR`)
+
+- **Agregar lockers.** El Superadministrador cambia "Cantidad de lockers" de la sede en el Panel de Parámetros, que ya lista cualquier clave. No hay pantalla nueva.
+- **Formularios de unidad** (`UnidadFormModal`, `EquipmentFormModal`). El rótulo y el error usan el N de la sede de la unidad ("Locker (1 a 9)"). Si el `SUPERADMIN` todavía no eligió la sede, el rótulo es "Locker" y el máximo se controla al elegirla. Al editar una unidad sin cambiar su locker no se controla el máximo (RN-I18).
+- **Vista por locker** (`LockerTable`, `agruparPorLocker`). Muestra siempre los lockers de 1 a N, también los vacíos, y además cualquier locker mayor que todavía tenga unidades. Con las dos sedes a la vista, N es el mayor de los dos.
+- **Si no se pueden leer los parámetros,** el formulario sólo controla que sea un entero desde 1 y el backend decide; la vista por locker muestra los lockers que tienen unidades.
 
 ## 9. Criterios de aceptación
 
@@ -309,6 +335,18 @@ Prefijo `INV-` para no colisionar con AC-xx de SPEC-02 ni con AC-Lxx de SPEC-05.
 | INV-37 | Frontend (addendum v1.3.1, §8.4): al desplegar un equipo, las unidades en `baja` aparecen debajo de las que están en uso, en una línea "Fuera de servicio (N)" cerrada por defecto que se abre y se cierra; abiertas muestran "Historial" y ninguna acción de estado; con todas las unidades en `baja`, la tabla dice "Sin unidades en uso" en lugar de "0 de 0" y la fila desplegada sugiere dar de baja el equipo; un equipo sin unidades cargadas no cambia | PRE-12, PRE-14 |
 | INV-36 | Frontend: el botón "Historial" abre el modal con la lista, "Cargar más" pide la página siguiente y se oculta con una página incompleta, muestra "—" en los campos `null` y los errores de la API; el aviso de reservas afectadas aparece sólo con `reservas_afectadas > 0`, nombra las órdenes y queda hasta que el admin lo cierra | PRE-12, PRE-17 |
 
+### 9.4 Fase D (v1.4.0, `BORRADOR`)
+
+| ID | Criterio | Req. |
+| :---- | :---- | :---- |
+| INV-38 | Con el valor inicial, locker 7 se acepta y 8 → `422 LOCKER_FUERA_DE_RANGO`, en los tres caminos de escritura (`POST /equipamiento` con unidades, `POST /equipamiento/{id}/unidades` y `PATCH /unidades/{id}`); 0 o negativo → `422`; sin locker → se acepta. Un `422` en el alta de un equipo con varias unidades no guarda nada | PRE-12, PRE-19 |
+| INV-39 | Con `inventario.ushuaia.lockers = 9`, una unidad de Ushuaia acepta el locker 9 y rechaza el 10; una de Río Grande sigue rechazando el 8 | PRE-12, GLO-03 |
+| INV-40 | Con una unidad en el locker 9, bajar la cantidad a 7 no la modifica; editarle la serie, mandando o no `locker: 9`, → `200`; pasarla al locker 8 → `422`; pasarla al 7 o quitarle el locker → `200` | RN-I18 |
+| INV-41 | Migración: `upgrade`/`downgrade`/`upgrade` sin errores y con los lockers cargados intactos; con una unidad en el locker 8, el `downgrade` falla con los ids; insertar locker 0 directo en la base falla por el `CHECK` | P7.4 |
+| INV-42 | Frontend: el formulario valida con el N de la sede de la unidad; la vista por locker muestra de 1 a N, con los vacíos, y los mayores que tengan unidades | PRE-12 |
+
+INV-38 e INV-41 reemplazan a INV-14 al implementarse: el locker 8 pasa a rechazarse en el servicio y no en la base.
+
 Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (Vitest para las funciones puras) y un recorrido manual de INV-32 e INV-33 contra el backend local.
 
 ## 10. Coordinación con otros perfiles
@@ -329,6 +367,9 @@ Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (Vi
 | Perfil 3 | **Q1 respondida** (D-18): alcanza con cruzar los ids de `unidades-libres` con el stock, como ya hace `etiquetasDelStock`; no hace falta `datos_unidades_por_ids`. Cerrar Q1 en el plan de SPEC-05 | SPEC-05 plan §Q1 | Cerrado por el Perfil 2; falta el cierre en SPEC-05 (Perfil 3) |
 | Perfil 3 | `ordenes_afectadas` (§5.3) le da a la cancelación forzada (CU-L06) las órdenes a resolver; si su pantalla agrega un enlace por orden, el aviso de §8.3 lo usa | PRE-17 | Informativo |
 | Perfil 5 | El asistente puede usar `GET /equipamiento/{id}/disponibilidad` para responder "¿hay X libre el jueves?"; no hay endpoints especiales para IA | IA-02 | Informativo |
+| Perfil 1 | **Aprobar la v1.4.0** (Fase D: RN-I17, RN-I18, §7.1, §8.5, §9.4 y D-20…D-22) | AGENTS.md §4 | Abierto |
+| Perfil 1 | Conformidad para sumar las dos claves a `config/seed.py` y a `tests/config/test_semilla.py`, y para que `inventory` use `SEGMENTO_SEDE` y `obtener_parametro` de `config` | Fase D | Abierto |
+| Perfil 1 | U6 de SPEC-10 (lockers con nombre, alta y baja) no entra en esta versión (D-20) | SPEC-10 §11 | Informativo |
 
 ## 11. Casos de borde
 
@@ -371,6 +412,9 @@ Verificación del frontend: `npm run typecheck`, `npm run build`, `npm test` (Vi
 | D-17 | ¿El historial de la Fase C cubre las reparaciones (ADR-026 b)? | **No.** `GET /unidades/{id}/historial` es el historial **de usuarios** de PRE-12 y se arma con `loans`. Las reparaciones son un requisito futuro, necesitarían persistir los cambios de estado (hoy no, D-08) e irían en otra ruta (por ejemplo `/unidades/{id}/reparaciones`) y en otra pestaña del mismo modal; nada de esta fase lo impide |
 | D-19 | ¿Se pueden borrar las unidades dadas de baja, que "quedan en la nada" en el stock? (observación del Perfil 2 del 2026-11-25 al probar la Fase C) | **No se borran** (PRE-14: la unidad se conserva para no perder su historial; P7.3). **Aprobada con la v1.3.1 (2026-11-25):** mostrarlas plegadas debajo de las unidades en uso y reemplazar "0 de 0" por "Sin unidades en uso" (§8.4). Alternativas descartadas: ocultarlas del todo (se pierde el acceso a su historial desde la pantalla) y un filtro global "Mostrar fuera de servicio" (agrega un control más a la pantalla para algo que se consulta poco) |
 | D-18 | Q1 de SPEC-05: ¿función `datos_unidades_por_ids` para mostrar el código de inventario al aprobar? | **No hace falta.** La bandeja del Perfil 3 ya cruza los ids de `unidades-libres` con el stock de admin (`GET /equipamiento`, que trae las unidades con `codigo_inventario` y `locker`), sin consultas extra por unidad. Se reconsidera sólo si el stock de una sede crece tanto que traerlo entero sea lento |
+| D-20 | ¿Cómo se agregan lockers? La referente contestó (22/12/2026, por WhatsApp, transmitido por el Perfil 1) que por ahora usan los actuales, pero que es posible que más adelante quieran agregar y conviene dejar la posibilidad | **Propuesta (v1.4.0):** la cantidad por sede es un parámetro de `config`. Cubre lo pedido sin tablas, endpoints ni pantallas nuevas (P8, P10), y trae edición, historial y permisos ya hechos. Alternativas: una tabla de lockers con nombre, alta y baja (U6 de SPEC-10), que obliga a migrar los números actuales y a decidir qué pasa al borrar un locker con unidades, sin que nadie haya pedido nombres; o quitar el máximo, que deja pasar errores de tipeo como "77" |
+| D-21 | ¿Quién cambia la cantidad? | **Propuesta (v1.4.0):** sólo el Superadministrador, como el resto de los parámetros. Si después lo necesita el Administrador Local para su sede, se suma a RN-85 de SPEC-09 |
+| D-22 | ¿Qué pasa al bajar la cantidad con unidades en los lockers que sobran? | **Propuesta (v1.4.0):** se permite y las unidades conservan su locker hasta que alguien las mueva (RN-I18). Impedirlo haría que `config` dependiera de `inventory`, que hoy es al revés |
 
 ## 13. Trazabilidad
 
@@ -394,6 +438,7 @@ INV-01 (`401` sin token en todo el módulo) es transversal: `test_inventario.py`
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 1.4.0 | 2026-12-28 | **`BORRADOR`** (redactada por el Perfil 1 para el Perfil 2, con asistencia de IA). Fase D: cantidad de lockers configurable por sede, por la respuesta de la referente del 22/12/2026. RN-I17, RN-I18, §7.1, §8.5, INV-38…INV-42 y D-20…D-22. Las Fases A, B y C no cambian |
 | 1.3.2 | 2026-12-01 | **Spec completo `IMPLEMENTADO`** (Perfil 2, con asistencia de IA). La Fase C se mergeó en `develop` el 2026-11-28 (backend PR \#50 y frontend PR \#34). §13 suma la columna de tests con los archivos reales de `develop` (backend `e195464`, frontend `0e7b024`). §10 cierra el aval U1 de SPEC-10 (frontend PR \#36). No cambia contratos, datos ni criterios |
 | 1.3.1 | 2026-11-25 | **`APROBADO`** (OK del Perfil 1, transmitido por el Perfil 2). Fase C implementada el mismo día (backend PR \#50 y frontend PR \#34): INV-34…INV-37 con tests; backend 1041 tests en verde y cobertura de `inventory` 99 %; frontend 278 tests. Redactado por el Perfil 2, con asistencia de IA. Addendum de presentación: §8.4 (unidades fuera de servicio plegadas en el stock y "Sin unidades en uso"), INV-37 y D-19. No cambia la API ni los datos |
 | 1.3.0 | 2026-11-25 | **`APROBADO`** para la Fase C (OK del Perfil 1, transmitido por el Perfil 2), con D-15…D-18 tal como están; el cierre de la Fase B (B-22) quedó mergeado el 2026-11-24 (backend PR \#46, frontend PR \#33) |

@@ -267,6 +267,26 @@ Estos archivos también los tocó SPEC-10 (aval U1). Antes de abrir la rama, con
 
 `pytest -q` completo, `pytest --cov=app/modules/inventory` (≥ 90 %), `python -c "import app.main"` (sin import circular), `npm run typecheck`, `npm run build`, `npm test`, y recorrido manual con las cuentas demo locales: el admin local de Ushuaia abre el historial de una unidad con préstamos, pasa a mantenimiento una unidad con una reserva aprobada y ve el aviso con la orden.
 
+## 6 bis. Fase D (spec v1.4.0, `BORRADOR`)
+
+> No se programa hasta que el spec v1.4.0 esté `APROBADO`.
+
+| Archivo | Acción | Contenido | Spec |
+| :---- | :---- | :---- | :---- |
+| `alembic/versions/00NN_inventory_lockers_por_sede.py` | **Crear** | Dos parámetros y `CHECK locker >= 1`, con SQL directo y tolerando los dos nombres del `CHECK` (DT-26), como la `0010`. Se elige el número al abrir el PR | §7.1 |
+| `app/modules/config/seed.py`, `tests/config/test_semilla.py` | Modificar (Perfil 1, con su conformidad) | Las dos claves nuevas y la migración en la lista verificada | §7.1 |
+| `app/modules/inventory/models.py` | Modificar | `CHECK` nuevo | §7.1 |
+| `app/modules/inventory/schemas.py` | Modificar | `locker` con `ge=1` y sin `le=7` | RN-I17 |
+| `app/modules/inventory/service.py` | Modificar | `clave_lockers(sede)` y `validar_locker(db, sede, locker)`, que lee el parámetro con `obtener_parametro` | RN-I17 |
+| `app/modules/inventory/router.py` | Modificar | Llamar a `validar_locker` en `crear_equipamiento`, `agregar_unidad` y `editar_unidad` (acá, sólo si el locker cambia), antes de escribir | RN-I17, RN-I18 |
+| `tests/inventory/test_gestion.py`, `test_migracion_00NN.py` | Modificar y crear | INV-38…INV-41; se reemplazan los casos de INV-14 y el `{"locker": 8}` de INV-17 | §9.4 |
+| Frontend: `services/altas.ts`, `UnidadFormModal.tsx`, `EquipmentFormModal.tsx` | Modificar | El máximo llega como argumento, según la sede de la unidad | §8.5 |
+| Frontend: `services/stockVista.ts`, `LockerTable.tsx`, `StockPage.tsx` | Modificar | `agruparPorLocker(items, cantidad)` en lugar de la constante `LOCKERS` | §8.5 |
+| Frontend: `services/lockers.ts` y su test | **Crear** | Cantidad por sede a partir de `listarParametros()` de `features/config` | §8.5, INV-42 |
+| READMEs de los dos repositorios, `docs/diseno/modelo-de-datos.md`, `docs/perfiles.md` y `MEMORY.md` §3 | Modificar | Donde hoy dicen "1–7" | DoD |
+
+**Orden con los PR abiertos.** `config/seed.py` y `test_semilla.py` también cambian en los PR abiertos del Perfil 1 (backend PR \#58, \#59, \#63, \#65 y \#66). Conviene empezar cuando estén en `develop`: evita el conflicto y deja una sola cabeza de migraciones.
+
 ## 7. Verificación
 
 | Qué | Cómo |
@@ -301,6 +321,7 @@ Estos archivos también los tocó SPEC-10 (aval U1). Antes de abrir la rama, con
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 2.2.0 | 2026-12-28 | `BORRADOR` de la Fase D (§6 bis), según el spec v1.4.0. Perfil 1 para el Perfil 2, con asistencia de IA |
 | 2.1.0 | 2026-11-23 | Perfil 2, con asistencia de IA. §6 reescrito para la Fase C del spec v1.3.0 (desbloqueada, firmas de `loans` verificadas): archivos, tests y verificación. Encabezado al día |
 | 2.0.0 | 2026-11-07 | `BORRADOR` (Perfil 2, con asistencia de IA). Plan de las Fases B y C según el spec v1.2.0; la Fase A queda resumida en §3 |
 | 1.0.0 | 2026-10-23 | Plan ejecutado (Fase A). Desviaciones: (1) la categoría se filtra en la pantalla y no en la API; (2) la migración `0010` usa SQL directo para los `CHECK` por el prefijo duplicado de `NAMING_CONVENTION`; (3) `UnidadFormModal` agrega alta y edición de unidades desde la tabla de stock; (4) las ramas de T-00 se crearon al cierre, con pedido explícito: `feat/inventory-gestion` (backend, `b93017f`) y `feat/inventory-catalogo` (frontend, `128b749`), publicadas por `Farvi-1986` |
