@@ -2,7 +2,7 @@
 
 | Campo | Valor |
 | --- | --- |
-| **Spec** | `specs/13-sanciones-delegacion/spec.md` (v1.1.0, `APROBADO` el 2026-12-22; la v1.0.0 se aprobó el 2026-12-01, ADR-030) |
+| **Spec** | `specs/13-sanciones-delegacion/spec.md` (v1.2.0; la v1.1.0, `APROBADO` el 2026-12-22; la v1.0.0 se aprobó el 2026-12-01, ADR-030) |
 | **Estado del plan** | `APROBADO` — v1.0.0, 2026-12-01 por el Perfil 1. La v1.1.0 (2026-12-22) traslada los cambios del spec v1.1.0, ya aprobado; pendiente de revisión del Perfil 1 junto con el código |
 | **Perfil** | 1 |
 | **Entrega** | Fase A (sanciones, USR-09) y Fase B (delegación, GLO-01), cada una con un PR de backend y uno de frontend (D-01, D-12). La B no depende de la A, salvo por la CLI `procesar-sanciones`, que crea la A |
@@ -60,8 +60,8 @@ Ninguna, ni en el backend ni en el frontend.
 
 | Función | Qué hace | Reglas |
 | --- | --- | --- |
-| `registrar_llamado_de_atencion(db, usuario_id, *, motivo, orden_id, registrado_por_id)` | Pública (C20). `_bloquear` al usuario; valida que sea `ESTUDIANTE` (si no, `ValueError`, EC-70); inserta; si los pendientes llegan al parámetro, crea la falta, la asocia y, si las vigentes llegan al otro parámetro y la cuenta está `ACTIVO`, suspende (RN-104). Llama a `crear_notificacion` por cada evento. Sin `commit` | RN-101, RN-102, RN-104, RN-109, RN-110 |
-| `registrar_falta_directa(db, usuario_id, *, motivo, orden_id, registrado_por_id)` | Pública (v1.1.0), con el contrato de la anterior: sin `commit`, sin validar jurisdicción, `ValueError` si no es un estudiante sancionable. Devuelve `ResultadoFalta`. No toca los llamados pendientes | RN-137, RN-104, RN-109, RN-110 |
+| `registrar_llamado_de_atencion(db, usuario_id, *, motivo, orden_id, registrado_por_id)` | Pública (C20). `_bloquear` al usuario; valida que sea `ESTUDIANTE` o `DOCENTE` (si no, `ValueError`, EC-70); inserta; si los pendientes llegan al parámetro, crea la falta, la asocia y, si las vigentes llegan al otro parámetro y la cuenta está `ACTIVO`, suspende (RN-104). Llama a `crear_notificacion` por cada evento. Sin `commit` | RN-101, RN-102, RN-104, RN-109, RN-110 |
+| `registrar_falta_directa(db, usuario_id, *, motivo, orden_id, registrado_por_id)` | Pública (v1.1.0), con el contrato de la anterior: sin `commit`, sin validar jurisdicción, `ValueError` si no es un estudiante o docente sancionable. Devuelve `ResultadoFalta`. No toca los llamados pendientes | RN-137, RN-104, RN-109, RN-110 |
 | `_crear_falta(db, usuario, falta, *, actor_id, umbrales, ahora)` | Común a RN-101 y RN-137: inserta la falta, avisa `SANCION_FALTA` y, si las vigentes llegan al umbral con la cuenta `ACTIVO`, las marca usadas y suspende | RN-104 |
 | `registrar_falta(db, actor, usuario_id, datos)` | Endpoint: jurisdicción, `registrar_falta_directa` y confirma | RN-137 |
 | `anular_falta(db, actor, usuario_id, falta_id, motivo)` | Bloquea, valida (directa y vigente) y marca la anulación; `404 FALTA_NO_ENCONTRADA`, `409 FALTA_NO_ANULABLE` | RN-138 |
@@ -140,7 +140,7 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 | `features/users/components/Semaforo.tsx` | Indicador con `aria-label` ("Estado disciplinario: amarillo"), colores de `useC()` |
 | `features/users/components/DisciplinaPanel.tsx` | Historial, "Registrar llamado de atención", "Registrar rotura o pérdida" (avisa que es una falta directa), "Anular" en los llamados pendientes y las faltas directas vigentes, y "Suspender" (sólo con falta vigente) |
 | `features/users/pages/UsersPage.tsx` | Columna del semáforo y el panel en el detalle |
-| `features/users/pages/ProfilePage.tsx` | "Mi historial disciplinario" para estudiantes |
+| `features/users/pages/ProfilePage.tsx` | "Mi historial disciplinario" para estudiantes y docentes |
 
 ### 6.2 Fase B (`feat/delegacion`)
 
@@ -183,6 +183,7 @@ AC-155…AC-165. AC-155 verifica el alcance con un endpoint de `inventory` y otr
 
 | Versión | Fecha | Autor | Cambio |
 | --- | --- | --- | --- |
+| 1.2.0 | 2026-12-28 | Perfil 1 (con asistencia de IA) | Spec v1.2.0: `ROLES_SANCIONABLES` (estudiantes y docentes) en `users/sanciones.py` y `tieneDisciplina` en el frontend |
 | 1.1.0 | 2026-12-22 | Perfil 1 (con asistencia de IA) | Cambios del spec v1.1.0: vigencia por año calendario, falta directa y su anulación, columnas nuevas de `faltas` en la `0024`, sin `sanciones.vigencia_faltas_dias`; suspensión de 30 días y delegación de 90 |
 | 1.0.2 | 2026-12-15 | Perfil 1 (con asistencia de IA) | `editar_por_admin` y `crear_por_admin` con los límites nuevos de RN-116 (spec v1.0.2) |
 | 1.0.1 | 2026-12-12 | Perfil 1 (con asistencia de IA) | Editorial: la migración de la Fase B es la `0026` |

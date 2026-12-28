@@ -1,6 +1,6 @@
 # TASKS-13 — Llamados de atención, faltas y suspensión automática; delegación temporal del Superadministrador
 
-> **Spec:** `specs/13-sanciones-delegacion/spec.md` v1.1.1 (`APROBADO` el 2026-12-22; v1.0.0 el 2026-12-01, ADR-030) · **Plan:** `specs/13-sanciones-delegacion/plan.md` v1.1.0 · **Estado:** `EN CURSO` — Fase A en PR borrador (backend PR #58, frontend PR #43, apilados sobre SPEC-12 Fase B); Fase B en PR borrador (backend PR #59, frontend PR #44, apilados sobre los de la Fase A)
+> **Spec:** `specs/13-sanciones-delegacion/spec.md` v1.2.0 (v1.1.1 `APROBADO` el 2026-12-22; v1.0.0 el 2026-12-01, ADR-030) · **Plan:** `specs/13-sanciones-delegacion/plan.md` v1.2.0 · **Estado:** `EN CURSO` — Fase A en PR borrador (backend PR #58, frontend PR #43, apilados sobre SPEC-12 Fase B); Fase B en PR borrador (backend PR #59, frontend PR #44, apilados sobre los de la Fase A)
 > Marcar `[x]` al cerrar. Cada tarea tiene su verificación; no se pasa a la siguiente con tests en rojo. Cada bloque es un PR (plan §2). **Orden de merge: A, A-F, B, B-F**; si CS-01 se demora, B y B-F primero (plan §2).
 > Comandos de backend desde `Backend-PrestaMeDios/` (venv activo, `TEST_DATABASE_URL` definida); de frontend desde `Frontend-PrestaMeDios/`.
 
@@ -72,6 +72,17 @@
 - [ ] **A2F-02 · Recorrido manual de AC-197.** Registrar una rotura, ver el aviso, anularla, y registrar dos para ver la suspensión.
   *Verificación:* capturas en el PR.
   ⏳ 2026-12-22: recorrido hecho en el navegador integrado con un administrador local (rotura → anulación → dos faltas → suspensión hasta el 21/01/2027; la falta de 2025 figura "De un año anterior"), sin errores en consola. Faltan las capturas en el PR.
+
+## Bloque A3 — Docentes, v1.2.0 (backend PR #68 y frontend PR #53, sobre `feat/sanciones`)
+
+- [x] **A3-01 · Backend.** `ROLES_SANCIONABLES` en `users/sanciones.py`; el docente ve sólo semáforos de estudiantes (Q-11).
+  *Verificación:* `pytest -q` completo. *Cubre:* RN-100, RN-107, RN-137, AC-140, AC-191, AC-209, AC-210.
+  ✅ 2026-12-28: 1062 tests en verde; con `feat/dias-no-habiles` unida, 1206.
+- [x] **A3-02 · Frontend.** `tieneDisciplina` en `services/disciplina.ts`, para la ficha y el perfil propio.
+  *Verificación:* `npm run typecheck`, `npm test`, `npm run build` y recorrido en el navegador.
+  ✅ 2026-12-28: 294 tests en verde. Un administrador local le registra un llamado y una rotura a un docente; el docente los ve en "Mi historial disciplinario".
+- [ ] **A3-03 · Llevarlo a las ramas apiladas.** Merge de `feat/sanciones` en `feat/delegacion` y las que siguen; conflictos esperados en `README.md` (backend) y `UsersPage.tsx` (frontend).
+  *Verificación:* suites completas en verde en la última rama.
 
 ## Bloque A-F — Sanciones (frontend `feat/sanciones`)
 
