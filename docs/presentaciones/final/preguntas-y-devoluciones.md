@@ -15,7 +15,7 @@
 | :-- | :-- | :-- | :-- |
 | ¿Qué porcentaje del ERS está implementado? | `[__]` de 47 de punta a punta; lo que falta es `[…]` y quedó afuera por `[…]` | P1 | Lámina 6, anexo, análisis §4.1 |
 | ¿Por qué no hicieron el asistente IA? *(si no está)* | Priorizamos el circuito de préstamo, que es lo que reemplaza al formulario. La arquitectura ya lo contempla: consume la misma API | P5 | Lámina 15, ERS IA-02 |
-| ¿Lo está usando el Laboratorio? | `[Todavía no / piloto desde __]`. Para usarlo falta servidor, inventario real y un responsable | P1 | Lámina 14, análisis §5 |
+| ¿Lo está usando el Laboratorio? | `[Todavía no / piloto desde __]`. Corre en una computadora del Laboratorio y lo opera el equipo; falta cargar el inventario real | P1 | Lámina 14, análisis §5 |
 | ¿Qué pasa con los préstamos de alta gama? | El estudiante o docente adjunta el PDF de la resolución del Consejo; el admin la verifica antes de aprobar; el docente de la materia no lo descarga | P3 | PRE-05, SPEC-03 RN-60 |
 | ¿Cómo sabe el docente qué solicitudes son de su materia? | `[Respuesta según cómo se resuelva N1 del análisis: lista de asignaturas cargada por el admin…]` | P3 | Análisis §3.1 N1 |
 | ¿Por qué una web y no una app móvil? | El ERS pide web con posibilidad de móvil; la API ya lo permite | P1 | ERS, Plataformas |
@@ -51,7 +51,7 @@
 | :-- | :-- | :-- | :-- |
 | ¿Quién lo mantiene después de la materia? | `[Respuesta acordada con el Laboratorio y la universidad.]` | P1 | Análisis §5.5 |
 | ¿Qué datos personales guardan y cómo los protegen? | DNI, teléfono, correo y foto. Contraseñas con Argon2id, acceso por rol y sede, sin datos personales en logs. Falta la política de privacidad (Ley 25.326) antes de producción | P1 | Anexo de seguridad |
-| ¿Cuánto cuesta ponerlo en marcha? | Un servidor chico con Docker, PostgreSQL y una casilla de correo institucional; `[estimar con el área de sistemas]` | P1 | Análisis §5.2 |
+| ¿Cuánto cuesta ponerlo en marcha? | Sólo el dominio, una vez por año. Corre en una computadora que presta el Laboratorio, y el túnel, el correo, las copias y el monitoreo usan planes gratuitos | P1 | SPEC-11 |
 | ¿Sirve para otros laboratorios? | Sí, el modelo de sedes, roles y parámetros es genérico; es una propuesta nuestra | P5 | Lámina 15 |
 
 ## Registro de devoluciones
