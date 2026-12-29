@@ -43,7 +43,7 @@
 | SPEC-08 | `spaces` · P4 | `APROBADO` v1.1.0 (retrospectivo; K1, RES-02 y GLO-04). Implementado con auth y alcance de sede | H1 de SPEC-09, notificaciones (C-N02), K1, conciliar `tasks.md` con el código, Fases 2, 4 y 5 en `BORRADOR` |
 | SPEC-06 | `notifications` · P5 | `APROBADO` v1.2.0. Fases A y B `IMPLEMENTADAS` en `develop` (comunicados y portal; campanita y `crear_notificacion`, backend PR \#54, frontend PR \#38). Fase C (correo y alertas, NOV-03, ADR-031, migración `0025`) aprobada e implementada el 2026-12-08 | C-N08 (P1) y C-N09 (P3) para que la Fase C envíe y avise; H3 de SPEC-09; que `loans` y `spaces` llamen a `crear_notificacion` (C-N01, C-N02) |
 | SPEC-05 | `loans` · P3 | `APROBADO` v1.0.3. Fases 1 y 2 (solicitar y validar, con aval de alta gama) en `develop`, backend y frontend; horario por sede (T1.13, backend PR \#47, frontend PR \#39). Fase 3 (mostrador) en `develop`: backend PR \#49 (migración `0022`) y pantalla "Gestión de Entregas" (frontend PR \#40, 2026-12-15) | Recorrido manual del mostrador (`ADMIN_LOCAL` y `SUPERADMIN`); versión nueva por los días hábiles (CD-01 de SPEC-15); notificaciones (T2.13, T3.10); renovación (T1.14); Fases 4 y 5 sin plan (PRE-08, PRE-11, PRE-16, PRE-20) |
-| SPEC-04 | `inventory` · P2 | `IMPLEMENTADO` v1.3.2 (2026-12-01); v1.4.0, lockers por sede, en `BORRADOR`. Fases A, B y C en `develop` (backend PR \#14, \#24 y \#50; frontend PR \#9, \#13 y \#34). Trazabilidad en §13 | Inventario real por sede, datos de demo y manual de uso |
+| SPEC-04 | `inventory` · P2 | `IMPLEMENTADO` v1.3.2 (2026-12-01); v1.4.0, lockers por sede, `APROBADO` (2026-12-29) y sin implementar. Fases A, B y C en `develop` (backend PR \#14, \#24 y \#50; frontend PR \#9, \#13 y \#34). Trazabilidad en §13 | Inventario real por sede, datos de demo y manual de uso |
 | SPEC-03 | `users`, `core`, `files` · P1 | `IMPLEMENTADO` v1.1.0 (2026-11-10) | — (K1 y K6 son de otros perfiles, §5) |
 | SPEC-02 | integración de seguridad · P1 | `IMPLEMENTADO` v1.0.1 (2026-10-08) | — |
 | SPEC-01 | `core`, `users`, `config` · P1 | `IMPLEMENTADO` v1.0.0 (2026-10-07) | — |
@@ -103,7 +103,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 - **Horario operativo:** el de cada sede (ver "Horario por sede"), con supervisión presencial obligatoria. Los equipos se retiran y se devuelven sólo en **días hábiles**: ni fines de semana, ni feriados, ni asuetos, ni cierres imprevistos (SPEC-15: el calendario está en `config`; `loans` todavía no lo aplica, CD-01).  
 - **Anticipación mínima:** toda solicitud de préstamo o reserva se envía con al menos 24 h de antelación (configurable, ADR-011).  
 - **Registro:** cualquier email válido; la cuenta queda "Pendiente en aprobación" hasta que un administrador con jurisdicción la valida. Un rechazo conserva la cuenta (ADR-010).  
-- **Lockers:** numerados 1–7 por sede. La referente quiere poder agregar más adelante (SPEC-04 v1.4.0, `BORRADOR`).  
+- **Lockers:** numerados 1–7 por sede. La referente quiere poder agregar más adelante (SPEC-04 v1.4.0, `APROBADO`, sin implementar).  
 - **Horario por sede (confirmado en diciembre de 2026):** Ushuaia de 9 a 16 y Río Grande de 10 a 17; se cargan desde el panel. Desde SPEC-09, `config` guarda una clave por sede (`horario.<sede>.*`, ADR-025); las globales `horario.apertura`/`horario.cierre` quedan obsoletas hasta cerrar DT-33.
 - **Sanciones (ADR-022, SPEC-13 v1.1.1):** la devolución demorada y el no retiro son llamado de atención → al 3.º, una falta. Romper o perder un equipo es una falta directa. Con 1 falta el admin evalúa; con 2, suspensión automática de 30 días, que el admin puede levantar antes. Las faltas se reinician con cada año calendario. Cada llamado o sanción se avisa por email.
 - **Renovación de notebooks:** presencial (se revisa el equipo en el mostrador) y mediante una nueva solicitud en la app, para dar oportunidad a otros solicitantes.
@@ -137,7 +137,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 | Fecha | De → Para | Pedido | Estado |
 | :---- | :---- | :---- | :---- |
-| 2026-12-28 | P1 → P2 | **SPEC-04 v1.4.0 (`BORRADOR`):** cantidad de lockers configurable por sede, pedida por la referente. Revisar D-20…D-22 y acordar quién la implementa | Abierto |
+| 2026-12-28 | P1 → P2 | **SPEC-04 v1.4.0 (`APROBADO`):** programar la cantidad de lockers configurable por sede, pedida por la referente (tareas D-07…D-10), con los PR abiertos de `config` ya en `develop` | Abierto |
 | 2026-12-22 | P1 → P3 | **SPEC-15 CD-01:** versión nueva de SPEC-05 para rechazar retiros y devoluciones en días no hábiles (`422 DIA_NO_HABIL`), al pedir, aprobar y ajustar. Las funciones de `config` están en backend PR \#66, sin mergear | Abierto |
 | 2026-12-22 | P1 → P4 | **SPEC-15 CD-02:** evaluar si la disponibilidad de `spaces` usa el mismo calendario. No bloquea | Abierto |
 | 2026-12-15 | P1 → P3 | **SPEC-14 CH-01, CH-02, CH-04:** función `movimientos` de `loans` para la auditoría; cancelar una orden aprobada sin retirar y vista de equipos retirados, sólo si lo confirma la referente | Abierto |

@@ -267,14 +267,14 @@ Estos archivos también los tocó SPEC-10 (aval U1). Antes de abrir la rama, con
 
 `pytest -q` completo, `pytest --cov=app/modules/inventory` (≥ 90 %), `python -c "import app.main"` (sin import circular), `npm run typecheck`, `npm run build`, `npm test`, y recorrido manual con las cuentas demo locales: el admin local de Ushuaia abre el historial de una unidad con préstamos, pasa a mantenimiento una unidad con una reserva aprobada y ve el aviso con la orden.
 
-## 6 bis. Fase D (spec v1.4.0, `BORRADOR`)
+## 6 bis. Fase D (spec v1.4.0, `APROBADO`)
 
-> No se programa hasta que el spec v1.4.0 esté `APROBADO`.
+> Spec aprobado el 2026-12-29: se puede programar. La implementa el Perfil 2.
 
 | Archivo | Acción | Contenido | Spec |
 | :---- | :---- | :---- | :---- |
 | `alembic/versions/00NN_inventory_lockers_por_sede.py` | **Crear** | Dos parámetros y `CHECK locker >= 1`, con SQL directo y tolerando los dos nombres del `CHECK` (DT-26), como la `0010`. Se elige el número al abrir el PR | §7.1 |
-| `app/modules/config/seed.py`, `tests/config/test_semilla.py` | Modificar (Perfil 1, con su conformidad) | Las dos claves nuevas y la migración en la lista verificada | §7.1 |
+| `app/modules/config/seed.py`, `tests/config/test_semilla.py` | Modificar (archivos del Perfil 1, con su conformidad dada) | Las dos claves nuevas y la migración en la lista verificada | §7.1 |
 | `app/modules/inventory/models.py` | Modificar | `CHECK` nuevo | §7.1 |
 | `app/modules/inventory/schemas.py` | Modificar | `locker` con `ge=1` y sin `le=7` | RN-I17 |
 | `app/modules/inventory/service.py` | Modificar | `clave_lockers(sede)` y `validar_locker(db, sede, locker)`, que lee el parámetro con `obtener_parametro` | RN-I17 |
@@ -321,6 +321,7 @@ Estos archivos también los tocó SPEC-10 (aval U1). Antes de abrir la rama, con
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 2.2.1 | 2026-12-29 | Spec v1.4.0 `APROBADO`: la Fase D se puede programar |
 | 2.2.0 | 2026-12-28 | `BORRADOR` de la Fase D (§6 bis), según el spec v1.4.0. Perfil 1 para el Perfil 2, con asistencia de IA |
 | 2.1.0 | 2026-11-23 | Perfil 2, con asistencia de IA. §6 reescrito para la Fase C del spec v1.3.0 (desbloqueada, firmas de `loans` verificadas): archivos, tests y verificación. Encabezado al día |
 | 2.0.0 | 2026-11-07 | `BORRADOR` (Perfil 2, con asistencia de IA). Plan de las Fases B y C según el spec v1.2.0; la Fase A queda resumida en §3 |
