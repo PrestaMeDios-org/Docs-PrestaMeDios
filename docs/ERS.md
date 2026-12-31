@@ -209,7 +209,7 @@ Debido a que las operaciones del laboratorio requieren la intervención directa 
 * **USR-06 - Panel de solicitudes:** El usuario podrá visualizar el estado de sus peticiones (Pendientes / Aprobadas / Rechazadas), ver las fechas límite de devolución y cancelar solicitudes en curso.
 * **USR-07 - Historial de actividad:** El sistema mantendrá un registro accesible para el estudiante o docente donde podrá consultar todos sus equipos utilizados o aulas reservadas previamente.
 * **USR-08 - Logs de auditoría global:** El administrador tendrá acceso a un registro global sobre las reservas de equipamientos y aulas para auditar los movimientos del sistema.
-* **USR-09 - Llamados de atención, faltas y suspensiones:** El administrador podrá registrar en el perfil de un estudiante llamados de atención por faltas leves (por ejemplo, retrasos o equipos devueltos en mal estado), con un motivo obligatorio. Los llamados se acumulan en un historial: una cantidad configurable de llamados (tres, por defecto) se convierte en una falta. No retirar un equipo a tiempo también es motivo de llamado de atención. Romper o perder un equipo se registra directamente como falta, y el administrador puede anularla si la cargó por error. Las faltas se reinician con cada año calendario. Con una falta, el administrador evalúa si suspende la cuenta. Al llegar a una cantidad configurable de faltas (dos, por defecto), el sistema suspende la cuenta en forma automática. La suspensión dura un tiempo fijo configurable (30 días, por defecto), y el administrador puede levantarla antes. Cada llamado de atención o sanción se notifica al estudiante por correo electrónico. El perfil muestra un indicador visual del estado disciplinario (por ejemplo, verde, amarillo o rojo), que el docente sólo puede consultar, mediante un indicador emergente (tooltip) sobre el perfil del alumno. Las cuentas suspendidas o dadas de baja conservan su historial.
+* **USR-09 - Llamados de atención, faltas y suspensiones:** El administrador podrá registrar en el perfil de un estudiante o de un docente llamados de atención por faltas leves (por ejemplo, retrasos o equipos devueltos en mal estado), con un motivo obligatorio. Los llamados se acumulan en un historial: una cantidad configurable de llamados (tres, por defecto) se convierte en una falta. No retirar un equipo a tiempo también es motivo de llamado de atención. Romper o perder un equipo se registra directamente como falta, y el administrador puede anularla si la cargó por error. Las faltas se reinician con cada año calendario. Con una falta, el administrador evalúa si suspende la cuenta. Al llegar a una cantidad configurable de faltas (dos, por defecto), el sistema suspende la cuenta en forma automática. La suspensión dura un tiempo fijo configurable (30 días, por defecto), y el administrador puede levantarla antes. Cada llamado de atención o sanción se notifica a la persona por correo electrónico. El perfil muestra un indicador visual del estado disciplinario (por ejemplo, verde, amarillo o rojo), que el docente sólo puede consultar, y sólo de los alumnos, mediante un indicador emergente (tooltip) sobre el perfil del alumno. Las cuentas suspendidas o dadas de baja conservan su historial.
 
 #### Subsistema 2: Préstamos de Equipamiento y Computadoras
 
@@ -599,27 +599,27 @@ No hay horas reales registradas en ClickUp (revisado el 28/12/2026), así que no
 **Caso de uso:** Llamados de atención y sanciones (USR-09)
 
 * **Actor:** Administrador, Docente
-* **Precondiciones:** El estudiante cometió una falta leve (por ejemplo, un retraso en la devolución o un equipo devuelto en mal estado) y el administrador tiene jurisdicción sobre su sede.
+* **Precondiciones:** El estudiante o docente cometió una falta leve (por ejemplo, un retraso en la devolución o un equipo devuelto en mal estado) y el administrador tiene jurisdicción sobre su sede.
 * **Flujo principal:**
-1. El administrador ubica la ficha del estudiante o se encuentra en el registro de devoluciones.
+1. El administrador ubica la ficha de la persona o se encuentra en el registro de devoluciones.
 2. Registra un llamado de atención con un motivo obligatorio.
-3. El sistema agrega el llamado al historial del estudiante y le avisa por correo electrónico.
-4. Si el estudiante alcanza la cantidad de llamados configurada (tres, por defecto), el sistema los convierte en una falta y se lo avisa por correo electrónico.
+3. El sistema agrega el llamado al historial de la persona y le avisa por correo electrónico.
+4. Si la persona alcanza la cantidad de llamados configurada (tres, por defecto), el sistema los convierte en una falta y se lo avisa por correo electrónico.
 5. El sistema actualiza el indicador visual del estado disciplinario en la ficha.
 
 
-* **Postcondiciones:** El llamado de atención, y la falta si corresponde, quedan asentados en el historial del estudiante.
+* **Postcondiciones:** El llamado de atención, y la falta si corresponde, quedan asentados en el historial de la persona.
 * **Flujo alternativo - 01:**
-* **Condición:** El estudiante acumula una falta.
+* **Condición:** El estudiante o docente acumula una falta.
 * **Acciones:**
 1. El administrador evalúa el caso y decide suspender la cuenta.
 
 
-* **Respuesta del sistema:** El sistema suspende la cuenta por el tiempo configurado, impide el inicio de sesión (el estudiante ve "Tu cuenta está suspendida") y avisa la sanción por correo electrónico.
+* **Respuesta del sistema:** El sistema suspende la cuenta por el tiempo configurado, impide el inicio de sesión (la persona ve "Tu cuenta está suspendida") y avisa la sanción por correo electrónico.
 
 
 * **Flujo alternativo - 02:**
-* **Condición:** El estudiante alcanza la cantidad de faltas configurada (dos, por defecto).
+* **Condición:** El estudiante o docente alcanza la cantidad de faltas configurada (dos, por defecto).
 * **Acciones:**
 1. El administrador registra el llamado de atención que completa esa falta.
 
@@ -630,7 +630,7 @@ No hay horas reales registradas en ClickUp (revisado el 28/12/2026), así que no
 * **Flujo alternativo - 03:**
 * **Condición:** El administrador considera que la suspensión debe terminar antes de tiempo.
 * **Acciones:**
-1. El administrador levanta la suspensión desde la ficha del estudiante.
+1. El administrador levanta la suspensión desde la ficha de la persona.
 
 
 * **Respuesta del sistema:** El sistema reactiva la cuenta y conserva el historial de llamados, faltas y suspensiones.
@@ -646,12 +646,12 @@ No hay horas reales registradas en ClickUp (revisado el 28/12/2026), así que no
 
 
 * **Flujo alternativo - 05:**
-* **Condición:** El estudiante rompió o perdió un equipo.
+* **Condición:** El estudiante o docente rompió o perdió un equipo.
 * **Acciones:**
-1. El administrador registra la rotura o pérdida desde la ficha del estudiante, con un motivo obligatorio.
+1. El administrador registra la rotura o pérdida desde la ficha de la persona, con un motivo obligatorio.
 
 
-* **Respuesta del sistema:** El sistema registra una falta directa, sin pasar por los llamados de atención, y se lo avisa al estudiante por correo electrónico. Si con ella alcanza la cantidad configurada, suspende la cuenta (flujo alternativo 02). El administrador puede anular la falta si la cargó por error.
+* **Respuesta del sistema:** El sistema registra una falta directa, sin pasar por los llamados de atención, y se lo avisa por correo electrónico. Si con ella alcanza la cantidad configurada, suspende la cuenta (flujo alternativo 02). El administrador puede anular la falta si la cargó por error.
 
 
 
@@ -759,7 +759,7 @@ No hay horas reales registradas en ClickUp (revisado el 28/12/2026), así que no
 1. El Administrador ubica el trámite y efectúa la entrega presencial del elemento.
 2. El sistema actualiza el estado a "En Uso".
 3. Cumplido el período, el usuario efectúa la restitución del bien y el Administrador asienta el reingreso, modificando el estado a "Disponible".
-4. El Administrador consigna las anotaciones del estado del material y, si corresponde, registra un llamado de atención al estudiante (USR-09).
+4. El Administrador consigna las anotaciones del estado del material y, si corresponde, registra un llamado de atención al solicitante (USR-09).
 
 
 * **Postcondiciones:** Se da por concluido el circuito del préstamo y el historial queda actualizado.
@@ -1289,7 +1289,7 @@ Como el Reglamento no fija cantidades para las sanciones, después de la entrevi
 
 Estas definiciones impactan en USR-05 (teléfono obligatorio), USR-09 (llamados de atención, faltas y suspensión automática), GLO-01 (delegación temporal), GLO-03 (horario por sede y correo de contacto del laboratorio), GLO-04, RES-03, PRE-05 y PRE-11. El 10/11/2026 se actualizaron en este documento esos requisitos y sus casos de uso, junto con GLO-02 (horario por sede) y los casos de uso de reserva y de aprobación de espacios (aviso de anticipación con el correo del laboratorio y motivo obligatorio del rechazo). En la misma revisión, el caso de uso de recuperación de contraseña (USR-02) pasó a responder siempre con el mismo mensaje, exista o no la cuenta, para no revelar qué correos están registrados. Los specs de cada perfil incorporan estas reglas a medida que se implementan.
 
-En diciembre de 2026 Natalia precisó varias de estas reglas, y el 25/12/2026 se actualizaron USR-09, PRE-06, GLO-01, GLO-03 y sus casos de uso: las faltas se reinician con el año calendario; la suspensión dura un mes; la demora y el no retiro son motivo de llamado de atención; romper o perder un equipo es falta directa; la delegación dura hasta 90 días; Ushuaia atiende de 9 a 16 y Río Grande de 10 a 17; el Administrador Local puede cambiar el horario de su sede; y los equipos no se retiran ni se devuelven los fines de semana, los feriados ni los días de cierre.
+En diciembre de 2026 Natalia precisó varias de estas reglas, y el 25/12/2026 se actualizaron USR-09, PRE-06, GLO-01, GLO-03 y sus casos de uso: las faltas se reinician con el año calendario; la suspensión dura un mes; la demora y el no retiro son motivo de llamado de atención; romper o perder un equipo es falta directa; la delegación dura hasta 90 días; Ushuaia atiende de 9 a 16 y Río Grande de 10 a 17; el Administrador Local puede cambiar el horario de su sede; y los equipos no se retiran ni se devuelven los fines de semana, los feriados ni los días de cierre. También respondió que las sanciones alcanzan a estudiantes y docentes; USR-09 y su caso de uso se actualizaron el 28/12/2026.
 
 El 22/12/2026 Natalia agregó que por ahora el laboratorio sigue con los lockers actuales, pero que es posible que más adelante quieran sumar otros y conviene dejar esa posibilidad. Por eso PRE-12 ya no fija la cantidad en 7.
 
