@@ -232,7 +232,7 @@ Debido a que las operaciones del laboratorio requieren la intervención directa 
 **Módulo 3: Operaciones de Pañol y Control de Stock**
 
 * **PRE-11 - Renovación de computadoras:** La renovación de préstamos de notebooks se realizará exclusivamente de manera presencial: el estudiante presenta la notebook en el mostrador para que el administrador constate su estado, y emite desde la aplicación una nueva solicitud de renovación. La renovación no extiende el préstamo vigente: se tramita como una solicitud nueva, para verificar la disponibilidad y dar oportunidad a otros solicitantes, y el administrador la aprueba o la rechaza.
-* **PRE-12 - Gestión de inventario (stock):** El Administrador contará con una vista tipo tabla interactiva filtrable por Sede. Las columnas incluirán flechas de ordenamiento (ascendente/descendente) y mostrarán: Nombre, Categoría, Locker (1-7), Tipo (Especial/Común) y unidades disponibles. Permitirá desplegar los ítems para visualizar las unidades físicas individuales (ej. CAM-S-01) y su historial de usuarios.
+* **PRE-12 - Gestión de inventario (stock):** El Administrador contará con una vista tipo tabla interactiva filtrable por Sede. Las columnas incluirán flechas de ordenamiento (ascendente/descendente) y mostrarán: Nombre, Categoría, Locker, Tipo (Especial/Común) y unidades disponibles. Permitirá desplegar los ítems para visualizar las unidades físicas individuales (ej. CAM-S-01) y su historial de usuarios. Los lockers de cada sede se numeran desde el 1; hoy son 7 y la cantidad se puede ampliar desde el panel de parámetros (GLO-03).
 * **PRE-13 - Registro de entrega y devolución:** El Administrador contará con una función en el mostrador para confirmar la entrega física del recurso (cambiando automáticamente su estado a "En Uso") y registrar su retorno (cambiando el estado a "Disponible"). El sistema alertará visualmente en rojo los préstamos demorados. Al momento de registrar esta devolución, el sistema habilitará un campo de texto para añadir observaciones sobre el estado físico del recurso, las cuales quedarán guardadas en el historial particular de esa unidad.
 * **PRE-14 - Bloqueo por mantenimiento:** El administrador podrá cambiar manualmente el estado de una unidad física a "En Mantenimiento" o "Fuera de Servicio", ajustando el stock lógico y bloqueando su reserva. "En Mantenimiento" es temporal. La baja ("Fuera de Servicio") es definitiva: pide una confirmación expresa, no se puede revertir y la unidad se conserva en el sistema para no perder su historial.
 * **PRE-15 - Historial de solicitudes y bandeja centralizada:** Panel operativo central para el administrador con el listado global de todas las órdenes. La bandeja filtrará automáticamente los trámites pendientes según la jurisdicción del usuario (limitado a su sede para administradores locales, o con vista consolidada para el Superadministrador).
@@ -357,13 +357,13 @@ Dado que el equipo consta de 5 integrantes y un plazo limitado de 16 semanas, Sc
 
 Comparación entre lo planificado en *Visión general* y lo observado (semana 1 = 03/08/2026, ver notas del cronograma):
 
-| Actividad | Planificado | Observado (al 19/11, semana 16) |
+| Actividad | Planificado | Observado (al 19/11, semana 16; cobertura, al 24/12) |
 | --- | --- | --- |
 | Desarrollo y codificación | semanas 8 a 15 | empezó en la semana 10 (05/10), dos semanas después de lo previsto, y sigue abierto en la semana 16; Perfiles 3, 4 y 5 con funciones pendientes |
 | Análisis y diseño | semanas 5 a 12 | specs de SPEC-03, 05, 06, 08, 09 y 10 escritos en las semanas 14 a 16, solapados con el código |
-| Cobertura funcional | 80 % para el final (exigencia de la cátedra) | 22 de 47 requisitos con pantalla y 10 más sólo con backend (estimación del 10/11, `MEMORY.md`) |
+| Cobertura funcional | 80 % para el final (exigencia de la cátedra) | 22 de 47 requisitos con pantalla y 10 más sólo con backend (10/11). Al 24/12: 35 de 47 de punta a punta (74 %) en `develop`, y 39 de 47 (83 %) con los PR abiertos |
 
-No hay estimaciones de tiempo por tarea ni horas reales registradas en ClickUp, así que no se puede calcular un error de estimación por requerimiento. `[completar con datos de ClickUp]` cuando el equipo cargue estimados y tiempos desde ahora. Como aproximación de tiempo real, el cronograma por requerimientos usa las fechas de apertura y merge de los PR.
+No hay horas reales registradas en ClickUp (revisado el 28/12/2026), así que no se puede calcular un error de estimación en horas por requerimiento. El error se mide en semanas de calendario: el desarrollo debía terminar en la semana 15 (12/11/2026) y el congelamiento de código está previsto para la semana 28 (14/02/2027), 13 semanas después. Las causas y la replanificación están en `docs/planificacion-mesa-febrero.md` §2. Como aproximación de tiempo real, el cronograma por requerimientos usa las fechas de apertura y merge de los PR.
 
 ---
 
@@ -1291,6 +1291,8 @@ Estas definiciones impactan en USR-05 (teléfono obligatorio), USR-09 (llamados 
 
 En diciembre de 2026 Natalia precisó varias de estas reglas, y el 25/12/2026 se actualizaron USR-09, PRE-06, GLO-01, GLO-03 y sus casos de uso: las faltas se reinician con el año calendario; la suspensión dura un mes; la demora y el no retiro son motivo de llamado de atención; romper o perder un equipo es falta directa; la delegación dura hasta 90 días; Ushuaia atiende de 9 a 16 y Río Grande de 10 a 17; el Administrador Local puede cambiar el horario de su sede; y los equipos no se retiran ni se devuelven los fines de semana, los feriados ni los días de cierre. También respondió que las sanciones alcanzan a estudiantes y docentes; USR-09 y su caso de uso se actualizaron el 28/12/2026.
 
+El 22/12/2026 Natalia agregó que por ahora el laboratorio sigue con los lockers actuales, pero que es posible que más adelante quieran sumar otros y conviene dejar esa posibilidad. Por eso PRE-12 ya no fija la cantidad en 7.
+
 ### Iteración 6
 
 Cuarta entrevista con Natalia Ader 10/11/2026: recorrimos con ella el sistema en funcionamiento. La grabación cubre sólo la parte final de la reunión.
@@ -1315,6 +1317,24 @@ Ninguno de estos puntos modifica los requisitos aprobados para la regularidad: e
 
 ### Aplicaciones y plataformas que forman al sistema
 
+El sistema es una aplicación web. Lo forman tres partes propias y los servicios externos que usa la instalación de producción (SPEC-11).
+
+| Parte | Qué es | Plataforma |
+| --- | --- | --- |
+| Aplicación web | Interfaz para estudiantes, docentes, administradores locales y superadministrador. Se usa desde el navegador, sin instalar nada | React y TypeScript (Vite), servida por nginx |
+| API | Reglas de negocio, permisos por rol y sede, archivos y documentación OpenAPI | Python y FastAPI |
+| Base de datos | Datos, historiales y archivos; garantiza que no haya reservas superpuestas | PostgreSQL 16 |
+| Tareas programadas | Copias de seguridad, limpieza de archivos y envío de correos | Contenedor propio, con la misma base de código que la API |
+
+| Servicio externo | Para qué |
+| --- | --- |
+| Cloudflare Tunnel y dominio propio | Publicar la aplicación con TLS sin abrir puertos en la red del Laboratorio |
+| Proveedor de correo transaccional | Recuperación de contraseña y avisos |
+| Almacenamiento externo (compatible con S3) | Copias de seguridad cifradas fuera del Laboratorio |
+| Monitoreo (UptimeRobot y Healthchecks.io) | Avisar si la aplicación se cae o si una tarea no corre |
+
+Todo corre con Docker Compose en una computadora con Ubuntu Server. El código está en tres repositorios de la organización `PrestaMeDios-org`: `Backend-PrestaMeDios`, `Frontend-PrestaMeDios` y `Docs-PrestaMeDios`. La arquitectura se detalla en `docs/diseno/`.
+
 ### Requerimientos técnicos para la instalación
 
 Descripción técnica de los requerimientos y pasos necesarios para la instalación del software desarrollado.
@@ -1327,11 +1347,13 @@ Copia del software desarrollado al menos en un 80% de su funcionalidad, según l
 
 Manual para el personal del laboratorio y los estudiantes con el uso básico de la plataforma, comprometido en la cuarta entrevista (Iteración 6).
 
+Está en [`docs/manual-de-uso.md`](manual-de-uso.md). Es un borrador sobre la versión de `develop` del 28/12/2026; las capturas se agregan con la versión final.
+
 ### Plan de cierre y puesta en producción
 
 * **Cierre del cuatrimestre:** completar el circuito del carrito de préstamos y los detalles pendientes.
 * **Pruebas de usuario:** durante el verano y hasta febrero de 2027, el personal del laboratorio prueba la plataforma a fondo para detectar errores y problemas de uso.
-* **Pruebas en el entorno real:** desde diciembre de 2026, la plataforma corre en la computadora que presta el laboratorio, publicada con el dominio propio del proyecto, con datos de prueba.
+* **Pruebas en el entorno real:** desde enero de 2027 (previsto para el 13/01), la plataforma corre en la computadora que presta el laboratorio, publicada con el dominio propio del proyecto, con datos de prueba.
 * **Entrega final:** febrero de 2027, con una instalación limpia de producción en esa misma computadora (Linux y contenedores Docker), publicada a Internet por un túnel saliente con TLS, sin requerir infraestructura de la universidad.
 * **Operación del servicio:** la universidad no se hace cargo de la parte de sistemas. El equipo opera el sistema después de la entrega: actualizaciones, copias de seguridad diarias cifradas fuera del laboratorio, restauración, monitoreo y correo saliente por un proveedor externo con el dominio propio. El único costo recurrente es el dominio. Detalle técnico en SPEC-11 (`specs/11-despliegue-ci/spec.md`).
 
@@ -1340,3 +1362,11 @@ Manual para el personal del laboratorio y los estudiantes con el uso básico de 
 ## PRESENTACIÓN VISUAL PARA APROBAR FINAL
 
 *[Esta sección es requerida para aprobar la materia, no para la regularidad]*
+
+La presentación dura 60 minutos: 20 de exposición, 20 de demo y 20 de preguntas. El material está en `docs/presentaciones/final/`:
+
+* [Guion de la presentación](presentaciones/final/guion-presentacion.md): reparto, láminas y tiempos.
+* [Guion de la demo](presentaciones/final/guion-demo.md): un préstamo de punta a punta, con su plan B.
+* [Banco de preguntas y registro de devoluciones](presentaciones/final/preguntas-y-devoluciones.md).
+
+Las láminas finales, con los números definitivos, se cierran el 16/02/2027.

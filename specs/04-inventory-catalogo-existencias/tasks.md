@@ -83,6 +83,16 @@ T-00, B-01…B-14, F-01…F-07 y D-01…D-03 cerradas el 2026-10-23 (detalle en 
 
 **Fuera de alcance:** importación del inventario desde CSV o Excel (spec D-15): no está en el ERS.
 
+## Bloque D — Fase D, lockers por sede (spec v1.4.0, `APROBADO`)
+
+> Las programa el Perfil 2.
+
+- [x] **P-05 · Aprobación del spec v1.4.0** (Perfil 1). Aprobado el 2026-12-29; la implementa el Perfil 2.
+- [ ] **D-07 · Migración, `CHECK` y parámetros.** *Cubre:* INV-41. *Verificación:* `upgrade → downgrade → upgrade` y `test_semilla.py` en verde.
+- [ ] **D-08 · Validación en el servicio y en los tres endpoints.** *Cubre:* INV-38, INV-39, INV-40. *Depende de:* D-07.
+- [ ] **D-09 · Frontend: formularios y vista por locker.** *Cubre:* INV-42. *Verificación:* `npm run typecheck && npm run build && npm test`, y recorrido con la cantidad en 9: cambiarla en el panel, asignar el locker 9 y verlo en la vista por locker. *Depende de:* D-08.
+- [ ] **D-10 · Cierre.** READMEs, documentos que dicen "1–7", trazabilidad de PRE-12 y spec `IMPLEMENTADO`.
+
 ## Orden y dependencias
 
 ```
@@ -117,6 +127,8 @@ Con B-22 y C-05 cerrados, SPEC-04 queda `IMPLEMENTADO` completo y el Perfil 2 cu
 
 | Versión | Fecha | Cambio |
 | :---- | :---- | :---- |
+| 2.3.1 | 2026-12-29 | P-05 cerrada: D-07…D-10 se pueden programar |
+| 2.3.0 | 2026-12-28 | `BORRADOR`: bloque D (P-05, D-07…D-10) para la Fase D del spec v1.4.0. Perfil 1 para el Perfil 2, con asistencia de IA |
 | 2.2.1 | 2026-12-01 | Perfil 2, con asistencia de IA. U-01 cerrada y Fase C mergeada (2026-11-28): no queda ninguna tarea abierta |
 | 2.2.0 | 2026-11-25 | Perfil 2, con asistencia de IA. Fase C hecha (C-02…C-06, backend PR \#50 y frontend PR \#34); C-06 nueva por el addendum v1.3.1 |
 | 2.1.1 | 2026-11-25 | Perfil 2, con asistencia de IA. P-04 cerrada (spec v1.3.0 `APROBADO`) y B-22 mergeada (backend PR \#46, frontend PR \#33) |

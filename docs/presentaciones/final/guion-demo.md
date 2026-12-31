@@ -5,8 +5,9 @@
 
 ## Preparación
 
-- Base cargada con un script de datos de demostración (como `demo/seed_demo.py`, ampliado con asignaturas, un préstamo ya entregado y uno demorado). Usuarios ficticios `@example.com`; credenciales fuera del repo.
-- Fechas: correr el script la mañana de la presentación, porque las reglas de 24 h y del horario dependen del día.
+- Base recién creada y cargada con [`seed_final.py`](seed_final.py), que corre el script de la demo del 12/11 y suma un préstamo en curso, uno demorado y uno devuelto con observación, solicitudes rechazada y cancelada, un pedido de alta gama con aval y dos reservas que compiten por la misma franja. Desde `Backend-PrestaMeDios`, con el `.venv` activo: `python <ruta>/seed_final.py <contraseña-de-la-demo>`. Usuarios ficticios `@example.com`; la contraseña, fuera del repo. No carga asignaturas: no existe el modelo todavía (PRE-20).
+- Las fotos del catálogo se cargan desde Internet (Wikimedia). Para la copia local sin conexión hay que abrir antes el catálogo con Internet en ese navegador, o subir fotos propias.
+- Fechas: correr el script la mañana de la presentación, porque las reglas de 24 h y del horario dependen del día. El script saltea los fines de semana, pero no los feriados.
 - Tres ventanas: **estudiante** (normal), **admin** (privada), **docente** (otro navegador). Zoom 125 %, tema claro.
 - Correo: usar un servidor de prueba local (Mailpit o similar) en una pestaña, para mostrar que el aviso llega.
 - Video de respaldo grabado con exactamente este recorrido.

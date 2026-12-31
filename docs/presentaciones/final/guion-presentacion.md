@@ -72,10 +72,10 @@ Lámina 13 en pantalla mientras se cambia al navegador. Ver `guion-demo.md`. Con
 
 | Documento | Dónde | Estado |
 | :-- | :-- | :-- |
-| ERS (IEEE 830) completo | `docs/ERS.md` | Faltan las secciones de §6 del análisis |
+| ERS (IEEE 830) completo | `docs/ERS.md` | Secciones de §6 del análisis escritas; faltan los números finales |
 | Specs, planes y tareas con trazabilidad | `specs/` | Aprobar los que están en `BORRADOR` |
 | Arquitectura y modelo de datos | `docs/diseno/` | Al día al 09/11 |
-| Guía de instalación | `README.md` de Backend y Frontend | Sumar despliegue con Docker |
-| Manual de usuario (admin y estudiante) | `[a crear]` | Pendiente |
+| Guía de instalación | `docs/instalacion.md` y `docs/operacion.md` | Hechas; falta la prueba de instalación limpia (SPEC-11 E-06) |
+| Manual de uso (personal y estudiantes) | `docs/manual-de-uso.md` | Borrador; faltan las capturas de la versión final |
 | Código fuente | Repos de `PrestaMeDios-org` | Llevar `develop` a `main` antes del final |
 | Estas láminas y guiones | `docs/presentaciones/final/` | Provisorio |
