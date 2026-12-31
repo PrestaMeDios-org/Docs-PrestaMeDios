@@ -8,6 +8,7 @@ Material para mostrar el proyecto a la cátedra, al jurado y al Laboratorio.
 | [demo-2026-11-12/guion.md](demo-2026-11-12/guion.md) | Demo funcional del jueves 12/11/2026: láminas, escenas, plan B y preguntas probables |
 | [final/guion-presentacion.md](final/guion-presentacion.md) | Presentación final (provisoria): reparto, minuto a minuto de la hora (20 + 20 + 20) y entregables |
 | [final/guion-demo.md](final/guion-demo.md) | Demo de 20 minutos de la presentación final, con un préstamo de punta a punta |
+| [final/seed_final.py](final/seed_final.py) | Datos de prueba para la demo final. Sólo para bases de prueba |
 | [final/preguntas-y-devoluciones.md](final/preguntas-y-devoluciones.md) | Banco de preguntas con respuestas y registro de devoluciones |
 
 Las láminas están publicadas como artifacts de Claude (privados hasta que se compartan): "PrestaMeDios — Demo funcional 12/11" y "PrestaMeDios — Presentación final". Se pueden descargar en PDF o PowerPoint.

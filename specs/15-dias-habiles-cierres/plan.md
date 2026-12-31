@@ -151,7 +151,7 @@ Precisan lo que el spec deja abierto. Ninguna cambia una regla de negocio; PD-05
 | Riesgo | Mitigación |
 | --- | --- |
 | La pila de PR en revisión sigue abierta y cambian los números de migración | §2: empezar cuando entre, o apilar y ajustar `down_revision` |
-| `loans` no adopta la regla antes del congelamiento (07/02) | El calendario solo no bloquea nada: GLO-03 queda cubierto y PRE-06 parcial. Avisar al Perfil 3 apenas se apruebe este plan |
+| `loans` no adopta la regla antes del congelamiento (14/02) | El calendario solo no bloquea nada: GLO-03 queda cubierto y PRE-06 parcial. Avisar al Perfil 3 apenas se apruebe este plan |
 | Nadie carga los feriados del año | El formulario muestra la carga anual si el año no tiene registros |
 
 ---
