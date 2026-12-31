@@ -1,6 +1,6 @@
 # Constitución del Proyecto PrestaMeDios
 
-> **Versión:** 1.1.0 · **Ratificada:** pendiente de aprobación del equipo · **Última revisión:** 2026-11-02 · **Enmienda propuesta:** 1.1.1 (§10.1)
+> **Versión:** 1.1.0 · **Ratificada:** pendiente de aprobación del equipo · **Última revisión:** 2026-11-02 · **Enmiendas propuestas:** 1.1.1 y 2.0.0 (§10.1)
 >
 > Este documento define los principios **no negociables** que gobiernan el diseño, la construcción y la evolución de PrestaMeDios. Todo spec, plan, tarea, Pull Request o salida de un agente de IA debe cumplirlo. Ante un conflicto entre este documento y cualquier otro artefacto, **prevalece la Constitución**, salvo enmienda formal (§10).
 
@@ -235,3 +235,27 @@ Las enmiendas se proponen por PR que modifique este archivo, con justificación,
 - *Antes (v1.1.0):* el ERS estaba en `Backend-PrestaMeDios/docs/ERS.md`, y la Constitución, `AGENTS.md`, `MEMORY.md` y los specs vivían en la raíz del workspace, que no es un repositorio.
 - *Ahora:* el ERS está en `docs/ERS.md` del repo `Docs-PrestaMeDios`, junto con la Constitución, `AGENTS.md`, `MEMORY.md`, los perfiles y `specs/`. Los cambios de requisitos se hacen por PR a ese repo (§6.1).
 - *Motivo:* ADR-021. El cambio ya está aplicado en §1 y §6.1 y en los repos de código (backend PR \#15, frontend PR \#10); esta enmienda lo ratifica y lo registra en la tabla de versiones.
+
+**Enmienda 2.0.0 (MAJOR, redefine P9.3)** · Propone: Perfil 1 · Fecha: 2026-12-26 · Estado: `PROPUESTA` · Ver ADR-033 en `docs/decisiones.md`.
+
+#### A. P9.3 — Qué hace falta para integrar un Pull Request
+
+- *Vigente:* "Un Pull Request no se integra sin: tests en verde, revisión de al menos un integrante y trazabilidad al spec."
+- *Propuesto:* "Un Pull Request no se integra sin: CI en verde, verificación independiente con resultado APTO sobre su último commit (`AGENTS.md` §4.1) y trazabilidad al spec. Si toca una ruta sensible (`.github/CODEOWNERS` de cada repo), necesita además la aprobación de otro integrante."
+
+#### B. §7 — Flujo de trabajo con Git
+
+- *Vigente:* "Todo cambio entra por Pull Request hacia `develop` con al menos una revisión."
+- *Propuesto:* "Todo cambio entra por Pull Request hacia `develop`, con los requisitos de P9.3."
+
+#### C. §8.5 — Revisión humana de lo que produce un agente
+
+- *Vigente:* "Toda salida de un agente es revisada por un integrante humano antes de integrarse."
+- *Propuesto:* "Toda salida de un agente es leída por el integrante que la integra, que puede ser el autor del PR y responde por ella. En las rutas sensibles la revisa otro integrante."
+
+#### D. §9 — Definición de Hecho
+
+- *Vigente:* "El PR fue revisado y aprobado por otro integrante."
+- *Propuesto:* "El PR tiene un APTO de `/verify` y, si toca una ruta sensible, la aprobación de otro integrante."
+
+*Motivo:* cada PR espera a otra persona, también los chicos, y el trabajo se apila. La revisión humana se reserva para donde un error cuesta más, y el resto lo cubren la CI obligatoria y una verificación que prueba la aplicación en marcha. *Riesgo que se acepta:* el equipo conoce menos el código ajeno y un requisito mal entendido puede pasar; se compensa con la review de cada sprint.

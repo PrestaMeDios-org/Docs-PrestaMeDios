@@ -82,10 +82,20 @@ Ramas de Backend y Frontend: `main` (entregas), `staging`, `develop` (integraci�
 4. **Planificar:** `specs/NN-<slug>/plan.md` (archivos a crear/modificar, migraciones, dependencias nuevas).  
 5. **Descomponer:** `specs/NN-<slug>/tasks.md` (tareas pequeñas, verificables, ordenadas).  
 6. **Implementar** tarea por tarea, con tests de cada criterio de aceptación.  
-7. **Verificar:** correr tests; confirmar trazabilidad requisito → endpoint → test.  
+7. **Verificar:** correr tests; confirmar trazabilidad requisito → endpoint → test; correr `/verify` (§4.1).  
 8. **Registrar** en `MEMORY.md` lo que cambia del estado vigente (§1), la deuda técnica nueva (§4) y una línea por ADR o pedido nuevo (§2, §5), con su texto completo en `docs/decisiones.md` o `docs/coordinacion.md`. El evento va a `docs/bitacora.md`. Lo que se cierra sale de `MEMORY.md` y se archiva en esos archivos: `MEMORY.md` se mantiene por debajo de unos 30 KB.
 
 Si el spec resulta incorrecto durante la implementación: **detenerse, proponer la corrección del spec y pedir re-aprobación**.
+
+### 4.1 Verificación antes de mergear
+
+Todo cambio de código (funcionalidad, arreglo, refactor) pasa por `/verify` antes de darse por terminado. La skill está en `workspace/.claude/skills/verify/SKILL.md`; un agente que no soporte skills lee ese archivo y lo sigue.
+
+1. **Lo verifica otro agente**, con contexto nuevo, no el que escribió el código. Levanta la aplicación, prueba el flujo, intenta romperlo y deja la evidencia en un comentario del PR.  
+2. **Con NO APTO o INCOMPLETO no se mergea.** Se corrige y se vuelve a verificar.  
+3. **La evidencia vale para el commit que nombra.** Un commit posterior obliga a verificar de nuevo, salvo que sólo traiga la rama base sin conflictos.  
+4. **Quién aprueba:** hoy, otro integrante, en todos los PR (Constitución P9.3 y §7). Cuando el equipo apruebe la enmienda 2.0.0 (Constitución §10.1), sólo los PR que tocan rutas de `.github/CODEOWNERS`; el resto lo mergea su autor, después de leerlo, con la CI en verde y un APTO.  
+5. Un agente no aprueba PR. Mergea sólo con un pedido explícito sobre ese PR (§7).
 
 ---
 
@@ -169,6 +179,7 @@ npm run build
 - Generar código de aplicación sin spec aprobado.  
 - Versionar secretos, `.env`, logs (`uvicorn.log`, `uvicorn.err`) o credenciales por defecto.  
 - Hacer commit, push, merge o cambiar configuración de Git sin pedido explícito.  
+- Dar por terminado o mergear un cambio de código sin un APTO de `/verify` sobre su último commit (§4.1).  
 - Reintroducir el rol "Administrador ICSE" (eliminado en la Iteración 2).  
 - Hacer que el asistente IA acceda directamente a la base de datos.  
 - Usar SQLite para tests de integración.  

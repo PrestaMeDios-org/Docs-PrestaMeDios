@@ -60,6 +60,7 @@ El snapshot detallado por módulo y rama del 2026-11-10 está en `docs/bitacora.
 
 | ID | Fecha | Decisión | Estado |
 | :---- | :---- | :---- | :---- |
+| ADR-033 | 2026-12-26 | Aprobación de PR: CI obligatoria y `/verify`; otro integrante aprueba sólo las rutas sensibles (`.github/CODEOWNERS`) | `PROPUESTA`: `/verify` ya rige; el resto espera la enmienda 2.0.0 de la Constitución |
 | ADR-032 | 2026-12-15 | SPEC-14: anotaciones `PERSONAL` o `EQUIPO` (GLO-05), USR-06 y USR-07 sin duplicar "Mis solicitudes", y auditoría que une la función `movimientos` de cada módulo (USR-08) | Vigente |
 | ADR-031 | 2026-12-08 | SPEC-06 Fase C: correo de los avisos y alertas de vencimiento desde `notifications`, con funciones públicas de `users` (C-N08) y `loans` (C-N09) | Vigente; faltan C-N08 y C-N09 |
 | ADR-030 | 2026-12-01 | SPEC-13: sanciones (USR-09) y delegación temporal materializada del Superadministrador (GLO-01) | Vigente; valores actualizados por SPEC-13 v1.1.1 |
